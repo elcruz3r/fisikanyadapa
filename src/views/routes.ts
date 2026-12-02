@@ -62,6 +62,8 @@ export function resolveRoute(path: string[]): ViewDef {
       cls: 't-' + topic.key,
       load: topic.ready ? () => import('./topic') : soon,
     };
+  if (a === 'cari')
+    return { nav: '', title: 'Cari', icon: 'search', cls: 't-home t-cari', load: () => import('./cari') };
   if (a === 'progres')
     return { nav: 'progres', title: 'Progres', icon: 'monitoring', cls: 't-home', load: () => import('./progres') };
   if (a === 'dev' && b === 'kitchen-sink')

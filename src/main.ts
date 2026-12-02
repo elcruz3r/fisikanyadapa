@@ -54,7 +54,8 @@ async function route(): Promise<void> {
   el.classList.add('view');
   // Halaman materi dengan tautan dalam (soal, lab, kuis) mengatur scroll sendiri.
   if (!scrolled) window.scrollTo({ top: 0 });
-  if (!first) el.focus({ preventScroll: true });
+  // Fokus ke wadah halaman (pembaca layar), kecuali halaman sudah memfokuskan elemennya sendiri.
+  if (!first && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
   first = false;
 }
 

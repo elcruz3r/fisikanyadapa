@@ -48,7 +48,10 @@ export function mountShell(root: HTMLElement): void {
           <div class="ab-main">
             <div class="crumb" id="crumb"></div>
             <div class="ab-tabs" id="ab-tabs"></div>
-            <button class="iconbtn" id="themeBtn" type="button"></button>
+            <div class="ab-act">
+              <a class="iconbtn" id="searchBtn" href="${href('cari')}" aria-label="Cari soal, konsep, rumus, istilah (tekan /)" title="Cari (/)">${icon('search')}</a>
+              <button class="iconbtn" id="themeBtn" type="button"></button>
+            </div>
           </div>
           <div class="ab-jump" id="ab-jump"></div>
         </header>
@@ -67,6 +70,17 @@ export function mountShell(root: HTMLElement): void {
   paintThemeBtn();
 
   watchAppbar($('#appbar')!);
+
+  // Pintasan "/" → pencarian global (kecuali sedang mengetik).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"], [role="listbox"]')) return;
+    e.preventDefault();
+    const q = $<HTMLInputElement>('#cr-q');
+    if (q) q.focus();
+    else location.hash = href('cari');
+  });
 
   // Cetak selalu dengan tema terang: hemat tinta dan kontras di kertas.
   let before: string | undefined;

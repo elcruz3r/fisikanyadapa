@@ -3231,10 +3231,21 @@ ol.qz-review li.no > .ms {
 .appbar .jump a:hover {
   background: color-mix(in oklab, var(--s3) 70%, transparent);
 }
-.appbar #themeBtn {
+.ab-act {
   order: 9;
   margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.ab-act .iconbtn {
   background: color-mix(in oklab, var(--s3) 70%, transparent);
+}
+.ab-act a.iconbtn {
+  color: var(--on);
+}
+body.t-cari #searchBtn {
+  background: var(--cc);
+  color: var(--con);
 }
 /* judul materi disembunyikan bila ruang sempit (desktop) agar tab tetap muat */
 @media (min-width: 840px) and (max-width: 1180px) {
@@ -3291,7 +3302,7 @@ ol.qz-review li.no > .ms {
   .tp-tabs {
     min-width: 0;
   }
-  .appbar #themeBtn {
+  .ab-act {
     grid-row: 1;
     grid-column: 2;
   }
@@ -3355,4 +3366,108 @@ table.tbl tr.tb-grp th .ms {
   #tb-tb {
     break-after: page;
   }
+}
+
+/* ---------- pencarian global #/cari ---------- */
+.cr-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cr-h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 850;
+  letter-spacing: -0.5px;
+  font-stretch: 112%;
+}
+.cr-search {
+  min-height: 56px;
+  border-radius: 28px;
+  font-size: 17px;
+}
+.cr-saran {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cr-saran a.chip {
+  text-decoration: none;
+  color: var(--on);
+}
+.cr-grp + .cr-grp {
+  margin-top: 26px;
+}
+.cr-gh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.cr-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cr-hit {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--surf);
+  box-shadow: var(--shadow);
+  color: var(--on);
+  text-decoration: none;
+  transition:
+    border-radius 0.35s var(--spring),
+    background 0.2s;
+}
+.cr-hit:hover {
+  border-radius: 28px;
+  background: var(--s1);
+}
+.cr-hit:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+.cr-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--cc);
+  color: var(--con);
+}
+.cr-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cr-t {
+  font-weight: 800;
+}
+.cr-s {
+  color: var(--onv);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+.cr-m {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cr-hit mark {
+  background: color-mix(in oklab, var(--c) 28%, transparent);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 1px;
 }
