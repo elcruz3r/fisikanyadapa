@@ -411,6 +411,9 @@
   height: 36px;
   background: color-mix(in srgb, var(--s2) 85%, transparent);
 }
+.viz .tools .iconbtn[aria-pressed='true'] {
+  background: var(--c);
+}
 .viz .tools .iconbtn .ms {
   font-size: 20px;
 }
@@ -1368,6 +1371,12 @@ table.tbl.compact {
 .ex-fig {
   min-width: 0;
 }
+/* cadangan ruang sebelum gambar dirender malas (kurangi lompatan tata letak) */
+.ex-fig:empty {
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  background: var(--s1);
+}
 .ex-q ol.opts,
 .ex-q ol.stmts {
   margin: 10px 0 0;
@@ -1545,4 +1554,99 @@ ol.qz-review li.no > .ms {
   .bs-row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---------- lab (tambahan) ---------- */
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.preset .btn {
+  flex: 1;
+  justify-content: flex-start;
+}
+.lab-f {
+  font-size: 16px;
+}
+.lab-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-weight: 750;
+  background: var(--s2);
+}
+.lab-status.ok {
+  background: var(--okc);
+  color: var(--ok);
+}
+.lab-status.bad {
+  background: var(--badc);
+  color: var(--bad);
+}
+.ebars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ebar {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 4.5em;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.ebar .et {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--s3);
+  overflow: hidden;
+}
+.ebar .et i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.15s linear;
+}
+.ebar b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.race {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.race-row {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 5.5em;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.race-row .tr {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--s3);
+  position: relative;
+}
+.race-row .tr i {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid var(--surf);
+}
+.race-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

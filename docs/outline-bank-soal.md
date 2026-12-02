@@ -30,144 +30,144 @@ Format baris: `id` Bentuk soal · **Level** · Format · Visual · [Sumber]
 
 ### A1. Momen gaya / torsi (`torsi`)
 
-- [ ] `rotasi-torsi-01` Torsi satu gaya tegak lurus lengan, τ = rF · **D** · IS · gambar
-- [ ] `rotasi-torsi-02` Gaya membentuk sudut θ terhadap lengan, τ = rF sin θ · **D** · PG · gambar
-- [ ] `rotasi-torsi-03` Menentukan lengan momen (jarak tegak lurus garis kerja gaya ke poros) · **M** · IS · gambar
-- [ ] `rotasi-torsi-04` Arah torsi: kaidah tangan kanan, tanda + berlawanan jarum jam · **D** · BS · gambar
-- [ ] `rotasi-torsi-05` Torsi resultan beberapa gaya pada batang, poros di ujung · **M** · UR · gambar
-- [ ] `rotasi-torsi-06` Batang yang sama, poros dipindah ke tengah/titik lain: bandingkan hasilnya · **M** · UR · gambar
-- [ ] `rotasi-torsi-07` Torsi resultan pada persegi (gaya di titik sudut, poros di pusat lalu di sudut) · **L** · UR · gambar · [SNBT]
-- [ ] `rotasi-torsi-08` Torsi resultan pada segitiga siku-siku dengan gaya di tiap titik sudut · **L** · UR · gambar
-- [ ] `rotasi-torsi-09` Torsi sebagai perkalian silang τ = r × F dalam komponen i, j, k · **L** · IS
-- [ ] `rotasi-torsi-10` Kopel: momen kopel = Fd dan tidak bergantung letak poros (pembuktian) · **M** · PB · gambar
-- [ ] `rotasi-torsi-11` Gaya yang garis kerjanya melalui poros tidak menghasilkan torsi · **D** · KO · gambar
-- [ ] `rotasi-torsi-12` Kunci pas: gaya minimum untuk membuka mur dengan torsi ambang · **M** · SC · gambar
-- [ ] `rotasi-torsi-13` Menjodohkan situasi gaya pada batang dengan besar dan arah torsinya · **D** · JD · gambar
-- [ ] `rotasi-torsi-14` Urutkan torsi dari beberapa cara memegang dan menarik kunci pas · **M** · RK · gambar
-- [ ] `rotasi-torsi-15` Mencari besar gaya agar torsi resultan nol (jembatan ke keseimbangan) · **M** · IS · gambar
-- [ ] `rotasi-torsi-16` Pedal sepeda pada berbagai posisi: pernyataan yang benar · **M** · PGK · gambar · [AKM]
-- [ ] `rotasi-torsi-17` Torsi gaya berat batang miring terhadap engsel sebagai fungsi sudut · **H** · UR · gambar · [OSN-K]
+- [x] `rotasi-torsi-01` Torsi satu gaya tegak lurus lengan, τ = rF · **D** · IS · gambar
+- [x] `rotasi-torsi-02` Gaya membentuk sudut θ terhadap lengan, τ = rF sin θ · **D** · PG · gambar
+- [x] `rotasi-torsi-03` Menentukan lengan momen (jarak tegak lurus garis kerja gaya ke poros) · **M** · IS · gambar
+- [x] `rotasi-torsi-04` Arah torsi: kaidah tangan kanan, tanda + berlawanan jarum jam · **D** · BS · gambar
+- [x] `rotasi-torsi-05` Torsi resultan beberapa gaya pada batang, poros di ujung · **M** · UR · gambar
+- [x] `rotasi-torsi-06` Batang yang sama, poros dipindah ke tengah/titik lain: bandingkan hasilnya · **M** · UR · gambar
+- [x] `rotasi-torsi-07` Torsi resultan pada persegi (gaya di titik sudut, poros di pusat lalu di sudut) · **L** · UR · gambar · [SNBT]
+- [x] `rotasi-torsi-08` Torsi resultan pada segitiga siku-siku dengan gaya di tiap titik sudut · **L** · UR · gambar
+- [x] `rotasi-torsi-09` Torsi sebagai perkalian silang τ = r × F dalam komponen i, j, k · **L** · IS
+- [x] `rotasi-torsi-10` Kopel: momen kopel = Fd dan tidak bergantung letak poros (pembuktian) · **M** · PB · gambar
+- [x] `rotasi-torsi-11` Gaya yang garis kerjanya melalui poros tidak menghasilkan torsi · **D** · KO · gambar
+- [x] `rotasi-torsi-12` Kunci pas: gaya minimum untuk membuka mur dengan torsi ambang · **M** · SC · gambar
+- [x] `rotasi-torsi-13` Menjodohkan situasi gaya pada batang dengan besar dan arah torsinya · **D** · JD · gambar
+- [x] `rotasi-torsi-14` Urutkan torsi dari beberapa cara memegang dan menarik kunci pas · **M** · RK · gambar
+- [x] `rotasi-torsi-15` Mencari besar gaya agar torsi resultan nol (jembatan ke keseimbangan) · **M** · IS · gambar
+- [x] `rotasi-torsi-16` Pedal sepeda pada berbagai posisi: pernyataan yang benar · **M** · PGK · gambar · [AKM]
+- [x] `rotasi-torsi-17` Torsi gaya berat batang miring terhadap engsel sebagai fungsi sudut · **H** · UR · gambar · [OSN-K]
 
 ### A2. Momen inersia (`inersia`)
 
-- [ ] `rotasi-inersia-01` Partikel tunggal, I = mr² · **D** · IS
-- [ ] `rotasi-inersia-02` Sistem partikel pada batang ringan, sumbu di ujung · **D** · IS · gambar
-- [ ] `rotasi-inersia-03` Sistem partikel yang sama, sumbu dipindah: bandingkan I · **M** · UR · gambar · [SNBT]
-- [ ] `rotasi-inersia-04` Partikel di titik sudut persegi: sumbu x, sumbu y, dan sumbu tegak lurus bidang · **L** · UR · gambar
-- [ ] `rotasi-inersia-05` Menjodohkan benda tegar standar dengan rumus I-nya · **D** · JD · gambar
-- [ ] `rotasi-inersia-06` Batang homogen: sumbu di pusat (1/12 ML²) vs di ujung (1/3 ML²) · **D** · PG
-- [ ] `rotasi-inersia-07` Silinder pejal, berongga tipis, berongga tebal ½M(R₁² + R₂²) · **M** · IS
-- [ ] `rotasi-inersia-08` Bola pejal vs bola berongga bermassa dan berjari-jari sama · **D** · PG
-- [ ] `rotasi-inersia-09` Teorema sumbu sejajar: buktikan I ujung batang dari I pusat · **M** · PB
-- [ ] `rotasi-inersia-10` Sumbu sejajar: piringan dengan sumbu di tepi, bola kecil di ujung tali · **M** · IS · gambar
-- [ ] `rotasi-inersia-11` Teorema sumbu tegak lurus (pengayaan): cincin/piringan terhadap diameter · **L** · PB · gambar
-- [ ] `rotasi-inersia-12` Benda gabungan: batang + bola di ujung (bandul fisis) · **L** · UR · gambar
-- [ ] `rotasi-inersia-13` Benda berlubang: piringan dengan lubang lingkaran tidak sepusat (pengurangan + sumbu sejajar) · **H** · UR · gambar · [OSN-K]
-- [ ] `rotasi-inersia-14` Jari-jari girasi, k = √(I/M) · **M** · IS
-- [ ] `rotasi-inersia-15` Urutkan I beberapa benda bermassa dan berjari-jari sama · **D** · RK · gambar
-- [ ] `rotasi-inersia-16` Mengapa I bergantung pada distribusi massa dan letak sumbu · **D** · KO
-- [ ] `rotasi-inersia-17` Pelat persegi panjang terhadap sumbu pusat tegak lurus bidang, 1/12 M(a² + b²) · **M** · IS · gambar
-- [ ] `rotasi-inersia-18` Batang tak homogen λ = cx (pengayaan integral) · **H** · PB · [OSN-K]
+- [x] `rotasi-inersia-01` Partikel tunggal, I = mr² · **D** · IS
+- [x] `rotasi-inersia-02` Sistem partikel pada batang ringan, sumbu di ujung · **D** · IS · gambar
+- [x] `rotasi-inersia-03` Sistem partikel yang sama, sumbu dipindah: bandingkan I · **M** · UR · gambar · [SNBT]
+- [x] `rotasi-inersia-04` Partikel di titik sudut persegi: sumbu x, sumbu y, dan sumbu tegak lurus bidang · **L** · UR · gambar
+- [x] `rotasi-inersia-05` Menjodohkan benda tegar standar dengan rumus I-nya · **D** · JD · gambar
+- [x] `rotasi-inersia-06` Batang homogen: sumbu di pusat (1/12 ML²) vs di ujung (1/3 ML²) · **D** · PG
+- [x] `rotasi-inersia-07` Silinder pejal, berongga tipis, berongga tebal ½M(R₁² + R₂²) · **M** · IS
+- [x] `rotasi-inersia-08` Bola pejal vs bola berongga bermassa dan berjari-jari sama · **D** · PG
+- [x] `rotasi-inersia-09` Teorema sumbu sejajar: buktikan I ujung batang dari I pusat · **M** · PB
+- [x] `rotasi-inersia-10` Sumbu sejajar: piringan dengan sumbu di tepi, bola kecil di ujung tali · **M** · IS · gambar
+- [x] `rotasi-inersia-11` Teorema sumbu tegak lurus (pengayaan): cincin/piringan terhadap diameter · **L** · PB · gambar
+- [x] `rotasi-inersia-12` Benda gabungan: batang + bola di ujung (bandul fisis) · **L** · UR · gambar
+- [x] `rotasi-inersia-13` Benda berlubang: piringan dengan lubang lingkaran tidak sepusat (pengurangan + sumbu sejajar) · **H** · UR · gambar · [OSN-K]
+- [x] `rotasi-inersia-14` Jari-jari girasi, k = √(I/M) · **M** · IS
+- [x] `rotasi-inersia-15` Urutkan I beberapa benda bermassa dan berjari-jari sama · **D** · RK · gambar
+- [x] `rotasi-inersia-16` Mengapa I bergantung pada distribusi massa dan letak sumbu · **D** · KO
+- [x] `rotasi-inersia-17` Pelat persegi panjang terhadap sumbu pusat tegak lurus bidang, 1/12 M(a² + b²) · **M** · IS · gambar
+- [x] `rotasi-inersia-18` Batang tak homogen λ = cx (pengayaan integral) · **H** · PB · [OSN-K]
 
 ### A3. Kinematika rotasi (`kinematika`)
 
-- [ ] `rotasi-kinematika-01` Konversi rpm ↔ rad/s ↔ putaran per sekon · **D** · IS
-- [ ] `rotasi-kinematika-02` GMB sudut: θ = ωt dan jumlah putaran · **D** · IS
-- [ ] `rotasi-kinematika-03` v = ωR: titik-titik berbeda pada piringan (ω sama, v berbeda) · **D** · PG · gambar
-- [ ] `rotasi-kinematika-04` GMBB: ω = ω₀ + αt · **D** · IS
-- [ ] `rotasi-kinematika-05` GMBB: θ = ω₀t + ½αt², jumlah putaran selama pengereman · **M** · UR
-- [ ] `rotasi-kinematika-06` GMBB tanpa waktu: ω² = ω₀² + 2αθ · **M** · IS
-- [ ] `rotasi-kinematika-07` Percepatan tangensial αR, sentripetal ω²R, dan percepatan total · **L** · UR · gambar
-- [ ] `rotasi-kinematika-08` Roda bersinggungan/rantai (v sama) vs roda seporos (ω sama) · **M** · SC · gambar
-- [ ] `rotasi-kinematika-09` Grafik ω–t: luas = θ, kemiringan = α · **M** · GR · grafik
-- [ ] `rotasi-kinematika-10` Kipas angin dimatikan dan berhenti setelah n putaran · **M** · SC
-- [ ] `rotasi-kinematika-11` Menjodohkan besaran translasi dengan padanan rotasinya · **D** · JD
-- [ ] `rotasi-kinematika-12` Data θ–t dari rekaman video roda → tentukan α · **L** · DP · grafik
-- [ ] `rotasi-kinematika-13` Dua roda mulai bersamaan dengan α berbeda: kapan sudut tempuhnya sama · **H** · UR
+- [x] `rotasi-kinematika-01` Konversi rpm ↔ rad/s ↔ putaran per sekon · **D** · IS
+- [x] `rotasi-kinematika-02` GMB sudut: θ = ωt dan jumlah putaran · **D** · IS
+- [x] `rotasi-kinematika-03` v = ωR: titik-titik berbeda pada piringan (ω sama, v berbeda) · **D** · PG · gambar
+- [x] `rotasi-kinematika-04` GMBB: ω = ω₀ + αt · **D** · IS
+- [x] `rotasi-kinematika-05` GMBB: θ = ω₀t + ½αt², jumlah putaran selama pengereman · **M** · UR
+- [x] `rotasi-kinematika-06` GMBB tanpa waktu: ω² = ω₀² + 2αθ · **M** · IS
+- [x] `rotasi-kinematika-07` Percepatan tangensial αR, sentripetal ω²R, dan percepatan total · **L** · UR · gambar
+- [x] `rotasi-kinematika-08` Roda bersinggungan/rantai (v sama) vs roda seporos (ω sama) · **M** · SC · gambar
+- [x] `rotasi-kinematika-09` Grafik ω–t: luas = θ, kemiringan = α · **M** · GR · grafik
+- [x] `rotasi-kinematika-10` Kipas angin dimatikan dan berhenti setelah n putaran · **M** · SC
+- [x] `rotasi-kinematika-11` Menjodohkan besaran translasi dengan padanan rotasinya · **D** · JD
+- [x] `rotasi-kinematika-12` Data θ–t dari rekaman video roda → tentukan α · **L** · DP · grafik
+- [x] `rotasi-kinematika-13` Dua roda mulai bersamaan dengan α berbeda: kapan sudut tempuhnya sama · **H** · UR
 
 ### A4. Hukum II Newton rotasi, Στ = Iα (`newton`)
 
-- [ ] `rotasi-newton-01` Roda dipercepat torsi konstan: hitung α · **D** · IS
-- [ ] `rotasi-newton-02` Roda direm: gaya gesek rem dan waktu berhenti · **M** · SC · gambar
-- [ ] `rotasi-newton-03` Katrol bermassa dengan satu beban tergantung (tali dililitkan) · **M** · UR · gambar · [SNBT]
-- [ ] `rotasi-newton-04` Mesin Atwood dengan katrol bermassa: a, T₁, T₂ · **M** · UR · gambar
-- [ ] `rotasi-newton-05` Beban di meja licin + beban tergantung + katrol bermassa · **M** · UR · gambar
-- [ ] `rotasi-newton-06` Beban di meja kasar (μk) + katrol bermassa · **L** · UR · gambar
-- [ ] `rotasi-newton-07` Beban di bidang miring + beban tergantung + katrol bermassa · **L** · UR · gambar
-- [ ] `rotasi-newton-08` Katrol bertingkat dua jari-jari dengan dua beban · **L** · UR · gambar · [OSN-K]
-- [ ] `rotasi-newton-09` Dua katrol bermassa berbeda dalam satu tali · **H** · UR · gambar · [OSN-K]
-- [ ] `rotasi-newton-10` Tali dililitkan pada silinder yang jatuh (ujung tali diam): a dan T · **M** · UR · gambar
-- [ ] `rotasi-newton-11` Yo-yo ditarik ke atas: gaya agar pusat yo-yo diam · **H** · UR · gambar
-- [ ] `rotasi-newton-12` Yo-yo di lantai ditarik tali horizontal/miring: ke mana ia menggelinding · **H** · KO · gambar
-- [ ] `rotasi-newton-13` Mengapa T₁ ≠ T₂ pada katrol bermassa · **D** · KO · gambar
-- [ ] `rotasi-newton-14` Katrol tak bermassa vs bermassa: pernyataan yang benar · **M** · PGK · gambar
-- [ ] `rotasi-newton-15` Batang berengsel dilepas dari posisi horizontal: α awal, percepatan ujung 3g/2 · **L** · UR · gambar
-- [ ] `rotasi-newton-16` Urutkan percepatan beban untuk katrol tak bermassa, cincin, dan pejal · **M** · RK · gambar
+- [x] `rotasi-newton-01` Roda dipercepat torsi konstan: hitung α · **D** · IS
+- [x] `rotasi-newton-02` Roda direm: gaya gesek rem dan waktu berhenti · **M** · SC · gambar
+- [x] `rotasi-newton-03` Katrol bermassa dengan satu beban tergantung (tali dililitkan) · **M** · UR · gambar · [SNBT]
+- [x] `rotasi-newton-04` Mesin Atwood dengan katrol bermassa: a, T₁, T₂ · **M** · UR · gambar
+- [x] `rotasi-newton-05` Beban di meja licin + beban tergantung + katrol bermassa · **M** · UR · gambar
+- [x] `rotasi-newton-06` Beban di meja kasar (μk) + katrol bermassa · **L** · UR · gambar
+- [x] `rotasi-newton-07` Beban di bidang miring + beban tergantung + katrol bermassa · **L** · UR · gambar
+- [x] `rotasi-newton-08` Katrol bertingkat dua jari-jari dengan dua beban · **L** · UR · gambar · [OSN-K]
+- [x] `rotasi-newton-09` Dua katrol bermassa berbeda dalam satu tali · **H** · UR · gambar · [OSN-K]
+- [x] `rotasi-newton-10` Tali dililitkan pada silinder yang jatuh (ujung tali diam): a dan T · **M** · UR · gambar
+- [x] `rotasi-newton-11` Yo-yo ditarik ke atas: gaya agar pusat yo-yo diam · **H** · UR · gambar
+- [x] `rotasi-newton-12` Yo-yo di lantai ditarik tali horizontal/miring: ke mana ia menggelinding · **H** · KO · gambar
+- [x] `rotasi-newton-13` Mengapa T₁ ≠ T₂ pada katrol bermassa · **D** · KO · gambar
+- [x] `rotasi-newton-14` Katrol tak bermassa vs bermassa: pernyataan yang benar · **M** · PGK · gambar
+- [x] `rotasi-newton-15` Batang berengsel dilepas dari posisi horizontal: α awal, percepatan ujung 3g/2 · **L** · UR · gambar
+- [x] `rotasi-newton-16` Urutkan percepatan beban untuk katrol tak bermassa, cincin, dan pejal · **M** · RK · gambar
 
 ### A5. Menggelinding (`gelinding`)
 
-- [ ] `rotasi-gelinding-01` Syarat tanpa slip v = ωR; kecepatan titik puncak 2v, titik kontak 0 · **D** · BS · gambar
-- [ ] `rotasi-gelinding-02` Percepatan di bidang miring, a = g sin θ / (1 + k) · **M** · IS · gambar
-- [ ] `rotasi-gelinding-03` Gaya gesek statis yang dibutuhkan, f = k/(1 + k) · mg sin θ · **M** · UR · gambar
-- [ ] `rotasi-gelinding-04` Koefisien gesek minimum agar tidak slip, μ ≥ k tan θ / (1 + k) · **L** · UR · gambar · [SNBT]
-- [ ] `rotasi-gelinding-05` Sudut kemiringan maksimum agar tetap menggelinding untuk μ tertentu · **L** · IS
-- [ ] `rotasi-gelinding-06` Silinder ditarik gaya horizontal di pusat: a dan f · **M** · UR · gambar
-- [ ] `rotasi-gelinding-07` Silinder ditarik gaya horizontal di puncak: a dan arah gaya gesek · **L** · UR · gambar
-- [ ] `rotasi-gelinding-08` Gulungan benang ditarik dari poros dalam: ke mana bergerak · **H** · KO · gambar · [OSN-K]
-- [ ] `rotasi-gelinding-09` Balapan bola pejal, silinder, cincin, balok licin: urutan finis · **D** · RK · gambar
-- [ ] `rotasi-gelinding-10` Waktu tempuh menggelinding sepanjang lintasan miring L · **M** · IS
-- [ ] `rotasi-gelinding-11` Menggelinding sambil slip (pengayaan): bola bowling, kapan mulai menggelinding murni (v = 5/7 v₀) · **H** · UR · [OSN-K]
-- [ ] `rotasi-gelinding-12` Mengapa gesek statis tidak melakukan usaha pada menggelinding murni · **L** · KO
-- [ ] `rotasi-gelinding-13` Pernyataan yang benar tentang benda menggelinding · **M** · PGK · [AKM]
-- [ ] `rotasi-gelinding-14` Grafik v–t dua benda dari bidang miring yang sama: tentukan jenis bendanya · **L** · GR · grafik
+- [x] `rotasi-gelinding-01` Syarat tanpa slip v = ωR; kecepatan titik puncak 2v, titik kontak 0 · **D** · BS · gambar
+- [x] `rotasi-gelinding-02` Percepatan di bidang miring, a = g sin θ / (1 + k) · **M** · IS · gambar
+- [x] `rotasi-gelinding-03` Gaya gesek statis yang dibutuhkan, f = k/(1 + k) · mg sin θ · **M** · UR · gambar
+- [x] `rotasi-gelinding-04` Koefisien gesek minimum agar tidak slip, μ ≥ k tan θ / (1 + k) · **L** · UR · gambar · [SNBT]
+- [x] `rotasi-gelinding-05` Sudut kemiringan maksimum agar tetap menggelinding untuk μ tertentu · **L** · IS
+- [x] `rotasi-gelinding-06` Silinder ditarik gaya horizontal di pusat: a dan f · **M** · UR · gambar
+- [x] `rotasi-gelinding-07` Silinder ditarik gaya horizontal di puncak: a dan arah gaya gesek · **L** · UR · gambar
+- [x] `rotasi-gelinding-08` Gulungan benang ditarik dari poros dalam: ke mana bergerak · **H** · KO · gambar · [OSN-K]
+- [x] `rotasi-gelinding-09` Balapan bola pejal, silinder, cincin, balok licin: urutan finis · **D** · RK · gambar
+- [x] `rotasi-gelinding-10` Waktu tempuh menggelinding sepanjang lintasan miring L · **M** · IS
+- [x] `rotasi-gelinding-11` Menggelinding sambil slip (pengayaan): bola bowling, kapan mulai menggelinding murni (v = 5/7 v₀) · **H** · UR · [OSN-K]
+- [x] `rotasi-gelinding-12` Mengapa gesek statis tidak melakukan usaha pada menggelinding murni · **L** · KO
+- [x] `rotasi-gelinding-13` Pernyataan yang benar tentang benda menggelinding · **M** · PGK · [AKM]
+- [x] `rotasi-gelinding-14` Grafik v–t dua benda dari bidang miring yang sama: tentukan jenis bendanya · **L** · GR · grafik
 
 ### A6. Energi dan usaha rotasi (`energi`)
 
-- [ ] `rotasi-energi-01` Energi kinetik rotasi, ½Iω² · **D** · IS
-- [ ] `rotasi-energi-02` Energi kinetik menggelinding total, ½mv²(1 + k) · **D** · IS
-- [ ] `rotasi-energi-03` Menjodohkan benda dengan perbandingan EK translasi : EK rotasi · **M** · JD
-- [ ] `rotasi-energi-04` Kecepatan di dasar bidang miring, v = √(2gh/(1 + k)) · **M** · UR · gambar · [SNBT]
-- [ ] `rotasi-energi-05` Loop-the-loop bola pejal menggelinding: tinggi minimum 2,7R · **L** · UR · gambar · [OSN-K]
-- [ ] `rotasi-energi-06` Usaha oleh torsi, W = τΔθ · **D** · IS
-- [ ] `rotasi-energi-07` Daya rotasi P = τω (motor dengan rpm tertentu) · **M** · SC
-- [ ] `rotasi-energi-08` Teorema usaha–energi rotasi, W = ΔEK rotasi · **M** · UR
-- [ ] `rotasi-energi-09` Katrol bermassa dengan metode energi: kecepatan beban setelah turun h · **L** · UR · gambar
-- [ ] `rotasi-energi-10` Batang berengsel jatuh dari horizontal: ω saat vertikal, v ujung = √(3gL) · **L** · UR · gambar
-- [ ] `rotasi-energi-11` Benda menggelinding naik bidang miring: tinggi maksimum · **M** · IS · gambar
-- [ ] `rotasi-energi-12` Bar/grafik EP, EK translasi, EK rotasi sepanjang lintasan · **M** · GR · grafik
-- [ ] `rotasi-energi-13` Penurunan kecepatan di dasar bidang miring dari kekekalan energi · **M** · PB
-- [ ] `rotasi-energi-14` Roda gila (_flywheel_) sebagai penyimpan energi · **M** · SC
-- [ ] `rotasi-energi-15` Bola pejal menggelinding di dalam mangkuk setengah bola: kecepatan dan gaya normal di dasar · **H** · UR · gambar
+- [x] `rotasi-energi-01` Energi kinetik rotasi, ½Iω² · **D** · IS
+- [x] `rotasi-energi-02` Energi kinetik menggelinding total, ½mv²(1 + k) · **D** · IS
+- [x] `rotasi-energi-03` Menjodohkan benda dengan perbandingan EK translasi : EK rotasi · **M** · JD
+- [x] `rotasi-energi-04` Kecepatan di dasar bidang miring, v = √(2gh/(1 + k)) · **M** · UR · gambar · [SNBT]
+- [x] `rotasi-energi-05` Loop-the-loop bola pejal menggelinding: tinggi minimum 2,7R · **L** · UR · gambar · [OSN-K]
+- [x] `rotasi-energi-06` Usaha oleh torsi, W = τΔθ · **D** · IS
+- [x] `rotasi-energi-07` Daya rotasi P = τω (motor dengan rpm tertentu) · **M** · SC
+- [x] `rotasi-energi-08` Teorema usaha–energi rotasi, W = ΔEK rotasi · **M** · UR
+- [x] `rotasi-energi-09` Katrol bermassa dengan metode energi: kecepatan beban setelah turun h · **L** · UR · gambar
+- [x] `rotasi-energi-10` Batang berengsel jatuh dari horizontal: ω saat vertikal, v ujung = √(3gL) · **L** · UR · gambar
+- [x] `rotasi-energi-11` Benda menggelinding naik bidang miring: tinggi maksimum · **M** · IS · gambar
+- [x] `rotasi-energi-12` Bar/grafik EP, EK translasi, EK rotasi sepanjang lintasan · **M** · GR · grafik
+- [x] `rotasi-energi-13` Penurunan kecepatan di dasar bidang miring dari kekekalan energi · **M** · PB
+- [x] `rotasi-energi-14` Roda gila (_flywheel_) sebagai penyimpan energi · **M** · SC
+- [x] `rotasi-energi-15` Bola pejal menggelinding di dalam mangkuk setengah bola: kecepatan dan gaya normal di dasar · **H** · UR · gambar
 
 ### A7. Momentum sudut (`momentum`)
 
-- [ ] `rotasi-momentum-01` Momentum sudut benda tegar, L = Iω · **D** · IS
-- [ ] `rotasi-momentum-02` Momentum sudut partikel, L = mvr⊥ (gerak lurus terhadap titik) · **M** · IS · gambar
-- [ ] `rotasi-momentum-03` Impuls sudut, τΔt = ΔL · **M** · IS
-- [ ] `rotasi-momentum-04` Penari/skater menarik lengan: ω akhir dan perubahan EK · **M** · UR · gambar
-- [ ] `rotasi-momentum-05` Orang berjalan dari tepi ke pusat piringan berputar · **L** · UR · gambar
-- [ ] `rotasi-momentum-06` Benda dijatuhkan vertikal ke piringan berputar · **M** · IS · gambar
-- [ ] `rotasi-momentum-07` Dua piringan digabung (kopling) + energi yang hilang · **L** · UR · gambar · [SNBT]
-- [ ] `rotasi-momentum-08` Peluru menumbuk dan bersarang di batang tergantung: ω sesudah tumbukan dan sudut ayun · **H** · UR · gambar · [OSN-K]
-- [ ] `rotasi-momentum-09` Bintang mengecil (pulsar): periode rotasi baru · **M** · SC
-- [ ] `rotasi-momentum-10` Anak melompat tangensial ke tepi komidi putar · **L** · UR · gambar
-- [ ] `rotasi-momentum-11` Presesi giroskop (pengayaan konseptual) · **L** · KO · gambar
-- [ ] `rotasi-momentum-12` Kursi putar + dumbel: pernyataan yang benar · **M** · PGK · gambar · [AKM]
-- [ ] `rotasi-momentum-13` Pernyataan tentang kekekalan momentum sudut · **D** · BS
+- [x] `rotasi-momentum-01` Momentum sudut benda tegar, L = Iω · **D** · IS
+- [x] `rotasi-momentum-02` Momentum sudut partikel, L = mvr⊥ (gerak lurus terhadap titik) · **M** · IS · gambar
+- [x] `rotasi-momentum-03` Impuls sudut, τΔt = ΔL · **M** · IS
+- [x] `rotasi-momentum-04` Penari/skater menarik lengan: ω akhir dan perubahan EK · **M** · UR · gambar
+- [x] `rotasi-momentum-05` Orang berjalan dari tepi ke pusat piringan berputar · **L** · UR · gambar
+- [x] `rotasi-momentum-06` Benda dijatuhkan vertikal ke piringan berputar · **M** · IS · gambar
+- [x] `rotasi-momentum-07` Dua piringan digabung (kopling) + energi yang hilang · **L** · UR · gambar · [SNBT]
+- [x] `rotasi-momentum-08` Peluru menumbuk dan bersarang di batang tergantung: ω sesudah tumbukan dan sudut ayun · **H** · UR · gambar · [OSN-K]
+- [x] `rotasi-momentum-09` Bintang mengecil (pulsar): periode rotasi baru · **M** · SC
+- [x] `rotasi-momentum-10` Anak melompat tangensial ke tepi komidi putar · **L** · UR · gambar
+- [x] `rotasi-momentum-11` Presesi giroskop (pengayaan konseptual) · **L** · KO · gambar
+- [x] `rotasi-momentum-12` Kursi putar + dumbel: pernyataan yang benar · **M** · PGK · gambar · [AKM]
+- [x] `rotasi-momentum-13` Pernyataan tentang kekekalan momentum sudut · **D** · BS
 
 ### A8. Analisis grafik & konseptual (`grafik`)
 
-- [ ] `rotasi-grafik-01` Grafik ω–t bertahap (dipercepat, tetap, diperlambat): θ total = luas · **M** · GR · grafik
-- [ ] `rotasi-grafik-02` Grafik θ–t parabola: menentukan ω₀ dan α · **L** · GR · grafik
-- [ ] `rotasi-grafik-03` Grafik α–t: luas = Δω · **M** · GR · grafik
-- [ ] `rotasi-grafik-04` Grafik τ–t: luas = ΔL, lalu ω akhir · **M** · GR · grafik
-- [ ] `rotasi-grafik-05` Torsi sama diberikan ke benda berbeda: urutkan α · **M** · RK · gambar
-- [ ] `rotasi-grafik-06` Urutkan EK rotasi di dasar bidang miring untuk berbagai benda · **L** · RK
-- [ ] `rotasi-grafik-07` Mengapa gagang pintu dipasang jauh dari engsel · **D** · KO · gambar
-- [ ] `rotasi-grafik-08` Mengapa pemain akrobat menekuk badan saat salto · **D** · KO · gambar
-- [ ] `rotasi-grafik-09` Telur mentah vs telur matang diputar di meja · **L** · KO
-- [ ] `rotasi-grafik-10` Mengapa pemain tali membawa tongkat panjang · **M** · KO
-- [ ] `rotasi-grafik-11` Data percobaan beban jatuh pada roda (h, t) → momen inersia roda · **L** · DP · grafik
+- [x] `rotasi-grafik-01` Grafik ω–t bertahap (dipercepat, tetap, diperlambat): θ total = luas · **M** · GR · grafik
+- [x] `rotasi-grafik-02` Grafik θ–t parabola: menentukan ω₀ dan α · **L** · GR · grafik
+- [x] `rotasi-grafik-03` Grafik α–t: luas = Δω · **M** · GR · grafik
+- [x] `rotasi-grafik-04` Grafik τ–t: luas = ΔL, lalu ω akhir · **M** · GR · grafik
+- [x] `rotasi-grafik-05` Torsi sama diberikan ke benda berbeda: urutkan α · **M** · RK · gambar
+- [x] `rotasi-grafik-06` Urutkan EK rotasi di dasar bidang miring untuk berbagai benda · **L** · RK
+- [x] `rotasi-grafik-07` Mengapa gagang pintu dipasang jauh dari engsel · **D** · KO · gambar
+- [x] `rotasi-grafik-08` Mengapa pemain akrobat menekuk badan saat salto · **D** · KO · gambar
+- [x] `rotasi-grafik-09` Telur mentah vs telur matang diputar di meja · **L** · KO
+- [x] `rotasi-grafik-10` Mengapa pemain tali membawa tongkat panjang · **M** · KO
+- [x] `rotasi-grafik-11` Data percobaan beban jatuh pada roda (h, t) → momen inersia roda · **L** · DP · grafik
 
 ---
 

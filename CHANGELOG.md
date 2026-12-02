@@ -4,6 +4,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 3 — Dinamika Rotasi
+
+- Halaman materi `#/rotasi`: pengantar, peta subtopik, 8 kartu konsep, 21 rumus, lab, bank soal, dan kuis.
+- Bank soal 117 contoh (torsi 17, inersia 18, kinematika 13, newton 16, gelinding 14, energi 15, momentum 13, grafik 11) dengan pembahasan lengkap, mode "Coba dulu", filter, tautan langsung `#/rotasi/soal/<id>`, dan penanda dipelajari.
+- 5 lab: kunci pas (torsi), batang berbeban (momen inersia), katrol bermassa (Atwood/meja), balapan menggelinding (dengan slip dan bar energi), kursi putar (kekekalan momentum sudut). Preset lab tertaut ke soal.
+- Mesin kuis dengan rng berbenih, 51 generator (≥ 4 per subtopik): isian, PG dengan pengecoh dari kesalahan umum, PG kompleks, benar–salah, urutan.
+- Test: tiap `check` soal dihitung ulang; generator diuji 500 benih terhadap rumus independen di `tests/indep/`.
+- Perbaikan: `parseNum("100")` kini bernilai 100 (notasi ilmiah wajib `^`), kontras `--ok` terang, overflow 360 px.
+
 ### Fase 2 — Design system & mesin inti
 
 - Token warna M3 per materi (terang/gelap), warna semantik gaya (F, w, N, f, T, lengan momen, v, a), komponen (tombol, chip, kartu, hero, jump bar, lab, slider, seg, switch, kartu contoh soal, kuis, tabel, toast), shell dengan navigation rail ↔ bottom bar.

@@ -1,4 +1,416 @@
-/** Subtopik `grafik` — diisi sesuai docs/outline-bank-soal.md. */
+/** A8. Analisis grafik & konseptual — 11 bentuk soal (docs/outline-bank-soal.md). */
+import { linreg, type Pt } from '../../../core/plot';
 import type { Example } from '../../types';
 
-export const SOAL: Example[] = [];
+const r = String.raw;
+const g = 10;
+
+// rotasi-grafik-11: data percobaan beban jatuh pada roda (m = 0,2 kg, jari-jari poros 5 cm)
+const H11 = [0.25, 0.5, 0.75, 1.0, 1.25];
+const T11 = [1.01, 1.41, 1.74, 2.0, 2.23];
+const D11: Pt[] = H11.map((h, i) => [T11[i] ** 2, h]);
+const K11 = linreg(D11, true).m; // kemiringan h–t² = a/2
+const A11 = 2 * K11;
+const I11 = 0.2 * 0.05 ** 2 * (g / A11 - 1);
+const fmt2 = (x: number) => x.toFixed(2).replace('.', ',');
+
+export const SOAL: Example[] = [
+  {
+    id: 'rotasi-grafik-01',
+    sub: 'grafik',
+    lv: 2,
+    form: 'GR',
+    type: 'Grafik ω–t bertahap: sudut total = luas',
+    q: r`Grafik menunjukkan kecepatan sudut sebuah roda terhadap waktu: roda dipercepat beraturan, lalu berputar tetap, kemudian diperlambat sampai berhenti. Tentukan (a) percepatan sudut pada setiap tahap, (b) sudut total yang ditempuh dalam $12\un{s}$, dan (c) banyak putarannya.`,
+    plot: {
+      aria: 'Grafik omega terhadap t: naik dari 0 ke 8 rad/s pada 0–2 s, tetap 8 rad/s pada 2–8 s, turun ke 0 pada 8–12 s',
+      x: { label: 't', unit: 's', min: 0, max: 12 },
+      y: { label: r`\omega`, unit: 'rad/s', min: 0, max: 10 },
+      series: [
+        {
+          kind: 'line',
+          pts: [
+            [0, 0],
+            [2, 8],
+            [8, 8],
+            [12, 0],
+          ],
+          area: true,
+        },
+      ],
+    },
+    known: [[r`Titik sudut grafik`, r`$(0; 0)$, $(2; 8)$, $(8; 8)$, $(12; 0)$ dalam $(\un{s}; \un{rad/s})$`]],
+    asked: [r`$\alpha$ tiap tahap`, r`$\theta$ total`, r`Banyak putaran`],
+    steps: [
+      r`(a) Kemiringan grafik $\omega$–$t$ adalah $\alpha$. Tahap 1: $\alpha = \dfrac{8 - 0}{2} = 4\radss$; tahap 2: $\alpha = 0$; tahap 3: $\alpha = \dfrac{0 - 8}{4} = -2\radss$.`,
+      r`(b) Luas di bawah grafik $\omega$–$t$ adalah sudut tempuh: segitiga $\tfrac12(2)(8) = 8$, persegi panjang $(6)(8) = 48$, segitiga $\tfrac12(4)(8) = 16$.`,
+      r`$\theta = 8 + 48 + 16 = 72\un{rad}$`,
+      r`(c) $n = \dfrac{72}{2\pi} \approx 11{,}5$ putaran.`,
+    ],
+    answer: r`(a) $4\radss$, $0$, $-2\radss$; (b) $\theta = 72\un{rad}$; (c) sekitar $11{,}5$ putaran.`,
+    numeric: { value: 72, unit: 'rad' },
+    check: [
+      { value: 8 / 2, expect: 4, label: 'α1' },
+      { value: -8 / 4, expect: -2, label: 'α3' },
+      { value: 0.5 * 2 * 8 + 6 * 8 + 0.5 * 4 * 8, expect: 72, label: 'θ' },
+      { value: 72 / (2 * Math.PI), expect: 11.46, label: 'putaran' },
+    ],
+    quick: r`Bentuk trapesium: $\theta = \tfrac12(12 + 6)(8) = 72\un{rad}$ ✓.`,
+    mistakes: r`Membaca nilai $\omega$ terakhir lalu mengalikan dengan waktu total ($0 \times 12$), atau mengalikan $\omega_\text{maks}$ dengan $12\un{s}$ ($96\un{rad}$).`,
+  },
+  {
+    id: 'rotasi-grafik-02',
+    sub: 'grafik',
+    lv: 3,
+    form: 'GR',
+    type: 'Grafik θ–t parabola: menentukan ω₀ dan α',
+    q: r`Posisi sudut sebuah piringan yang dipercepat beraturan ditunjukkan grafik $\theta$–$t$ berbentuk parabola. Titik $(2\un{s};\ 8\un{rad})$ dan $(4\un{s};\ 24\un{rad})$ terletak pada grafik, dan $\theta = 0$ saat $t = 0$. Tentukan kecepatan sudut awal $\omega_0$, percepatan sudut $\alpha$, dan kecepatan sudut saat $t = 4\un{s}$.`,
+    plot: {
+      aria: 'Grafik theta terhadap t berbentuk parabola melalui (0; 0), (2; 8), dan (4; 24)',
+      x: { label: 't', unit: 's', min: 0, max: 4 },
+      y: { label: r`\theta`, unit: 'rad', min: 0, max: 25 },
+      series: [{ kind: 'line', f: (t) => 2 * t + t * t }],
+      annots: [
+        { x: 2, y: 8, label: r`(2;\ 8)`, dx: -30, dy: -14 },
+        { x: 4, y: 24, label: r`(4;\ 24)`, dx: -42, dy: 4 },
+      ],
+    },
+    known: [
+      [r`$\theta(0)$`, r`$0$`],
+      [r`$\theta(2)$`, r`$8\un{rad}$`],
+      [r`$\theta(4)$`, r`$24\un{rad}$`],
+    ],
+    asked: [r`$\omega_0$`, r`$\alpha$`, r`$\omega(4\un{s})$`],
+    steps: [
+      r`GLBB rotasi: $\theta = \omega_0 t + \tfrac12\alpha t^2$.`,
+      r`$t = 2$: $8 = 2\omega_0 + 2\alpha$ → $\omega_0 + \alpha = 4$.`,
+      r`$t = 4$: $24 = 4\omega_0 + 8\alpha$ → $\omega_0 + 2\alpha = 6$.`,
+      r`Kurangkan: $\alpha = 2\radss$, lalu $\omega_0 = 2\rads$.`,
+      r`$\omega(4) = \omega_0 + \alpha t = 2 + 2(4) = 10\rads$ (kemiringan garis singgung di $t = 4\un{s}$).`,
+    ],
+    answer: r`$\omega_0 = 2\rads$, $\alpha = 2\radss$, $\omega(4\un{s}) = 10\rads$.`,
+    numeric: { value: 2, unit: 'rad/s^2' },
+    check: [
+      { value: (24 / 4 - 8 / 2) / ((4 - 2) / 2), expect: 2, label: 'α' },
+      { value: 8 / 2 - 2, expect: 2, label: 'ω0' },
+      { value: 2 + 2 * 4, expect: 10, label: 'ω(4)' },
+    ],
+    quick: r`Kecepatan sudut rata-rata $0$–$4\un{s}$ $= 24/4 = 6\rads$, sama dengan $\tfrac12(\omega_0 + \omega) = \tfrac12(2 + 10)$ ✓.`,
+    mistakes: r`Membagi $\theta/t$ di satu titik lalu menganggapnya $\omega$ sesaat. Itu kecepatan sudut <b>rata-rata</b>; $\omega$ sesaat adalah kemiringan garis singgung.`,
+  },
+  {
+    id: 'rotasi-grafik-03',
+    sub: 'grafik',
+    lv: 2,
+    form: 'GR',
+    type: 'Grafik α–t: luas = Δω',
+    q: r`Grafik menunjukkan percepatan sudut sebuah roda terhadap waktu. Pada $t = 0$ roda berputar $5\rads$. Tentukan kecepatan sudut roda pada $t = 8\un{s}$ dan $t = 10\un{s}$.`,
+    plot: {
+      aria: 'Grafik alfa terhadap t: tetap 4 rad/s² pada 0–4 s, turun linear ke 0 pada 8 s, lalu −2 rad/s² pada 8–10 s',
+      x: { label: 't', unit: 's', min: 0, max: 10 },
+      y: { label: r`\alpha`, unit: 'rad/s^2', min: -2, max: 4 },
+      series: [
+        {
+          kind: 'line',
+          pts: [
+            [0, 4],
+            [4, 4],
+            [8, 0],
+            [8, -2],
+            [10, -2],
+            [10, 0],
+          ],
+          area: true,
+        },
+      ],
+    },
+    known: [
+      [r`$\omega_0$`, r`$5\rads$`],
+      [r`Grafik`, r`$\alpha = 4$ ($0$–$4\un{s}$), turun linear ke $0$ ($4$–$8\un{s}$), $\alpha = -2$ ($8$–$10\un{s}$)`],
+    ],
+    asked: [r`$\omega(8\un{s})$`, r`$\omega(10\un{s})$`],
+    steps: [
+      r`Luas di bawah grafik $\alpha$–$t$ adalah perubahan kecepatan sudut $\Delta\omega$ (luas di bawah sumbu bertanda negatif).`,
+      r`$0$–$4\un{s}$: $(4)(4) = 16\rads$; $\quad 4$–$8\un{s}$: $\tfrac12(4)(4) = 8\rads$.`,
+      r`$\omega(8) = 5 + 16 + 8 = 29\rads$.`,
+      r`$8$–$10\un{s}$: $(2)(-2) = -4\rads$, sehingga $\omega(10) = 29 - 4 = 25\rads$.`,
+    ],
+    answer: r`$\omega(8\un{s}) = 29\rads$ dan $\omega(10\un{s}) = 25\rads$.`,
+    numeric: { value: 29, unit: 'rad/s' },
+    check: [
+      { value: 5 + 4 * 4 + 0.5 * 4 * 4, expect: 29, label: 'ω(8)' },
+      { value: 5 + 4 * 4 + 0.5 * 4 * 4 - 2 * 2, expect: 25, label: 'ω(10)' },
+    ],
+    quick: r`Antara $4$ dan $8\un{s}$, $\alpha$ mengecil tetapi masih positif, jadi $\omega$ tetap naik (makin pelan); $\omega$ maksimum di $t = 8\un{s}$ ✓.`,
+    mistakes: r`Mengira $\omega$ turun saat grafik $\alpha$ turun ($4$–$8\un{s}$). Selama $\alpha > 0$ roda tetap makin cepat.`,
+  },
+  {
+    id: 'rotasi-grafik-04',
+    sub: 'grafik',
+    lv: 2,
+    form: 'GR',
+    type: 'Grafik τ–t: luas = ΔL',
+    q: r`Sebuah roda dengan momen inersia $2\kgm2$ mula-mula diam. Roda diberi torsi yang berubah terhadap waktu seperti grafik. Tentukan perubahan momentum sudut dan kecepatan sudut roda pada $t = 8\un{s}$.`,
+    plot: {
+      aria: 'Grafik torsi terhadap t: naik dari 0 ke 6 N m pada 0–2 s, tetap 6 N m pada 2–6 s, turun ke 0 pada 6–8 s',
+      x: { label: r`t`, unit: 's', min: 0, max: 8 },
+      y: { label: r`\tau`, unit: r`N\,m`, min: 0, max: 8 },
+      series: [
+        {
+          kind: 'line',
+          pts: [
+            [0, 0],
+            [2, 6],
+            [6, 6],
+            [8, 0],
+          ],
+          area: true,
+        },
+      ],
+    },
+    known: [
+      [r`$I$`, r`$2\kgm2$`],
+      [r`$\omega_0$`, r`$0$`],
+      [r`Grafik`, r`trapesium, puncak $6\Nm$ dari $t = 2$ sampai $6\un{s}$`],
+    ],
+    asked: [r`$\Delta L$`, r`$\omega(8\un{s})$`],
+    steps: [
+      r`Luas di bawah grafik $\tau$–$t$ adalah impuls sudut $= \Delta L$.`,
+      r`$\Delta L = \tfrac12(2)(6) + (4)(6) + \tfrac12(2)(6) = 6 + 24 + 6 = 36\un{kg\,m^2/s}$.`,
+      r`$\omega = \dfrac{\Delta L}{I} = \dfrac{36}{2} = 18\rads$.`,
+    ],
+    answer: r`$\Delta L = 36\un{kg\,m^2/s}$, $\omega(8\un{s}) = 18\rads$.`,
+    numeric: { value: 18, unit: 'rad/s' },
+    check: [
+      { value: 0.5 * 2 * 6 + 4 * 6 + 0.5 * 2 * 6, expect: 36, label: 'ΔL' },
+      { value: 36 / 2, expect: 18, label: 'ω' },
+    ],
+    quick: r`Trapesium: $\tfrac12(8 + 4)(6) = 36$ ✓. Satuan $\Nm\cdot\un{s} = \un{kg\,m^2/s}$ ✓.`,
+    mistakes: r`Memakai $\tau_\text{maks}\cdot t = 48$, padahal torsi tidak selalu $6\Nm$.`,
+  },
+  {
+    id: 'rotasi-grafik-05',
+    sub: 'grafik',
+    lv: 2,
+    form: 'RK',
+    type: 'Torsi sama pada benda berbeda: urutkan α',
+    q: r`Lima benda berikut dapat berputar pada sumbu yang melalui pusatnya. Keempat benda A–D bermassa $M$ dan berjari-jari $R$; benda E bermassa $M$ tetapi berjari-jari $\tfrac12 R$. Masing-masing diberi torsi yang sama besar dari keadaan diam. Urutkan percepatan sudutnya dari yang <b>terbesar</b>.`,
+    opts: [
+      r`A: cincin tipis`,
+      r`B: silinder pejal`,
+      r`C: bola pejal`,
+      r`D: bola berongga`,
+      r`E: cincin tipis berjari-jari $\tfrac12 R$`,
+    ],
+    ans: [4, 2, 1, 3, 0],
+    scene: {
+      aria: 'Lima benda: cincin, silinder pejal, bola pejal, bola berongga, dan cincin kecil, masing-masing diberi torsi sama',
+      items: [
+        { t: 'disk', c: [0, 0], r: 0.55, kind: 'cincin' },
+        { t: 'disk', c: [1.5, 0], r: 0.55, kind: 'silinder' },
+        { t: 'disk', c: [3, 0], r: 0.55, kind: 'bola' },
+        { t: 'disk', c: [4.5, 0], r: 0.55, kind: 'bola-berongga' },
+        { t: 'disk', c: [6, 0], r: 0.28, kind: 'cincin' },
+        { t: 'label', p: [0, -0.9], tex: 'A' },
+        { t: 'label', p: [1.5, -0.9], tex: 'B' },
+        { t: 'label', p: [3, -0.9], tex: 'C' },
+        { t: 'label', p: [4.5, -0.9], tex: 'D' },
+        { t: 'label', p: [6, -0.9], tex: 'E' },
+        { t: 'torque-arc', c: [0, 0], r: 0.7, dir: 1, start: 30, sweep: 120, label: r`\tau` },
+        { t: 'torque-arc', c: [1.5, 0], r: 0.7, dir: 1, start: 30, sweep: 120, label: r`\tau` },
+        { t: 'torque-arc', c: [3, 0], r: 0.7, dir: 1, start: 30, sweep: 120, label: r`\tau` },
+        { t: 'torque-arc', c: [4.5, 0], r: 0.7, dir: 1, start: 30, sweep: 120, label: r`\tau` },
+        { t: 'torque-arc', c: [6, 0], r: 0.45, dir: 1, start: 30, sweep: 120, label: r`\tau` },
+      ],
+    },
+    known: [
+      [r`Torsi`, r`sama untuk semua benda`],
+      [
+        r`Momen inersia`,
+        r`A: $MR^2$, B: $\tfrac12 MR^2$, C: $\tfrac25 MR^2$, D: $\tfrac23 MR^2$, E: $M\left(\tfrac{R}{2}\right)^2 = \tfrac14 MR^2$`,
+      ],
+    ],
+    asked: [r`Urutan $\alpha$ dari terbesar`],
+    steps: [
+      r`$\alpha = \dfrac{\tau}{I}$; torsi sama, jadi $\alpha$ terbesar untuk $I$ terkecil.`,
+      r`Dalam satuan $MR^2$: E $= 0{,}25$; C $= 0{,}4$; B $= 0{,}5$; D $\approx 0{,}67$; A $= 1$.`,
+      r`Urutan $\alpha$: E > C > B > D > A.`,
+    ],
+    answer: r`E &gt; C &gt; B &gt; D &gt; A`,
+    check: [
+      { value: 1 / 0.25, expect: 4, label: 'α_E (satuan τ/MR²)' },
+      { value: 1 / 0.4, expect: 2.5, label: 'α_C' },
+      { value: 1 / 0.5, expect: 2, label: 'α_B' },
+      { value: 1 / (2 / 3), expect: 1.5, label: 'α_D' },
+    ],
+    tips: r`Momen inersia ditentukan oleh <b>sebaran</b> massa: makin jauh massa dari sumbu, makin sulit diputar. Cincin kecil E lebih mudah diputar daripada bola pejal berukuran $R$.`,
+  },
+  {
+    id: 'rotasi-grafik-06',
+    sub: 'grafik',
+    lv: 3,
+    form: 'RK',
+    type: 'Urutkan EK rotasi di dasar bidang miring',
+    q: r`Lima benda bermassa sama dilepas dari ketinggian yang sama pada bidang miring. Benda A–D menggelinding tanpa slip, sedangkan E adalah balok yang meluncur di bidang licin. Urutkan energi kinetik <b>rotasi</b> di dasar bidang dari yang <b>terbesar</b>.`,
+    opts: [r`A: cincin tipis`, r`B: silinder pejal`, r`C: bola pejal`, r`D: bola berongga`, r`E: balok (licin)`],
+    ans: [0, 3, 1, 2, 4],
+    known: [
+      [r`$m$, $h$`, r`sama untuk semua benda`],
+      [r`$k$`, r`A: $1$, B: $\tfrac12$, C: $\tfrac25$, D: $\tfrac23$, E: tidak berotasi`],
+    ],
+    asked: [r`Urutan $E_{k,\text{rot}}$ dari terbesar`],
+    steps: [
+      r`Energi kekal: $mgh = \tfrac12 mv^2(1 + k)$, dan $E_{k,\text{rot}} = k\cdot\tfrac12 mv^2$. Jadi $E_{k,\text{rot}} = \dfrac{k}{1 + k}\,mgh$.`,
+      r`A: $\tfrac12 = 0{,}50$; D: $\tfrac{2/3}{5/3} = 0{,}40$; B: $\tfrac{1/2}{3/2} \approx 0{,}33$; C: $\tfrac{2/5}{7/5} \approx 0{,}29$; E: $0$ (semua $\times mgh$).`,
+      r`Contoh $mgh = 14\J$: A $7\J$, D $5{,}6\J$, B $4{,}67\J$, C $4\J$, E $0$.`,
+    ],
+    answer: r`A &gt; D &gt; B &gt; C &gt; E`,
+    check: [
+      { value: (1 / 2) * 14, expect: 7, label: 'A' },
+      { value: (2 / 3 / (5 / 3)) * 14, expect: 5.6, label: 'D' },
+      { value: (0.5 / 1.5) * 14, expect: 4.67, label: 'B' },
+      { value: (0.4 / 1.4) * 14, expect: 4, label: 'C' },
+    ],
+    tips: r`Urutan kelajuan di dasar justru kebalikannya: benda dengan EK rotasi terbesar (cincin) paling lambat, karena energi totalnya sama ($mgh$).`,
+    mistakes: r`Mengira EK rotasi sebanding dengan $k$ saja. Benda dengan $k$ besar memang menyimpan bagian rotasi lebih besar, tetapi kelajuannya lebih kecil; yang menentukan adalah $\tfrac{k}{1 + k}$.`,
+  },
+  {
+    id: 'rotasi-grafik-07',
+    sub: 'grafik',
+    lv: 1,
+    form: 'KO',
+    type: 'Gagang pintu jauh dari engsel',
+    q: r`Mengapa gagang pintu selalu dipasang di sisi yang jauh dari engsel, bukan di dekat engsel? Sertakan contoh angka bila pintu memerlukan torsi $4\Nm$ untuk mulai terbuka.`,
+    scene: {
+      aria: 'Pintu dilihat dari atas, engsel di kiri, gagang di ujung kanan; gaya F1 di gagang dan F2 dekat engsel',
+      items: [
+        { t: 'rod', a: [0, 0], b: [3, 0], w: 10 },
+        { t: 'pivot', p: [0, 0], kind: 'engsel', label: 'engsel' },
+        { t: 'point', p: [2.8, 0], label: 'gagang' },
+        { t: 'force', at: [2.8, 0], vec: [0, 0.9], kind: 'F', label: r`F_1` },
+        { t: 'force', at: [0.4, 0], vec: [0, 1.6], kind: 'F', label: r`F_2`, dashed: true },
+        { t: 'dim', a: [0, 0], b: [2.8, 0], off: -28, label: r`d_1 = 0{,}8\un{m}` },
+      ],
+    },
+    known: [
+      [r`$\tau$ yang diperlukan`, r`$4\Nm$`],
+      [r`Contoh lengan`, r`$0{,}8\un{m}$ (gagang) dan $0{,}1\un{m}$ (dekat engsel)`],
+    ],
+    asked: [r`Alasan letak gagang pintu`],
+    steps: [
+      r`Pintu mulai berputar bila torsi cukup: $\tau = F\,d$, dengan $d$ jarak tegak lurus engsel ke garis kerja gaya.`,
+      r`Untuk torsi yang sama, gaya yang dibutuhkan $F = \tau/d$: makin besar $d$, makin kecil gayanya.`,
+      r`Gagang di $d = 0{,}8\un{m}$: $F = 4/0{,}8 = 5\un{N}$. Dorong di $d = 0{,}1\un{m}$: $F = 4/0{,}1 = 40\un{N}$, delapan kali lebih berat.`,
+    ],
+    answer: r`Lengan momen yang panjang memperbesar torsi untuk gaya yang sama, sehingga pintu dapat dibuka dengan gaya kecil ($5\un{N}$ dibanding $40\un{N}$ pada contoh).`,
+    tips: r`Prinsip yang sama: kunci roda bergagang panjang, pemutar keran, dan pedal sepeda.`,
+  },
+  {
+    id: 'rotasi-grafik-08',
+    sub: 'grafik',
+    lv: 1,
+    form: 'KO',
+    type: 'Pemain akrobat menekuk badan saat salto',
+    q: r`Saat melakukan salto di udara, pesenam menekuk lutut dan merapatkannya ke dada. Mengapa cara itu membuat putarannya jauh lebih cepat? Mengapa ia meluruskan badan lagi sebelum mendarat?`,
+    scene: {
+      aria: 'Badan lurus berputar lambat (kiri) dan badan meringkuk berputar cepat (kanan)',
+      items: [
+        { t: 'rod', a: [0, -0.9], b: [0, 0.9], w: 12, tint: true },
+        { t: 'cg', p: [0, 0] },
+        { t: 'torque-arc', c: [0, 0], r: 1.1, dir: 1, start: 30, sweep: 60, label: r`\omega\ \text{kecil}` },
+        { t: 'label', p: [0, -1.35], tex: r`\text{lurus: } I\ \text{besar}` },
+        { t: 'shape', circle: [[3, 0], 0.45], tint: true },
+        { t: 'cg', p: [3, 0] },
+        { t: 'torque-arc', c: [3, 0], r: 0.7, dir: 1, start: 20, sweep: 300, label: r`\omega\ \text{besar}` },
+        { t: 'label', p: [3, -1.35], tex: r`\text{meringkuk: } I\ \text{kecil}` },
+      ],
+    },
+    known: [],
+    asked: [r`Alasan putaran makin cepat`, r`Alasan meluruskan badan sebelum mendarat`],
+    steps: [
+      r`Di udara, satu-satunya gaya luar adalah gaya berat yang bekerja di pusat massa, sehingga torsinya terhadap pusat massa nol. Momentum sudut $L = I\omega$ kekal sejak kaki meninggalkan lantai.`,
+      r`Menekuk badan mendekatkan massa ke sumbu putar sehingga $I$ mengecil (bisa 3–4 kali lebih kecil). Karena $I\omega$ tetap, $\omega$ membesar dengan faktor yang sama.`,
+      r`Sebelum mendarat badan diluruskan: $I$ membesar, $\omega$ mengecil, sehingga pendaratan lebih terkendali.`,
+    ],
+    answer: r`Momentum sudut kekal di udara; meringkuk memperkecil $I$ sehingga $\omega$ membesar, dan meluruskan badan memperbesar $I$ sehingga putaran melambat untuk mendarat.`,
+    tips: r`Momentum sudut sudah "ditentukan" saat tolakan. Pesenam tidak bisa menambah $L$ di udara, hanya mengatur $I$.`,
+  },
+  {
+    id: 'rotasi-grafik-09',
+    sub: 'grafik',
+    lv: 3,
+    form: 'KO',
+    type: 'Telur mentah vs telur matang diputar',
+    q: r`Dua butir telur yang tampak sama, satu mentah dan satu matang, diputar di atas meja dengan cara yang sama. Telur matang berputar cepat dan lama, sedangkan telur mentah berputar lambat dan cepat berhenti. Selain itu, bila keduanya dihentikan sesaat dengan jari lalu segera dilepas, telur mentah mulai berputar lagi tetapi telur matang tetap diam. Jelaskan kedua pengamatan itu.`,
+    known: [],
+    asked: [r`Penjelasan perbedaan gerak kedua telur`],
+    steps: [
+      r`Telur matang adalah benda tegar: seluruh isinya berputar bersama cangkang dengan $\omega$ yang sama. Torsi dari tangan langsung memutar seluruh massa, dan hanya gesekan kecil dengan meja yang memperlambatnya.`,
+      r`Isi telur mentah cair. Saat cangkang diputar, cairan di dalam tidak langsung ikut berputar; gesekan kental (viskositas) antara cairan dan cangkang terus mengubah energi kinetik menjadi kalor, sehingga putaran cepat melambat.`,
+      r`Saat dihentikan sesaat, yang berhenti hanya cangkang. Cairan di dalam masih berputar dan masih membawa momentum sudut. Setelah jari dilepas, gesekan cairan–cangkang memindahkan sebagian momentum sudut itu ke cangkang, sehingga telur mentah berputar lagi.`,
+      r`Pada telur matang, menghentikan cangkang berarti menghentikan seluruh telur ($L = 0$), jadi tidak ada momentum sudut yang tersisa.`,
+    ],
+    answer: r`Telur matang berputar sebagai benda tegar; isi telur mentah yang cair tidak berputar bersama cangkang, membuang energi lewat gesekan kental, dan menyimpan momentum sudut yang dapat memutar cangkang lagi setelah dihentikan sesaat.`,
+    tips: r`Uji ini benar-benar dipakai di dapur untuk membedakan telur rebus tanpa memecahkannya.`,
+  },
+  {
+    id: 'rotasi-grafik-10',
+    sub: 'grafik',
+    lv: 2,
+    form: 'KO',
+    type: 'Pemain tali membawa tongkat panjang',
+    q: r`Pemain akrobat yang berjalan di atas tali (<i>tightrope walker</i>) biasanya membawa tongkat panjang yang dipegang mendatar. Jelaskan dengan konsep dinamika rotasi mengapa tongkat itu membantu menjaga keseimbangan.`,
+    known: [],
+    asked: [r`Peran tongkat panjang`],
+    steps: [
+      r`Bila badan sedikit miring, gaya berat menghasilkan torsi yang cenderung memutar pemain (dan tongkat) terhadap tali sebagai sumbu.`,
+      r`Tongkat panjang yang massanya jauh dari sumbu memperbesar momen inersia sistem secara drastis ($I \propto r^2$). Untuk torsi yang sama, percepatan sudut $\alpha = \tau/I$ menjadi kecil.`,
+      r`Akibatnya kemiringan bertambah sangat lambat dan pemain punya cukup waktu untuk mengoreksi posisi badannya.`,
+      r`Selain itu, pemain dapat memutar tongkat ke satu arah; menurut hukum aksi–reaksi untuk torsi, badannya mendapat torsi berlawanan yang mengembalikan posisinya. Tongkat yang ujungnya melengkung ke bawah juga menurunkan titik berat sistem.`,
+    ],
+    answer: r`Tongkat memperbesar momen inersia terhadap tali sehingga percepatan sudut akibat torsi gaya berat kecil, memberi waktu untuk koreksi; tongkat juga dapat diputar untuk menghasilkan torsi pengembali.`,
+    tips: r`Coba sendiri: menyeimbangkan sapu panjang tegak di telapak tangan lebih mudah daripada pensil, karena sapu "jatuh" lebih lambat.`,
+  },
+  {
+    id: 'rotasi-grafik-11',
+    sub: 'grafik',
+    lv: 3,
+    form: 'DP',
+    type: 'Data beban jatuh pada roda → momen inersia',
+    q: r`Untuk mengukur momen inersia sebuah roda, tali dililitkan pada poros roda yang berjari-jari $5\un{cm}$, lalu ujung tali digantungi beban $0{,}2\un{kg}$. Beban dilepas dari keadaan diam dan waktu tempuhnya untuk jarak jatuh $h$ dicatat (gesekan poros diabaikan):
+<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>$h$ (m)</th>${H11.map((h) => `<td>${fmt2(h)}</td>`).join('')}</tr></thead><tbody><tr><th>$t$ (s)</th>${T11.map((t) => `<td>${fmt2(t)}</td>`).join('')}</tr><tr><th>$t^2$ (s²)</th>${D11.map(([x]) => `<td>${fmt2(x)}</td>`).join('')}</tr></tbody></table></div>
+Buat grafik $h$ terhadap $t^2$, tentukan percepatan beban dari kemiringannya, lalu hitung momen inersia roda.`,
+    plot: {
+      aria: 'Data h terhadap t kuadrat: lima titik hampir segaris melalui titik asal dengan kemiringan sekitar 0,25',
+      x: { label: r`t^2`, unit: 's^2', min: 0, max: 5 },
+      y: { label: 'h', unit: 'm', min: 0, max: 1.5 },
+      series: [
+        { kind: 'scatter', pts: D11, label: 'Data' },
+        { kind: 'regression', pts: D11, through0: true, label: 'Garis lurus terbaik', color: 'var(--fF)' },
+      ],
+    },
+    known: [
+      [r`$m$`, r`$0{,}2\un{kg}$`],
+      [r`$r$ poros`, r`$0{,}05\un{m}$`],
+      [r`$v_0$`, r`$0$`],
+    ],
+    asked: [r`Percepatan $a$`, r`Momen inersia roda $I$`],
+    steps: [
+      r`Beban bergerak lurus berubah beraturan dari diam: $h = \tfrac12 at^2$. Grafik $h$–$t^2$ berupa garis lurus melalui titik asal dengan kemiringan $\tfrac12 a$.`,
+      r`Kemiringan garis terbaik $\approx \dfrac{1{,}00\un{m}}{4{,}00\un{s^2}} = 0{,}250\mss$ (regresi melalui titik asal memberi $0{,}250$), sehingga $a \approx 0{,}50\mss$.`,
+      r`Beban: $mg - T = ma$. Roda: $Tr = I\alpha = I\dfrac{a}{r} \Rightarrow T = \dfrac{Ia}{r^2}$.`,
+      r`Gabungkan: $mg = a\left(m + \dfrac{I}{r^2}\right) \Rightarrow I = mr^2\left(\dfrac{g}{a} - 1\right)$.`,
+      r`$I = (0{,}2)(0{,}05)^2\left(\dfrac{10}{0{,}50} - 1\right) = (5\times10^{-4})(19) \approx 9{,}5\times10^{-3}\kgm2$.`,
+    ],
+    answer: r`$a \approx 0{,}50\mss$ dan $I \approx 9{,}5\times10^{-3}\kgm2$.`,
+    numeric: { value: I11, unit: r`kg\,m^2`, tol: 0.03 },
+    check: [
+      { value: K11, expect: 0.25, label: 'kemiringan h–t²' },
+      { value: A11, expect: 0.5, label: 'a' },
+      { value: I11, expect: 9.5e-3, label: 'I' },
+    ],
+    quick: r`$a$ jauh lebih kecil dari $g$, wajar karena sebagian besar energi potensial beban menjadi energi rotasi roda ✓. Garis melalui titik asal, sesuai syarat $v_0 = 0$.`,
+    mistakes: r`Menghitung $a = h/t^2$ (lupa faktor 2) sehingga $a = 0{,}25\mss$ dan $I$ hampir dua kali lebih besar.`,
+    tips: r`Memakai banyak data dan garis lurus terbaik mengurangi pengaruh kesalahan acak pengukuran waktu, dibanding menghitung dari satu pasang data saja.`,
+  },
+];

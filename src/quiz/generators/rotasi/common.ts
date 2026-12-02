@@ -5,7 +5,7 @@ import type { Rng } from '../../rng';
 
 export const r = String.raw;
 /** Angka → TeX dengan 4 angka penting (default). */
-export const n = (x: number, sig = 4): string => fmtTex(x, { sig });
+export const n = (x: number, sig = 4): string => fmtTex(x, { sig, trim: true });
 export const DEG = Math.PI / 180;
 
 /** Sudut "buku" dengan nilai sinus/kosinus yang dipakai di soal. */
@@ -20,9 +20,9 @@ export const ANGLES = [
 /** Faktor k pada I = kMR². */
 export const BODIES = [
   { name: 'cincin tipis', k: 1, tex: '1' },
-  { name: 'silinder pejal', k: 0.5, tex: '\tfrac12' },
-  { name: 'bola pejal', k: 0.4, tex: '\tfrac25' },
-  { name: 'bola berongga', k: 2 / 3, tex: '\tfrac23' },
+  { name: 'silinder pejal', k: 0.5, tex: r`\tfrac12` },
+  { name: 'bola pejal', k: 0.4, tex: r`\tfrac25` },
+  { name: 'bola berongga', k: 2 / 3, tex: r`\tfrac23` },
 ] as const;
 
 export type Make = (r: Rng) => GenItem;

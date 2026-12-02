@@ -53,7 +53,7 @@ export function numOptions(
   const optVals = order.map((i) => vals[i]);
   const u = unit ? `\\un{${unit}}` : '';
   return {
-    opts: optVals.map((v) => `$${fmtTex(v, { sig })}${u}$`),
+    opts: optVals.map((v) => `$${fmtTex(v, { sig, trim: true })}${u}$`),
     ans: order.indexOf(0),
     optVals,
   };
