@@ -4,12 +4,13 @@
  * KaTeX), dan kata kunci tersimpan di URL agar bisa dibagikan.
  */
 import { GLOSARIUM } from '../content/glosarium';
-import { loadTopic } from '../content';
+import { loadSearch } from '../content';
 import { TOPICS, topicById, type TopicId } from '../content/topics';
 import { $, esc } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
 import { rt } from '../core/tex';
 import { href } from '../router';
+import { SOAL } from '../search/soal.gen';
 import { buildIndex, KIND_NAME, queryWords, search, type Entry, type Hit, type Kind } from '../search';
 
 const KIND_ICON: Record<Kind, IconName> = {
@@ -24,11 +25,12 @@ const PREVIEW = 6;
 const SARAN = ['katrol', 'yo-yo', 'tangga', 'pegas seri', 'titik berat', 'momentum sudut', 'modulus young'];
 
 let cache: Promise<Entry[]> | null = null;
+// Soal bank dari ringkasan (soal.gen.ts), bukan isi lengkap: jauh lebih kecil diunduh.
 const getIndex = () =>
   (cache ??= Promise.all(
     TOPICS.map(async (t) => {
-      const { content, labs } = await loadTopic(t.id);
-      return { id: t.id, content, labs };
+      const { content, labs } = await loadSearch(t.id);
+      return { id: t.id, content: { ...content, examples: SOAL[t.id] }, labs };
     }),
   ).then((src) => buildIndex(src, GLOSARIUM)));
 

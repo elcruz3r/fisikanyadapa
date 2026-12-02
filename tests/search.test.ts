@@ -1,9 +1,10 @@
 /** Pencarian global: indeks memuat semua isi dan menemukan hal yang diharapkan. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadTopic } from '../src/content';
+import { loadSearch, loadTopic } from '../src/content';
 import { GLOSARIUM } from '../src/content/glosarium';
 import type { TopicId } from '../src/content/topics';
 import { buildIndex, search, type Entry } from '../src/search';
+import { SOAL } from '../src/search/soal.gen';
 
 const TOPICS: TopicId[] = ['rotasi', 'keseimbangan', 'elastisitas'];
 let index: Entry[] = [];
@@ -21,6 +22,17 @@ beforeAll(async () => {
 });
 
 describe('pencarian global', () => {
+  it('indeks dari ringkasan (soal.gen.ts) sama dengan indeks dari isi lengkap', async () => {
+    const light = await Promise.all(
+      TOPICS.map(async (id) => {
+        const { content, labs } = await loadSearch(id);
+        return { id, content: { ...content, examples: SOAL[id] }, labs };
+      }),
+    );
+    // Gagal? Soal bank berubah: jalankan `npm run search` lalu commit src/search/soal.gen.ts.
+    expect(buildIndex(light, GLOSARIUM)).toEqual(index);
+  });
+
   it('semua soal bank, istilah, dan lab terindeks dengan tautan unik', () => {
     expect(index.filter((e) => e.kind === 'soal').length).toBe(nSoal);
     expect(index.filter((e) => e.kind === 'istilah').length).toBe(GLOSARIUM.length);

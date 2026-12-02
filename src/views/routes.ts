@@ -4,7 +4,7 @@
  */
 import type { IconName } from '../core/icons';
 import { TOPICS, topicById, type TopicId } from '../content/topics';
-import { loadQuiz, loadTopic } from '../content';
+import { loadQuiz, loadSearch, loadTopic } from '../content';
 
 export interface NavItem {
   id: string;
@@ -82,7 +82,7 @@ export function resolveRoute(path: string[]): ViewDef {
       title: 'Cari',
       icon: 'search',
       cls: 't-home t-cari',
-      load: withTopics(ALL, () => import('./cari')),
+      load: withTopics(ALL, () => import('./cari'), loadSearch),
     };
   if (a === 'progres')
     return {

@@ -13,6 +13,7 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Rumus SELALU lewat tex(). Desimal koma `2{,}5`. Satuan tegak via macro \un{}. g = 10 m/s² default.
 - Pembahasan: Diketahui → Ditanya → Gambar → Jawab → Jawaban akhir → Cek cepat → Kesalahan umum.
 - Setiap soal numerik WAJIB punya `check` yang dihitung ulang di tests/answers.test.ts.
+- Soal bank ditambah/diubah → `npm run search` (memperbarui src/search/soal.gen.ts; dicek test).
 - Jangan mengarang konstanta; pakai nilai buku SMA, beri label "pendekatan".
 - Outline di docs/outline-bank-soal.md adalah sumber kebenaran cakupan soal. Centang yang selesai.
 

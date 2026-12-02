@@ -7,6 +7,7 @@ import type { Istilah } from '../content/glosarium';
 import { FORMAT_NAME, type LabDef, type TopicContent } from '../content/types';
 import { LEVELS, type TopicId } from '../content/topics';
 import { href } from '../router';
+import type { SoalRingkas } from './ringkas';
 
 export type Kind = 'soal' | 'konsep' | 'rumus' | 'istilah' | 'lab';
 
@@ -53,10 +54,11 @@ const entry = (e: Omit<Entry, 'nt' | 'nb'>): Entry => ({
   nb: norm(plainText(e.body + ' ' + e.meta.join(' '))),
 });
 
+/** Bahan indeks satu materi: isi lengkap atau ringkasan (soal.gen.ts + konsep + daftar lab). */
 export interface TopicSource {
   id: TopicId;
-  content: TopicContent;
-  labs: LabDef[];
+  content: Pick<TopicContent, 'subs' | 'konsep' | 'rumus' | 'rumusSub'> & { examples: SoalRingkas[] };
+  labs: Pick<LabDef, 'id' | 'title' | 'desc'>[];
 }
 
 export function buildIndex(topics: TopicSource[], glosarium: Istilah[]): Entry[] {

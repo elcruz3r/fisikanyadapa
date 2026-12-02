@@ -60,6 +60,21 @@ export const loadQuiz = memo(async (id: TopicId): Promise<QuizBundle> => {
   }
 });
 
+/** Bagian kecil untuk indeks pencarian: subtopik, konsep, rumus, dan daftar lab (soal dari soal.gen.ts). */
+export interface SearchBundle {
+  content: Pick<TopicContent, 'subs' | 'konsep' | 'rumus' | 'rumusSub'>;
+  labs: LabDef[];
+}
+
+export const loadSearch = memo(async (id: TopicId): Promise<SearchBundle> => {
+  const [k, l] = await (id === 'rotasi'
+    ? Promise.all([import('./rotasi/konsep'), import('../labs/rotasi')])
+    : id === 'keseimbangan'
+      ? Promise.all([import('./keseimbangan/konsep'), import('../labs/keseimbangan')])
+      : Promise.all([import('./elastisitas/konsep'), import('../labs/elastisitas')]));
+  return { content: { subs: k.SUBS, konsep: k.KONSEP, rumus: k.RUMUS, rumusSub: k.RUMUS_SUB }, labs: l.LABS };
+});
+
 async function fetchTopic(id: TopicId): Promise<TopicBundle> {
   switch (id) {
     case 'rotasi': {
