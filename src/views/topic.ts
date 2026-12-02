@@ -14,6 +14,7 @@ import { topicById, type TopicId, type TopicMeta } from '../content/topics';
 import { FORMAT_NAME, type LabDef } from '../content/types';
 import { $, $$, coalesce, esc, onCleanup, toast } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
+import { lens } from '../core/lens';
 import { shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
@@ -24,6 +25,7 @@ import { mountAcak, type AcakController } from './acak';
 import { mountBank, type BankController } from './bank';
 import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
+import { holdChrome } from './shell';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -154,7 +156,6 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   tabsSlot.innerHTML = `<div class="tp-tabs" role="tablist" aria-label="Bagian materi">
       <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
       <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
-      <span class="ind" aria-hidden="true"></span>
     </div>`;
   jumpSlot.innerHTML = `<nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
       <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
@@ -167,6 +168,23 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
       <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
     </nav>`;
+  // lensa geser: segmented bisa diseret; lompat bagian mengikuti bagian yang sedang dibaca
+  const lenses = [
+    lens($('.tp-tabs', bar)!, {
+      items: '[role=tab]',
+      active: (l) => l.find((b) => b.getAttribute('aria-selected') === 'true') ?? null,
+      drag: () => true,
+      pick: (b) => b.click(),
+      attrs: ['aria-selected'],
+    }),
+    ...$$<HTMLElement>('.jump[data-for]', bar).map((n) =>
+      lens(n, {
+        items: 'a[data-jump]',
+        active: (l) => l.find((a) => a.hasAttribute('aria-current')) ?? null,
+        attrs: ['aria-current', 'hidden'],
+      }),
+    ),
+  ];
   const fab = $<HTMLElement>('.fab', el)!;
 
   /** Tinggi top bar (lihat shell.ts). */
@@ -211,6 +229,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       window.scrollTo({ top: y != null && y > top ? y : Math.min(window.scrollY, top) });
     }
     updateFab();
+    spy();
   };
 
   const onBarClick = (e: Event) => {
@@ -226,6 +245,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   bar.addEventListener('click', onBarClick);
   onCleanup(() => {
     bar.removeEventListener('click', onBarClick);
+    lenses.forEach((l) => l.destroy());
     tabsSlot.innerHTML = '';
     jumpSlot.innerHTML = '';
     delete bar.dataset.tab;
@@ -245,11 +265,29 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     const lab = $('#tp-lab', el);
     fab.hidden = !(tab === 'materi' && lab && lab.getBoundingClientRect().top < window.innerHeight * 0.6);
   };
+  /** Scroll-spy: tautan lompat bagian untuk bagian yang sedang dibaca → aria-current (lensa ikut). */
+  const spy = () => {
+    const nav = $(`.jump[data-for="${tab}"]`, bar);
+    if (!nav) return;
+    const links = $$<HTMLAnchorElement>('a[data-jump]', nav);
+    const lim = appbarH() + 32;
+    const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    let cur: HTMLAnchorElement | null = null;
+    for (const a of links) {
+      const top = $(a.getAttribute('href')!, el)?.getBoundingClientRect().top;
+      if (top !== undefined && (top <= lim || (end && top < window.innerHeight))) cur = a;
+    }
+    for (const a of links) {
+      if (a === cur) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
   const onScroll = () => {
     if (fabRaf) return;
     fabRaf = requestAnimationFrame(() => {
       fabRaf = 0;
       updateFab();
+      spy();
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -402,12 +440,14 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
 
   /* ---------- navigasi di dalam halaman ---------- */
   const scrollToSel = (sel: string) => {
+    holdChrome();
     $(sel, el)?.scrollIntoView({ block: 'start' });
   };
   const showKonsep = (sub: string) => {
     const it = $<HTMLElement>(`.acc-item[data-acc="${CSS.escape(sub)}"]`, el);
     if (!it) return scrollToSel('#tp-peta');
     if (!isOpen(it)) setOpen(it, true);
+    holdChrome();
     it.scrollIntoView({ block: 'start' });
     it.classList.remove('flash');
     void it.offsetWidth;

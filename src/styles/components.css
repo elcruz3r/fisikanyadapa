@@ -1241,16 +1241,16 @@ table.tbl.compact {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
-  transform: translate(-50%, 160px);
-  background: var(--on);
-  color: var(--bg);
-  padding: 14px 20px;
-  border-radius: 18px;
+  bottom: calc(var(--bottombar-h, 0px) + 20px);
+  transform: translate(-50%, calc(100% + var(--bottombar-h, 0px) + 40px));
+  padding: 14px 22px;
+  border-radius: 28px;
   font-weight: 700;
   z-index: 50;
+  /* left: 50% menyisakan setengah lebar untuk shrink-to-fit; ukur dari isi */
+  width: max-content;
   max-width: calc(100vw - 32px);
-  transition: transform 0.5s var(--spring);
+  transition: transform var(--lg-d-morph) var(--lg-ease-morph);
 }
 .toast.show {
   transform: translate(-50%, 0);
@@ -1425,23 +1425,6 @@ table.tbl.compact {
 }
 .tp-tabs button[aria-selected='true'] {
   color: var(--con);
-}
-/* "pil kaca" berwarna container materi yang meluncur ke tab terpilih */
-.tp-tabs .ind {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
-  border-radius: 18px;
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--cc) 85%, white), var(--cc));
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 1px 3px rgb(0 0 0 / 0.12);
-  transition: transform 0.5s var(--spring);
-}
-[data-tab='latihan'] .tp-tabs .ind {
-  transform: translateX(100%);
 }
 .tp-panel {
   display: flex;
@@ -1729,7 +1712,7 @@ table.tbl tbody th {
 .fab {
   position: fixed;
   right: 16px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(var(--bottombar-h, 0px) + 16px);
   z-index: 12;
   display: none;
   align-items: center;
@@ -3189,20 +3172,74 @@ ol.qz-review li.no > .ms {
   outline: none;
 }
 
-/* ---------- top bar (material kaca di styles/glass.css) ---------- */
+/* ---------- top bar: pulau-pulau kaca mengambang (shell.ts, styles/glass.css) ---------- */
+/* fixed di atas konten: isi terlihat lewat kaca saat menggulir; .content memberi
+   padding --appbar-h0 / --bottombar-h */
 .appbar {
-  position: sticky;
-  top: 10px;
+  position: fixed;
+  top: 0;
+  left: var(--rail-w);
+  right: 0;
   z-index: 15;
-  margin: 10px clamp(12px, 2vw, 24px) 0;
-  padding: 8px 8px 8px 18px;
-  border-radius: 28px;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) clamp(12px, 2vw, 24px) 0;
+  pointer-events: none;
 }
-.ab-main {
-  display: contents;
+.appbar > * {
+  pointer-events: auto;
+}
+.ab-back[hidden] {
+  display: none;
+}
+.ab-back,
+.ab-act .lg-circle {
+  color: var(--on);
+  text-decoration: none;
+  transition:
+    width 0.3s var(--emph),
+    height 0.3s var(--emph),
+    transform var(--lg-d-press) var(--lg-ease-press);
+}
+/* desktop: judul, segmented, dan lompat bagian dalam satu kapsul di tengah */
+.ab-cap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 56px;
+  margin-inline: auto;
+  padding: 6px;
+}
+/* kaca di dalam kapsul dinetralkan (tidak menumpuk kaca di atas kaca) */
+@media (min-width: 840px) {
+  .ab-cap > .glass {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .ab-cap > .glass::before,
+  .ab-cap > .glass::after {
+    display: none;
+  }
+}
+.ab-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px 0 12px;
+}
+.ab-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.ab-nav:has(> .ab-tabs:empty):has(> .ab-jump:empty) {
+  display: none;
 }
 .appbar .crumb {
   font-weight: 700;
@@ -3233,10 +3270,24 @@ ol.qz-review li.no > .ms {
   min-width: 0;
   display: flex;
 }
-.appbar .jump {
-  position: static;
+.appbar .tp-tabs {
   min-width: 0;
   padding: 0;
+  border-radius: 999px;
+  background: none;
+}
+.appbar .tp-tabs button {
+  min-height: 44px;
+  border-radius: 999px;
+}
+.appbar .jump {
+  position: relative;
+  top: auto;
+  z-index: auto;
+  min-width: 0;
+  padding: 0;
+  gap: 2px;
+  border-radius: 999px;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -3245,117 +3296,178 @@ ol.qz-review li.no > .ms {
   display: none;
 }
 .appbar .jump a {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  transition: color 0.3s var(--emph);
+}
+/* lensa lompat bagian lebih ringan dari lensa segmented: penanda posisi, bukan pilihan */
+.appbar .jump .lg-lens {
+  background: var(--lg-hl);
+}
+.appbar .jump a[aria-current] {
+  color: var(--on);
 }
 @media (hover: hover) and (pointer: fine) {
   .appbar .jump a:hover {
-    background: color-mix(in oklab, var(--s3) 70%, transparent);
+    background: color-mix(in oklab, var(--on) 7%, transparent);
+    color: var(--on);
   }
 }
 .ab-act {
-  order: 9;
-  margin-left: auto;
   display: flex;
-  gap: 6px;
-}
-.ab-act .iconbtn {
-  background: color-mix(in oklab, var(--s3) 70%, transparent);
-}
-.ab-act a.iconbtn {
-  color: var(--on);
+  gap: 8px;
+  flex: none;
 }
 body.t-cari #searchBtn {
-  background: var(--cc);
+  --lg-tint: var(--cc);
+  --lg-alpha: 100%;
   color: var(--con);
 }
-/* judul materi disembunyikan bila ruang sempit (desktop) agar tab tetap muat */
+@media (min-width: 840px) {
+  .ab-back {
+    display: none;
+  }
+}
+/* judul materi dipersingkat bila ruang sempit (desktop) agar tab tetap muat */
 @media (min-width: 840px) and (max-width: 1180px) {
   .appbar:has(.ab-tabs:not(:empty)) .crumb b {
     max-width: 14ch;
   }
 }
 
-/* HP: baris 1 judul + tema, baris 2 segmented, baris 3 lompat bagian */
-@media (max-width: 839px) {
+/* HP: baris 1 = kembali · judul · cari · tema; baris 2 = kapsul segmented + lompat bagian */
+@media (max-width: 839.98px) {
   .appbar {
-    top: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    display: block;
-    pointer-events: none;
-  }
-  .appbar > * {
-    pointer-events: auto;
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--glass-edge);
-    border-top: 0;
-  }
-  .ab-main {
-    position: relative;
-    z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
-    border-radius: 0 0 24px 24px;
-    box-shadow:
-      inset 0 -1px 0 var(--glass-hi),
-      0 6px 20px rgb(0 0 0 / 0.08);
-    transition: border-radius 0.3s var(--emph);
+    padding: calc(8px + env(safe-area-inset-top)) 12px 0;
   }
-  .appbar:has(.ab-jump:not(:empty)):not(.jump-off) .ab-main {
-    border-radius: 0;
-    border-bottom: 0;
+  .ab-back {
+    grid-area: 1 / 1;
   }
-  .ab-tabs {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  /* kapsul pembungkus dilebur: judul & nav menjadi dua pulau kaca sendiri */
+  .ab-cap {
+    display: contents;
   }
-  .tp-tabs {
-    min-width: 0;
+  .ab-cap::before,
+  .ab-cap::after {
+    display: none;
+  }
+  .ab-title {
+    grid-area: 1 / 2;
+    justify-self: start;
+    max-width: 100%;
+    height: 48px;
+    padding: 0 18px 0 14px;
+    transition:
+      height 0.3s var(--emph),
+      padding 0.3s var(--emph);
+  }
+  .ab-back[hidden] + .ab-cap .ab-title {
+    grid-column: 1 / 3;
   }
   .ab-act {
-    grid-row: 1;
-    grid-column: 2;
+    grid-area: 1 / 3;
+  }
+  .ab-nav {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: center;
+    width: min(100%, 520px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 26px;
+  }
+  .ab-nav .tp-tabs {
+    width: 100%;
   }
   .ab-jump {
-    position: relative;
-    z-index: 1;
-    padding: 2px 16px 6px;
-    border-radius: 0 0 24px 24px;
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
-    transition:
-      transform 0.35s var(--emph),
-      opacity 0.25s;
-  }
-  .appbar.jump-off .ab-jump {
-    transform: translateY(-100%);
-    opacity: 0;
-    pointer-events: none;
+    justify-content: center;
   }
   .appbar .jump {
-    width: 100%;
+    margin: 0 auto;
+  }
+  .appbar .jump a {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  /* menyusut saat menggulir ke bawah: judul & tombol mengecil, lompat bagian menyatu */
+  .appbar.mini .ab-title {
+    height: 38px;
+    padding: 0 14px 0 12px;
+  }
+  .appbar.mini .crumb,
+  .appbar.mini .crumb b {
+    font-size: 13px;
+  }
+  .appbar.mini .crumb .ms {
+    font-size: 18px;
+  }
+  .appbar.mini .ab-back,
+  .appbar.mini .ab-act .lg-circle {
+    width: 38px;
+    height: 38px;
+  }
+  .appbar.mini .ab-nav {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    max-width: 100%;
+    border-radius: 999px;
+  }
+  .appbar.mini .ab-nav .tp-tabs {
+    width: auto;
+    flex: none;
+  }
+  .appbar.mini .tp-tabs button {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+  .appbar.mini .tp-tabs button .ms {
+    display: none;
+  }
+  .appbar.mini .jump a {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 0;
+    gap: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ab-jump,
-  .ab-main {
+  .ab-title,
+  .ab-back,
+  .ab-act .lg-circle {
     transition: none;
   }
 }
 @media print {
   .appbar {
     display: none !important;
+  }
+}
+
+/* ---------- nav rail: desktop solid; HP = bottom bar kapsul kaca (base.css) ---------- */
+@media (min-width: 761px) {
+  .rail.glass {
+    background: var(--s1);
+    box-shadow: none;
+    isolation: auto;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .rail.glass::before,
+  .rail.glass::after {
+    display: none;
+  }
+  .rail.has-lens .navbtn .pill {
+    width: 56px;
+  }
+  .rail.has-lens .navbtn[aria-current='page'] .pill {
+    background: none;
   }
 }
 

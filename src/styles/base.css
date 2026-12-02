@@ -9,6 +9,10 @@ html,
 *::after {
   -webkit-tap-highlight-color: transparent;
 }
+:root {
+  /* lebar nav rail kiri; 0 saat rail menjadi bottom bar (HP) */
+  --rail-w: 96px;
+}
 html {
   -webkit-text-size-adjust: 100%;
   /* --appbar-h diukur shell.ts (ResizeObserver); semua lompat bagian memakainya */
@@ -235,7 +239,9 @@ input[type='range'] {
   flex-direction: column;
 }
 .content {
-  padding: 4px clamp(16px, 3vw, 40px) 120px;
+  /* top bar & bottom bar mengambang (position: fixed): isi mulai di bawahnya dan
+     terlihat lewat kaca saat menggulir; ukuran diukur shell.ts */
+  padding: calc(var(--appbar-h0, 76px) + 14px) clamp(16px, 3vw, 40px) 120px;
   max-width: 1280px;
   width: 100%;
   margin: 0 auto;
@@ -266,22 +272,29 @@ input[type='range'] {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --rail-w: 0px;
+  }
   .app {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* bottom bar: kapsul kaca mengambang (margin 12 px + safe area) dengan lensa geser */
   .rail {
     position: fixed;
     top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    max-width: 560px;
+    margin: 0 auto;
     height: auto;
     flex-direction: row;
     justify-content: space-around;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    padding: 6px;
     gap: 0;
     overflow: visible;
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 999px;
+    touch-action: pan-y;
   }
   .rail .brand,
   .rail .sep,
@@ -292,21 +305,46 @@ input[type='range'] {
     width: auto;
     min-width: 0;
     flex: 1 1 0;
+    gap: 2px;
     font-size: 10.5px;
-    padding: 2px 0;
+    padding: 4px 0;
     letter-spacing: 0;
-    min-height: 56px;
+    min-height: 54px;
     justify-content: center;
+    border-radius: 999px;
+    transition: color 0.3s var(--emph);
   }
   .navbtn .pill {
-    width: 48px;
-    height: 30px;
+    width: 44px;
+    height: 26px;
   }
   .navbtn[aria-current='page'] .pill {
-    width: 56px;
+    width: 44px;
+  }
+  /* lensa menutup ikon + label; item aktif memakai warna teks container */
+  .rail.has-lens .navbtn .pill {
+    background: none;
+  }
+  .rail.has-lens .navbtn[aria-current='page'] {
+    color: var(--con);
+  }
+  .navbtn > span:not(.pill) {
+    max-height: 16px;
+    overflow: hidden;
+    transition:
+      max-height 0.3s var(--emph),
+      opacity 0.2s;
+  }
+  /* menyusut saat menggulir ke bawah: tinggal ikon */
+  .rail.mini .navbtn {
+    min-height: 44px;
+  }
+  .rail.mini .navbtn > span:not(.pill) {
+    max-height: 0;
+    opacity: 0;
   }
   .content {
-    padding-bottom: 110px;
+    padding-bottom: calc(var(--bottombar-h, 80px) + 32px);
   }
 }
 

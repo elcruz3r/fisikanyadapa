@@ -1,6 +1,8 @@
-/** Shell aplikasi: navigation rail / bottom bar, top bar dengan blur, tombol tema. */
+/** Shell aplikasi: nav rail / bottom bar kapsul, top bar kaca mengambang, tombol tema. */
 import { $, $$ } from '../core/dom';
+import { adapt, refract } from '../core/glass';
 import { icon } from '../core/icons';
+import { lens } from '../core/lens';
 import { shapeSVG } from '../core/shapes';
 import { href } from '../router';
 import { store } from '../store';
@@ -36,29 +38,34 @@ export function mountShell(root: HTMLElement): void {
   const firstExtra = NAV.findIndex((n) => n.extra);
   if (firstExtra > 0) items.splice(firstExtra, 0, '<span class="sep" aria-hidden="true"></span>');
 
+  // Pulau-pulau kaca mengambang (revisi UI #2): tombol kembali (HP), kapsul judul +
+  // segmented + lompat bagian (desktop satu kapsul; HP dua kapsul), lingkaran cari & tema.
   root.innerHTML = `
     <a class="skip" href="#view">Lewati ke konten</a>
     <div class="app">
-      <nav class="rail" aria-label="Navigasi utama">
+      <nav class="rail glass" id="rail" aria-label="Navigasi utama">
         <a class="brand" href="${href()}" aria-label="Lab Fisika, ke beranda">${shapeSVG('cookie12')}${icon('science', { filled: true })}</a>
         ${items.join('')}
       </nav>
       <div class="main">
-        <header class="appbar glass" id="appbar">
-          <div class="ab-main">
-            <div class="crumb" id="crumb"></div>
-            <div class="ab-tabs" id="ab-tabs"></div>
-            <div class="ab-act">
-              <a class="iconbtn" id="searchBtn" href="${href('cari')}" aria-label="Cari soal, konsep, rumus, istilah (tekan /)" title="Cari (/)">${icon('search')}</a>
-              <button class="iconbtn" id="themeBtn" type="button"></button>
+        <header class="appbar" id="appbar">
+          <a class="ab-back glass lg-btn lg-circle" id="backBtn" href="${href()}" aria-label="Kembali ke beranda" title="Kembali ke beranda" hidden>${icon('arrow_back')}</a>
+          <div class="ab-cap glass lg-cap" id="ab-cap">
+            <div class="ab-title glass lg-cap"><div class="crumb" id="crumb"></div></div>
+            <div class="ab-nav glass" id="ab-nav">
+              <div class="ab-tabs" id="ab-tabs"></div>
+              <div class="ab-jump" id="ab-jump"></div>
             </div>
           </div>
-          <div class="ab-jump" id="ab-jump"></div>
+          <div class="ab-act">
+            <a class="glass lg-btn lg-circle" id="searchBtn" href="${href('cari')}" aria-label="Cari soal, konsep, rumus, istilah (tekan /)" title="Cari (/)">${icon('search')}</a>
+            <button class="glass lg-btn lg-circle" id="themeBtn" type="button"></button>
+          </div>
         </header>
         <main id="view" class="content" tabindex="-1"></main>
       </div>
     </div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+    <div class="toast glass lg-thick" id="toast" role="status" aria-live="polite"></div>`;
 
   $('#themeBtn')!.addEventListener('click', () => {
     const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
@@ -69,7 +76,26 @@ export function mountShell(root: HTMLElement): void {
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
   paintThemeBtn();
 
-  watchAppbar($('#appbar')!);
+  const bar = $('#appbar')!;
+  const rail = $('#rail')!;
+  watchAppbar(bar, rail);
+  // kaca: refraksi tepi (Chromium) + tint pekat otomatis di atas latar terang/berwarna
+  for (const g of $$('.appbar .glass, #rail, #toast')) {
+    if (g.id !== 'toast') adapt(g);
+    if (!g.classList.contains('ab-cap')) refract(g, { bezel: 12, scale: 22 });
+  }
+  refract($('#ab-cap')!, { bezel: 14, scale: 26 });
+  // lensa geser di rail (desktop: menutup ikon) / bottom bar HP (menutup ikon + label)
+  const mobile = matchMedia(BOTTOM);
+  lens(rail, {
+    items: '.navbtn',
+    active: (list) => list.find((b) => b.getAttribute('aria-current') === 'page') ?? null,
+    part: (b) => (mobile.matches ? b : b.querySelector<HTMLElement>('.pill')!),
+    drag: () => mobile.matches,
+    pick: (b) => b.click(),
+    arrows: true,
+    attrs: ['aria-current'],
+  });
 
   // Pintasan "/" → pencarian global (kecuali sedang mengetik).
   document.addEventListener('keydown', (e) => {
@@ -96,42 +122,91 @@ export function mountShell(root: HTMLElement): void {
 
 /** Lebar mulai tata letak top bar satu baris (desktop). */
 export const WIDE = '(min-width: 840px)';
+/** Lebar maksimum nav rail menjadi bottom bar kapsul mengambang. */
+export const BOTTOM = '(max-width: 760px)';
 
 /**
- * Tinggi top bar → variabel CSS --appbar-h (semua offset gulir memakainya).
- * Di HP, baris lompat-bagian disembunyikan saat menggulir ke bawah dan muncul
- * lagi saat menggulir ke atas; segmented Materi | Latihan tetap terlihat.
+ * Top bar & bottom bar mengambang (position: fixed) di atas konten, sehingga isi terlihat
+ * lewat kaca saat menggulir. Variabel CSS:
+ * - --appbar-h: tepi bawah top bar saat ini (semua offset gulir memakainya);
+ * - --appbar-h0 / --bottombar-h: ukuran saat melebar, untuk padding konten.
+ * Di HP, menggulir ke bawah membuat kedua bar menyusut (.mini): judul mengecil, baris
+ * lompat bagian menyatu ke kapsul segmented, label bottom bar disembunyikan. Menggulir
+ * ke atas atau fokus keyboard di bar melebarkannya lagi.
  */
-function watchAppbar(bar: HTMLElement): void {
+function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   const root = document.documentElement;
+  const wide = matchMedia(WIDE);
+  const bottom = matchMedia(BOTTOM);
+  let mini = false;
   const measure = () => {
-    const top = parseFloat(getComputedStyle(bar).top) || 0;
-    root.style.setProperty('--appbar-h', Math.round(bar.offsetHeight + top) + 'px');
+    const h = Math.round(bar.getBoundingClientRect().bottom);
+    root.style.setProperty('--appbar-h', h + 'px');
+    if (!mini) root.style.setProperty('--appbar-h0', h + 'px');
+    const bb = bottom.matches && !mini ? Math.round(innerHeight - rail.getBoundingClientRect().top) : 0;
+    if (!mini || !bottom.matches) root.style.setProperty('--bottombar-h', bb + 'px');
+  };
+  const setMini = (on: boolean) => {
+    if (on === mini) return;
+    mini = on;
+    bar.classList.toggle('mini', on);
+    rail.classList.toggle('mini', on);
   };
   measure();
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(bar);
-  const wide = matchMedia(WIDE);
-  wide.addEventListener?.('change', () => {
-    bar.classList.remove('jump-off');
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    ro.observe(rail);
+  }
+  addEventListener('resize', measure, { passive: true });
+  const reset = () => {
+    setMini(false);
     measure();
-  });
+  };
+  wide.addEventListener?.('change', reset);
+  bottom.addEventListener?.('change', reset);
 
+  // gulir terprogram (lompat bagian): bentuk bar dibekukan supaya scroll-padding yang dihitung
+  // di awal (--appbar-h) tetap benar saat gulir halus selesai
+  let hold = 0;
+  document.addEventListener('lg:hold', () => (hold = performance.now() + 1200));
+  addEventListener('scrollend', () => (hold = 0), { passive: true });
   let lastY = window.scrollY;
   window.addEventListener(
     'scroll',
     () => {
       const y = window.scrollY;
       const dy = y - lastY;
+      if (performance.now() < hold) {
+        lastY = y;
+        return;
+      }
+      if (y < 40) setMini(false);
       if (Math.abs(dy) < 8) return;
       lastY = y;
-      const off = !wide.matches && dy > 0 && y > bar.offsetHeight;
-      // jangan sembunyikan saat fokus keyboard ada di baris lompat
-      if (off && bar.querySelector('.ab-jump')?.contains(document.activeElement)) return;
-      if (bar.classList.contains('jump-off') !== off) bar.classList.toggle('jump-off', off);
+      if (wide.matches) return setMini(false);
+      // jangan menyusut saat fokus keyboard ada di bar (fokus sisa ketukan tidak dihitung)
+      if (dy > 0 && y > 80 && !kbFocusIn()) {
+        setMini(true);
+      } else if (dy < 0) setMini(false);
     },
     { passive: true },
   );
-  bar.addEventListener('focusin', () => bar.classList.remove('jump-off'));
+  const kbFocusIn = () => {
+    const a = document.activeElement;
+    return !!a && (bar.contains(a) || rail.contains(a)) && a.matches(':focus-visible');
+  };
+  const onFocus = (e: FocusEvent) => {
+    if ((e.target as Element).matches(':focus-visible')) setMini(false);
+  };
+  bar.addEventListener('focusin', onFocus);
+  rail.addEventListener('focusin', onFocus);
+  document.addEventListener('lg:expand', () => setMini(false));
+}
+
+/** Panggil tepat sebelum gulir terprogram ke suatu bagian: top bar tidak berubah bentuk. */
+export function holdChrome(): void {
+  document.dispatchEvent(new Event('lg:hold'));
 }
 
 export function setChrome(v: ViewDef): void {
@@ -140,7 +215,9 @@ export function setChrome(v: ViewDef): void {
     else b.removeAttribute('aria-current');
   });
   document.body.className = v.cls;
-  $('#appbar')?.classList.remove('jump-off');
+  document.dispatchEvent(new Event('lg:expand'));
+  const back = $('#backBtn');
+  if (back) back.hidden = v.nav === 'beranda';
   const crumb = $('#crumb');
   if (crumb) crumb.innerHTML = `${icon(v.icon, { filled: true })}<b>${v.title}</b>`;
   document.title = v.nav === 'beranda' ? 'Lab Fisika · Rotasi, Keseimbangan, Elastisitas' : `${v.title} · Lab Fisika`;

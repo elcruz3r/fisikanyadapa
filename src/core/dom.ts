@@ -56,7 +56,7 @@ export function toast(msg: string, ms = 2400, action?: { label: string; run: () 
   if (!el) {
     el = document.createElement('div');
     el.id = 'toast';
-    el.className = 'toast';
+    el.className = 'toast glass lg-thick';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     document.body.append(el);

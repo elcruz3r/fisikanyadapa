@@ -165,6 +165,49 @@
   }
 }
 
+/* lensa geser (src/core/lens.ts): pil warna container materi yang meluncur ke item aktif;
+   saat diseret menjadi lensa kaca bening yang lebih besar */
+:where(.has-lens) {
+  position: relative;
+}
+:where(.has-lens) > :not(.lg-lens) {
+  position: relative;
+  z-index: 1;
+}
+.lg-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--cc, var(--homec));
+  box-shadow:
+    inset 0 1px 0 var(--lg-hi),
+    0 0 0 0.5px var(--lg-rim-lo),
+    0 2px 6px rgb(0 0 0 / 0.12);
+  transition:
+    opacity 0.2s var(--emph),
+    background-color 0.25s var(--emph),
+    scale var(--lg-d-press) var(--lg-ease-press);
+}
+.lg-lens.lg-drag {
+  background: var(--lg-hl);
+  scale: 1.12;
+  box-shadow:
+    inset 0 1px 1px var(--lg-hi),
+    inset 0 -1px 1px var(--lg-rim-lo),
+    0 0 0 1px var(--lg-rim-lo),
+    0 6px 18px rgb(0 0 0 / 0.18);
+}
+.lg-draggable {
+  touch-action: pan-y;
+}
+.has-lens .lg-over {
+  color: var(--on);
+}
+
 /* ---------- preferensi & fallback ---------- */
 /* reduced-transparency / tanpa backdrop-filter: padat --s3 (surface-container-high), rim sama */
 .lg-solid .glass {
@@ -198,11 +241,17 @@
 .lg-hc .glass.lg-accent {
   --lg-alpha: 100%;
 }
+.lg-hc .lg-lens {
+  box-shadow: 0 0 0 2px var(--c, var(--home));
+}
 /* reduced-motion: tanpa scale/stretch; cukup kilap & fade */
 .lg-still .lg-btn.lg-press,
 .lg-still .lg-item.lg-press::before,
 .lg-still .lg-item::before {
   transform: none;
+}
+.lg-still .lg-lens.lg-drag {
+  scale: none;
 }
 @media print {
   .glass {
