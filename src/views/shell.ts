@@ -1,6 +1,7 @@
 /** Shell aplikasi: nav rail / bottom bar kapsul, top bar kaca mengambang, tombol tema. */
 import { $, $$ } from '../core/dom';
 import { barPhases, barStep, snapTarget } from '../core/barlayout';
+import { BB_REST, BB_START, bbOpen, bottomBarState, type BBEvent } from '../core/bottombar';
 import { nextCompact, type ScrollDir } from '../core/compact';
 import { adapt, glassState, refract } from '../core/glass';
 import { icon } from '../core/icons';
@@ -102,6 +103,7 @@ export function mountShell(root: HTMLElement): void {
   const bar = $('#appbar')!;
   const rail = $('#rail')!;
   watchAppbar(bar, rail);
+  watchBottom(rail);
   // kaca: refraksi tepi (Chromium) + tint pekat otomatis di atas latar terang/berwarna.
   // Toast sudah pekat (.lg-thick) dan jarang tampil: tanpa keduanya.
   for (const g of $$('.appbar .glass, #rail')) {
@@ -119,8 +121,8 @@ export function mountShell(root: HTMLElement): void {
     pick: (b) => b.click(),
     arrows: true,
     attrs: ['aria-current'],
-    // desktop: lensa = pil ikon persis; HP: kotak item menyusut 3 px, di dalam kapsul
-    inset: () => (mobile.matches ? 3 : 0),
+    // desktop: lensa = pil ikon persis; HP: kotak item menyusut 4 px (revisi #4 §3e)
+    inset: () => (mobile.matches ? 4 : 0),
   });
 
   // Pintasan "/" → pencarian global (kecuali sedang mengetik).
@@ -175,14 +177,17 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
     const h = Math.round(bar.getBoundingClientRect().bottom);
     root.style.setProperty('--appbar-h', h + 'px');
     if (!mini) root.style.setProperty('--appbar-h0', h + 'px');
-    const bb = bottom.matches && !mini ? Math.round(innerHeight - rail.getBoundingClientRect().top) : 0;
-    if (!mini || !bottom.matches) root.style.setProperty('--bottombar-h', bb + 'px');
+    // padding konten mengikuti bottom bar DIAM (48 px + margin + safe area); keadaan melebar
+    // menumpuk di atas konten tanpa menggeser layout (revisi #4 §3e)
+    const bb = bottom.matches
+      ? Math.round(innerHeight - rail.getBoundingClientRect().top - (rail.offsetHeight - BB_REST))
+      : 0;
+    root.style.setProperty('--bottombar-h', bb + 'px');
   };
   const setMini = (on: boolean) => {
     if (on === mini) return;
     mini = on;
     bar.classList.toggle('mini', on);
-    rail.classList.toggle('mini', on);
     // lensa di bar menghitung ulang posisinya (isi bar berubah ukuran)
     document.dispatchEvent(new Event('lg:bar'));
   };
@@ -327,6 +332,81 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   bar.addEventListener('focusin', onFocus);
   rail.addEventListener('focusin', onFocus);
   setP(0);
+}
+
+/**
+ * Bottom bar HP gepeng ↔ melebar (revisi #4 §3e, src/core/bottombar.ts). --bb ∈ [0, 1]
+ * menggerakkan tinggi kapsul 48 → 64 px (dan sedikit lebar), ikon 22 → 24 px, ruang label;
+ * lensa ikut berubah ukuran pada frame yang sama (ResizeObserver item). Melebar: kapsul
+ * dulu (pegas sedikit memantul), label menyusul (fade + naik 4 px, stagger 15 ms). Kembali
+ * diam: label pudar dulu, baru kapsul menyusut. Reduced-motion: cross-fade 120 ms.
+ */
+function watchBottom(rail: HTMLElement): void {
+  const bottom = matchMedia(BOTTOM);
+  let st = BB_START;
+  let v = 0;
+  let flight: { stop(): void } | null = null;
+  let tick: ReturnType<typeof setTimeout> | undefined;
+  let shrink: ReturnType<typeof setTimeout> | undefined;
+  const setV = (x: number) => {
+    v = x;
+    rail.style.setProperty('--bb', x.toFixed(4));
+  };
+  const go = (open: boolean) => {
+    flight?.stop();
+    flight = null;
+    clearTimeout(shrink);
+    const to = open ? 1 : 0;
+    const run = () => {
+      if (glassState().still) {
+        setV(to);
+        rail.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
+        return;
+      }
+      void loadMotion().then((m) => {
+        if (bbOpen(st) !== open) return;
+        flight?.stop();
+        flight = m.animate(v, to, {
+          type: 'spring',
+          ...(open ? SPRING.lens : SPRING.absorb),
+          onUpdate: setV,
+          onComplete: () => (flight = null),
+        });
+      });
+    };
+    rail.classList.toggle('labels', open);
+    if (open || glassState().still) run();
+    else shrink = setTimeout(run, 90); // label pudar dulu
+  };
+  const send = (ev: BBEvent) => {
+    if (!bottom.matches) return;
+    const was = bbOpen(st);
+    st = bottomBarState(st, ev, performance.now());
+    if (bbOpen(st) !== was) go(bbOpen(st));
+    clearTimeout(tick);
+    if (st.s === 'linger') tick = setTimeout(() => send('tick'), Math.max(0, st.until - performance.now()) + 5);
+  };
+  // melebar seketika saat disentuh: label sudah terlihat saat lensa diseret
+  rail.addEventListener('pointerdown', () => send('down'), { capture: true });
+  addEventListener('pointerup', () => st.s === 'active' && send('up'));
+  addEventListener('pointercancel', () => st.s === 'active' && send('up'));
+  rail.addEventListener('focusin', (e) => {
+    if ((e.target as Element).matches(':focus-visible')) send('focus');
+  });
+  rail.addEventListener('focusout', (e) => {
+    if (!rail.contains(e.relatedTarget as Node | null)) send('blur');
+  });
+  // urutan stagger label (15 ms per item)
+  $$<HTMLElement>('.navbtn:not(.extra)', rail).forEach((b, i) => b.style.setProperty('--i', String(i)));
+  bottom.addEventListener?.('change', () => {
+    flight?.stop();
+    clearTimeout(tick);
+    clearTimeout(shrink);
+    st = BB_START;
+    rail.classList.remove('labels');
+    setV(0);
+  });
+  setV(0);
 }
 
 /** Panggil tepat sebelum gulir terprogram ke suatu bagian: top bar tidak berubah bentuk. */

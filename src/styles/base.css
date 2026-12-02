@@ -283,19 +283,24 @@ input[type='range'] {
   .app {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* bottom bar: kapsul kaca mengambang (margin 12 px + safe area) dengan lensa geser */
+  /* bottom bar (revisi #4 §3e): kapsul kaca mengambang (margin 12 px + safe area).
+     Diam: 48 px, ikon saja. Interaksi (ditekan, diseret, 1,2 s setelah dilepas, fokus
+     keyboard): 64 px, ikon + label. --bb ∈ [0, 1] dari shell.ts (pegas Motion). Item
+     mengisi tinggi kapsul penuh sehingga lensa (inset 4 px) selalu di dalam kapsul. */
   .rail {
+    --bb: 0;
     position: fixed;
     top: auto;
     bottom: calc(12px + env(safe-area-inset-bottom));
-    left: 12px;
-    right: 12px;
-    max-width: 560px;
+    left: calc(12px - 6px * var(--bb));
+    right: calc(12px - 6px * var(--bb));
+    max-width: calc(560px + 24px * var(--bb));
     margin: 0 auto;
-    height: auto;
+    height: calc(48px + 16px * var(--bb));
     flex-direction: row;
+    align-items: stretch;
     justify-content: space-around;
-    padding: 6px;
+    padding: 0;
     gap: 0;
     overflow: visible;
     border-radius: 999px;
@@ -310,43 +315,49 @@ input[type='range'] {
     width: auto;
     min-width: 0;
     flex: 1 1 0;
-    gap: 2px;
-    font-size: 10.5px;
-    padding: 4px 0;
+    gap: calc(2px * var(--bb));
+    font-size: 11.5px;
+    padding: 0;
     letter-spacing: 0;
-    min-height: 54px;
+    min-height: 0;
+    height: 100%;
     justify-content: center;
     border-radius: 999px;
     transition: color 0.3s var(--emph);
   }
   .navbtn .pill {
     width: 44px;
-    height: 26px;
+    height: calc(24px + 2px * var(--bb));
   }
   .navbtn[aria-current='page'] .pill {
     width: 44px;
   }
-  /* lensa menutup ikon + label; item aktif memakai warna teks container */
+  .rail .navbtn .pill .ms {
+    font-size: calc(22px + 2px * var(--bb));
+  }
+  /* lensa menutup ikon (+ label); item aktif memakai warna teks container */
   .rail.has-lens .navbtn .pill {
     background: none;
   }
   .rail.has-lens .navbtn[aria-current='page'] {
     color: var(--con);
   }
+  /* label: selalu di DOM (dibaca pembaca layar); terlihat hanya saat interaksi */
   .navbtn > span:not(.pill) {
-    max-height: 16px;
+    max-height: calc(16px * var(--bb));
     overflow: hidden;
-    transition:
-      max-height 0.3s var(--emph),
-      opacity 0.2s;
-  }
-  /* menyusut saat menggulir ke bawah: tinggal ikon */
-  .rail.mini .navbtn {
-    min-height: 44px;
-  }
-  .rail.mini .navbtn > span:not(.pill) {
-    max-height: 0;
     opacity: 0;
+    translate: 0 4px;
+    transition:
+      opacity 0.1s var(--emph),
+      translate 0.2s var(--emph);
+  }
+  .rail.labels .navbtn > span:not(.pill) {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.18s var(--emph) calc(60ms + var(--i, 0) * 15ms),
+      translate 0.26s var(--emph) calc(60ms + var(--i, 0) * 15ms);
   }
   .content {
     padding-bottom: calc(var(--bottombar-h, 80px) + 32px);
