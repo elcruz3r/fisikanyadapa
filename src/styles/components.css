@@ -205,7 +205,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  scroll-margin-top: 130px;
 }
 .sec-h {
   display: flex;
@@ -317,7 +316,7 @@
 /* ---------- jump bar ---------- */
 .jump {
   position: sticky;
-  top: 68px;
+  top: calc(var(--appbar-h, 72px) + 6px);
   z-index: 10;
   display: flex;
   gap: 6px;
@@ -771,7 +770,6 @@ input.txt:focus {
   box-shadow: var(--shadow);
   overflow: hidden;
   transition: border-radius 0.4s var(--spring);
-  scroll-margin-top: 140px;
 }
 .ex.open {
   border-radius: 32px;
@@ -1264,14 +1262,11 @@ table.tbl.compact {
     height: 44px;
     font-size: 15px;
   }
-  .jump {
-    top: 62px;
-  }
 }
 
 @media print {
   .rail,
-  .topbar,
+  .appbar,
   .jump,
   .ex-actions,
   .viz .tools,
@@ -1352,42 +1347,15 @@ table.tbl.compact {
   margin: 0;
 }
 
-/* ---------- tab Materi · Latihan ---------- */
-.tp-bar {
-  position: sticky;
-  top: 68px;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 6px;
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--s2) 92%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-.tp-bar .jump {
-  position: static;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0;
-  background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.tp-bar .jump[hidden] {
-  display: none;
-}
+/* ---------- tab Materi · Latihan (di dalam top bar) ---------- */
 .tp-tabs {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  flex: 0 0 auto;
-  min-width: 270px;
+  min-width: 250px;
   padding: 4px;
   border-radius: 22px;
-  background: var(--surf);
+  background: color-mix(in oklab, var(--s3) 70%, transparent);
 }
 .tp-tabs button {
   position: relative;
@@ -1412,8 +1380,9 @@ table.tbl.compact {
   color: var(--on);
 }
 .tp-tabs button[aria-selected='true'] {
-  color: var(--bg);
+  color: var(--con);
 }
+/* "pil kaca" berwarna container materi yang meluncur ke tab terpilih */
 .tp-tabs .ind {
   position: absolute;
   top: 4px;
@@ -1421,7 +1390,10 @@ table.tbl.compact {
   left: 4px;
   width: calc(50% - 4px);
   border-radius: 18px;
-  background: var(--c);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--cc) 85%, white), var(--cc));
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 1px 3px rgb(0 0 0 / 0.12);
   transition: transform 0.5s var(--spring);
 }
 [data-tab='latihan'] .tp-tabs .ind {
@@ -1452,13 +1424,6 @@ table.tbl.compact {
     opacity: 0;
     transform: translateX(-28px);
   }
-}
-[data-topic] .sec,
-[data-topic] .kc,
-[data-topic] .ex,
-[data-topic] .qcard {
-  /* ditambah scroll-padding-top html (140px) = tepat di bawah bilah tab */
-  scroll-margin-top: 56px;
 }
 /* hero ringkas di tab Latihan */
 [data-tab='latihan'] .hero {
@@ -1959,14 +1924,6 @@ kbd {
 }
 
 @media (max-width: 760px) {
-  .tp-bar {
-    top: 62px;
-    border-radius: 24px;
-  }
-  .tp-tabs {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
   [data-tab='latihan'] .hero-art {
     display: none;
   }
@@ -2489,4 +2446,190 @@ ol.qz-review li.no > .ms {
 }
 .gl-term:focus {
   outline: none;
+}
+
+/* ---------- kaca (liquid glass) & top bar ---------- */
+.glass {
+  --glass-bg: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--surf) 64%, transparent),
+    color-mix(in oklab, var(--surf) 55%, transparent)
+  );
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 6px 24px rgb(0 0 0 / 0.08);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .appbar > * {
+    --glass-bg: var(--s2);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .appbar > * {
+    --glass-bg: var(--s2) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+.appbar {
+  position: sticky;
+  top: 10px;
+  z-index: 15;
+  margin: 10px clamp(12px, 2vw, 24px) 0;
+  padding: 8px 8px 8px 18px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ab-main {
+  display: contents;
+}
+.appbar .crumb {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--onv);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.appbar .crumb b {
+  color: var(--on);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appbar .crumb .ms {
+  color: var(--c);
+}
+.ab-tabs:empty,
+.ab-jump:empty {
+  display: none;
+}
+.ab-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+.appbar .jump {
+  position: static;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.appbar .jump[hidden] {
+  display: none;
+}
+.appbar .jump a {
+  min-height: 40px;
+  padding: 0 12px;
+}
+.appbar .jump a:hover {
+  background: color-mix(in oklab, var(--s3) 70%, transparent);
+}
+.appbar #themeBtn {
+  order: 9;
+  margin-left: auto;
+  background: color-mix(in oklab, var(--s3) 70%, transparent);
+}
+/* judul materi disembunyikan bila ruang sempit (desktop) agar tab tetap muat */
+@media (min-width: 840px) and (max-width: 1180px) {
+  .appbar:has(.ab-tabs:not(:empty)) .crumb b {
+    max-width: 14ch;
+  }
+}
+
+/* HP: baris 1 judul + tema, baris 2 segmented, baris 3 lompat bagian */
+@media (max-width: 839px) {
+  .appbar {
+    top: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    display: block;
+    pointer-events: none;
+  }
+  .appbar > * {
+    pointer-events: auto;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-edge);
+    border-top: 0;
+  }
+  .ab-main {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+    border-radius: 0 0 24px 24px;
+    box-shadow:
+      inset 0 -1px 0 var(--glass-hi),
+      0 6px 20px rgb(0 0 0 / 0.08);
+    transition: border-radius 0.3s var(--emph);
+  }
+  .appbar:has(.ab-jump:not(:empty)):not(.jump-off) .ab-main {
+    border-radius: 0;
+    border-bottom: 0;
+  }
+  .ab-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .tp-tabs {
+    min-width: 0;
+  }
+  .appbar #themeBtn {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .ab-jump {
+    position: relative;
+    z-index: 1;
+    padding: 2px 16px 6px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+    transition:
+      transform 0.35s var(--emph),
+      opacity 0.25s;
+  }
+  .appbar.jump-off .ab-jump {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .appbar .jump {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-jump,
+  .ab-main {
+    transition: none;
+  }
+}
+@media print {
+  .appbar {
+    display: none !important;
+  }
 }

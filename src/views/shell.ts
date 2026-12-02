@@ -44,10 +44,13 @@ export function mountShell(root: HTMLElement): void {
         ${items.join('')}
       </nav>
       <div class="main">
-        <header class="topbar">
-          <div class="crumb" id="crumb"></div>
-          <div class="grow"></div>
-          <button class="iconbtn" id="themeBtn" type="button"></button>
+        <header class="appbar glass" id="appbar">
+          <div class="ab-main">
+            <div class="crumb" id="crumb"></div>
+            <div class="ab-tabs" id="ab-tabs"></div>
+            <button class="iconbtn" id="themeBtn" type="button"></button>
+          </div>
+          <div class="ab-jump" id="ab-jump"></div>
         </header>
         <main id="view" class="content" tabindex="-1"></main>
       </div>
@@ -63,6 +66,8 @@ export function mountShell(root: HTMLElement): void {
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
   paintThemeBtn();
 
+  watchAppbar($('#appbar')!);
+
   // Cetak selalu dengan tema terang: hemat tinta dan kontras di kertas.
   let before: string | undefined;
   window.addEventListener('beforeprint', () => {
@@ -75,12 +80,53 @@ export function mountShell(root: HTMLElement): void {
   });
 }
 
+/** Lebar mulai tata letak top bar satu baris (desktop). */
+export const WIDE = '(min-width: 840px)';
+
+/**
+ * Tinggi top bar → variabel CSS --appbar-h (semua offset gulir memakainya).
+ * Di HP, baris lompat-bagian disembunyikan saat menggulir ke bawah dan muncul
+ * lagi saat menggulir ke atas; segmented Materi | Latihan tetap terlihat.
+ */
+function watchAppbar(bar: HTMLElement): void {
+  const root = document.documentElement;
+  const measure = () => {
+    const top = parseFloat(getComputedStyle(bar).top) || 0;
+    root.style.setProperty('--appbar-h', Math.round(bar.offsetHeight + top) + 'px');
+  };
+  measure();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(bar);
+  const wide = matchMedia(WIDE);
+  wide.addEventListener?.('change', () => {
+    bar.classList.remove('jump-off');
+    measure();
+  });
+
+  let lastY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (Math.abs(dy) < 8) return;
+      lastY = y;
+      const off = !wide.matches && dy > 0 && y > bar.offsetHeight;
+      // jangan sembunyikan saat fokus keyboard ada di baris lompat
+      if (off && bar.querySelector('.ab-jump')?.contains(document.activeElement)) return;
+      if (bar.classList.contains('jump-off') !== off) bar.classList.toggle('jump-off', off);
+    },
+    { passive: true },
+  );
+  bar.addEventListener('focusin', () => bar.classList.remove('jump-off'));
+}
+
 export function setChrome(v: ViewDef): void {
   $$('.navbtn').forEach((b) => {
     if (b.dataset.nav === v.nav) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   document.body.className = v.cls;
+  $('#appbar')?.classList.remove('jump-off');
   const crumb = $('#crumb');
   if (crumb) crumb.innerHTML = `${icon(v.icon, { filled: true })}<b>${v.title}</b>`;
   document.title = v.nav === 'beranda' ? 'Lab Fisika · Rotasi, Keseimbangan, Elastisitas' : `${v.title} · Lab Fisika`;

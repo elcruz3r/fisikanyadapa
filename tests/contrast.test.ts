@@ -33,6 +33,21 @@ function ratio(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
+/** Campur dua warna hex di ruang sRGB (pendekatan color-mix untuk cek kontras). */
+function mix(a: string, b: string, wa: number): string {
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  return (
+    '#' +
+    [1, 3, 5]
+      .map((i) =>
+        Math.round(ch(a, i) * wa + ch(b, i) * (1 - wa))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
+}
+
 const PALETTES = ['home', 'rot', 'kes', 'ela', 'kuis', 'rum', 'glo', 'tab'];
 const FORCES = ['fF', 'fW', 'fN', 'ff', 'fT', 'arm', 'fv', 'fa'];
 
@@ -64,6 +79,14 @@ for (const [name, T] of [
     }
     it('warna gaya di atas --surf ≥ 3', () => {
       for (const f of FORCES) expect(ratio(T['--' + f], T['--surf']), f).toBeGreaterThanOrEqual(3);
+    });
+    it('teks di atas kaca top bar ≥ 4,5 (kaca 55% di atas latar halaman dan hero tiap materi)', () => {
+      // .glass: --surf 55% (bagian paling tipis gradien) di atas latar di belakangnya
+      for (const under of ['--bg', ...PALETTES.map((p) => '--' + p + 'c')]) {
+        const g = mix(T['--surf'], T[under], 0.55);
+        expect(ratio(T['--on'], g), `--on di kaca atas ${under}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(T['--onv'], g), `--onv di kaca atas ${under}`).toBeGreaterThanOrEqual(4.5);
+      }
     });
     it('teks utama dan sekunder ≥ 4,5', () => {
       expect(ratio(T['--on'], T['--bg'])).toBeGreaterThanOrEqual(4.5);

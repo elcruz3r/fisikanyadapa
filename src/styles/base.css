@@ -4,7 +4,8 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 140px;
+  /* --appbar-h diukur shell.ts (ResizeObserver); semua lompat bagian memakainya */
+  scroll-padding-top: calc(var(--appbar-h, 72px) + 12px);
 }
 html,
 body {
@@ -201,40 +202,6 @@ a {
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 15;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px clamp(16px, 3vw, 40px);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.topbar .crumb {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--onv);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.topbar .crumb b {
-  color: var(--on);
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.topbar .crumb .ms {
-  color: var(--c);
-}
-.topbar .grow {
-  flex: 1;
 }
 .content {
   padding: 4px clamp(16px, 3vw, 40px) 120px;

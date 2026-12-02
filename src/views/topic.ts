@@ -100,26 +100,6 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     <div class="hero-art">${shapeSVG(t.shape)}<div class="hero-ic">${icon(t.icon)}</div></div>
   </section>
 
-  <div class="tp-bar">
-    <div class="tp-tabs" role="tablist" aria-label="Bagian materi">
-      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
-      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
-      <span class="ind" aria-hidden="true"></span>
-    </div>
-    <nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
-      <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
-      <a href="#tp-konsep" data-jump>${icon('lightbulb')}Konsep</a>
-      <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
-      <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
-    </nav>
-    <nav class="jump" aria-label="Bagian tab Latihan" data-for="latihan" hidden>
-      <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
-      <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
-      <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
-      <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
-    </nav>
-  </div>
-
   <div class="tp-panel" role="tabpanel" id="pn-materi" aria-labelledby="tab-materi">
     <section class="sec" id="tp-peta">
       ${secHead('Peta materi', 'Subtopik', 'Baca konsep tiap subtopik, lalu latih dengan soal-soalnya.')}
@@ -180,16 +160,37 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
 
   <div class="tp-panel" role="tabpanel" id="pn-latihan" aria-labelledby="tab-latihan" hidden></div>`;
 
-  /* ---------- tab ---------- */
+  /* ---------- tab (segmented + lompat bagian ada di top bar shell) ---------- */
   let tab: Tab | null = null;
   const scrollOf: Partial<Record<Tab, number>> = {};
-  const bar = $('.tp-bar', el)!;
+  const bar = $('#appbar')!;
+  const tabsSlot = $('#ab-tabs', bar)!;
+  const jumpSlot = $('#ab-jump', bar)!;
+  tabsSlot.innerHTML = `<div class="tp-tabs" role="tablist" aria-label="Bagian materi">
+      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
+      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
+      <span class="ind" aria-hidden="true"></span>
+    </div>`;
+  jumpSlot.innerHTML = `<nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
+      <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
+      <a href="#tp-konsep" data-jump>${icon('lightbulb')}Konsep</a>
+      <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
+      <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
+    </nav>
+    <nav class="jump" aria-label="Bagian tab Latihan" data-for="latihan" hidden>
+      <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
+      <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
+      <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
+      <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
+    </nav>`;
   const fab = $<HTMLElement>('.fab', el)!;
 
+  /** Tinggi top bar (lihat shell.ts). */
+  const appbarH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appbar-h')) || 0;
   const barTop = () => {
-    // posisi scroll saat bilah tab mulai menempel di bawah top bar
+    // posisi scroll saat awal panel tepat di bawah top bar
     const hero = $('.hero', el)!;
-    return Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY - 40);
+    return Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY - appbarH());
   };
 
   const setTab = (next: Tab, opts: { focus?: boolean; restore?: boolean; user?: boolean } = {}) => {
@@ -198,6 +199,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     if (prev) scrollOf[prev] = window.scrollY;
     tab = next;
     el.dataset.tab = next;
+    bar.dataset.tab = next;
     $$<HTMLButtonElement>('[role=tab][data-tab]', bar).forEach((b) => {
       const on = b.dataset.tab === next;
       b.setAttribute('aria-selected', String(on));
@@ -227,9 +229,22 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     updateFab();
   };
 
-  bar.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('[role=tab][data-tab]');
+  const onBarClick = (e: Event) => {
+    const target = e.target as Element;
+    const b = target.closest<HTMLButtonElement>('[role=tab][data-tab]');
     if (b) setTab(b.dataset.tab as Tab, { restore: true, user: true });
+    const j = target.closest<HTMLAnchorElement>('a[data-jump]');
+    if (j) {
+      e.preventDefault();
+      scrollToSel(j.getAttribute('href')!);
+    }
+  };
+  bar.addEventListener('click', onBarClick);
+  onCleanup(() => {
+    bar.removeEventListener('click', onBarClick);
+    tabsSlot.innerHTML = '';
+    jumpSlot.innerHTML = '';
+    delete bar.dataset.tab;
   });
   $('.tp-tabs', bar)!.addEventListener('keydown', (e) => {
     const order: Tab[] = ['materi', 'latihan'];
