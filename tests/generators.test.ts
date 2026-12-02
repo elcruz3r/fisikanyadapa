@@ -33,7 +33,7 @@ const strings = (it: GenItem): string[] => {
 
 /** Semua angka di teks/TeX: 12.500 · 2{,}5 · 1{,}2\times10^{3} · 4\cdot10^{-2} (nilai mutlak). */
 function numbersIn(s: string): number[] {
-  const re = /(\d{1,3}(?:\.\d{3})+(?!\d)|\d+)(?:\{,\}(\d+))?(?:\s*(?:\times|\cdot)\s*10\^\{?(-?\d+)\}?)?/g;
+  const re = /(\d{1,3}(?:\.\d{3})+(?!\d)|\d+)(?:\{,\}(\d+))?(?:\s*(?:\\times|\\cdot)\s*10\^\{?(-?\d+)\}?)?/g;
   return [...s.matchAll(re)].map(
     (m) => Number(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2] : '')) * 10 ** Number(m[3] ?? 0),
   );
@@ -52,7 +52,7 @@ const plain = (s: string) => s.replace(/\$[^$]*\$/g, 'x').replace(/<[^>]+>/g, ''
 const STRICT = new Set((process.env.STRICT_SUBS ?? '').split(',').filter(Boolean));
 const PENDING = new Set(
   `
-  rotasi/inersia rotasi/kinematika rotasi/newton rotasi/gelinding rotasi/energi rotasi/momentum rotasi/grafik
+  rotasi/kinematika rotasi/newton rotasi/gelinding rotasi/energi rotasi/momentum rotasi/grafik
   keseimbangan/syarat keseimbangan/partikel keseimbangan/batang keseimbangan/engsel keseimbangan/tangga
   keseimbangan/guling keseimbangan/tuas keseimbangan/titikberat keseimbangan/jenis
   elastisitas/tegangan elastisitas/kurva elastisitas/hooke elastisitas/susunan elastisitas/khusus
