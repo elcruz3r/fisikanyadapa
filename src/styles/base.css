@@ -143,7 +143,7 @@ a {
   inset: 0;
   animation: spin 18s linear infinite;
 }
-.brand svg path {
+.brand > svg > use {
   fill: var(--homec);
 }
 .brand .ms {
@@ -211,6 +211,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 28px;
+  /* animasi geser panel tidak boleh memunculkan gulir mendatar sesaat (bukan wadah gulir) */
+  overflow-x: clip;
 }
 .view {
   animation: rise 0.4s var(--emph);

@@ -175,6 +175,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     <p class="empty" id="bk-empty" hidden>${icon('search')}<br>Tidak ada soal yang cocok. Coba kata kunci atau filter lain.</p>`;
 
   const list = $('.exlist', host)!;
+  const cards = new Map([...list.children].map((c) => [(c as HTMLElement).dataset.id!, c as HTMLElement]));
   const bar = $('#bk-bar', host)!;
 
   /** Lolos semua filter, kecuali dimensi `skip` (untuk angka faset di dropdown). */
@@ -276,7 +277,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   /** Perbarui lencana status (dipanggil saat progres berubah). */
   const refreshStatus = () => {
     for (const e of examples) {
-      const card = $('#ex-' + CSS.escape(e.id), list);
+      const card = cards.get(e.id);
       if (!card) continue;
       const st = statusHtml(e.id);
       const box = $('.ex-st', card)!;
@@ -305,7 +306,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     let k = 0;
     for (const e of examples) {
       const ok = pass(e);
-      $('#ex-' + CSS.escape(e.id), list)!.hidden = !ok;
+      cards.get(e.id)!.hidden = !ok;
       if (ok) {
         n++;
         if (progress.isStudied(e.id)) k++;
@@ -496,7 +497,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
 
   return {
     open(id, scroll = true) {
-      const card = $('#ex-' + CSS.escape(id), list);
+      const card = cards.get(id);
       if (!card) return;
       if (card.hidden) resetFilters();
       setOpen(card, true);

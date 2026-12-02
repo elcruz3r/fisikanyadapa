@@ -21,6 +21,9 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Palet per materi via --c/--cc/--con; warna semantik gaya konsisten (lihat src/styles/tokens.css).
 - Wajib: dark mode, responsif 360px+, keyboard accessible, prefers-reduced-motion.
 - Jangan tambah framework UI atau library chart/physics tanpa persetujuan.
+- Ikon/bentuk M3 dirender lewat sprite `<use>` (src/core/sprite.ts): warnai dengan `fill` pada
+  `svg`/`use`, bukan selektor `svg path`.
+- Service worker: templat scripts/sw.js, daftar precache diisi plugin di vite.config.ts.
 
 ## Progres & id
 

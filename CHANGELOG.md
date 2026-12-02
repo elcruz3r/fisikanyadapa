@@ -4,6 +4,32 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 7 — Polish & QA
+
+- **Lebih cepat dimuat.**
+  - Font Roboto Flex memakai berkas sumbu `wght`+`wdth` saja: 326 KB → 60 KB.
+  - Konten materi diunduh bersamaan dengan modul halaman (`loadTopic` disimpan).
+  - Kuis campuran cukup memuat generator + subtopik (`loadQuiz`), tanpa ratusan soal bank.
+  - Ikon dan bentuk M3 memakai sprite SVG `<use>`, sehingga HTML bank soal turun dari 758 KB ke 272 KB.
+  - Kartu bank di luar layar dilewati saat tata letak (`content-visibility`).
+- **Offline (PWA).**
+  - Service worker tanpa pustaka tambahan (`scripts/sw.js`, diisi saat build). Setelah kunjungan pertama, semua halaman tetap jalan tanpa internet.
+  - Halaman selalu diambil dari jaringan dulu, jadi deploy baru langsung terlihat.
+  - Manifest + ikon 192/512/maskable sehingga aplikasi bisa dipasang di layar utama.
+- **SEO & berbagi.**
+  - Meta Open Graph/Twitter dengan gambar pratinjau 1200×630, canonical, `robots.txt`, dan `sitemap.xml`.
+  - Aset ber-hash disajikan dengan cache `immutable` (`vercel.json`).
+- **Perbaikan tampilan.**
+  - Paragraf petunjuk (`.hint`) kini mengalir dan membungkus baris; sebelumnya rumus atau tautan di dalamnya bisa melebar keluar layar, misalnya di tabel titik berat pada 360 px.
+  - Animasi pindah tab tidak lagi memunculkan gulir mendatar sesaat.
+  - Ikon brand di rail kini terlihat.
+  - Kontras angka pada chip filter cukup (≥ 4,5:1).
+- **QA.**
+  - 28 rute (termasuk 15 lab) tanpa gulir mendatar di 360/768/1280 px, terang dan gelap.
+  - Semua elemen fokusabel punya nama.
+  - Lighthouse lokal (mobile): Accessibility, Best Practices, dan SEO 100 di semua halaman yang diuji; Performance 90–95 untuk beranda, halaman materi, dan kuis.
+  - Audit istilah: tidak ada varian ganda (kesetimbangan/tetapan pegas/anguler).
+
 ### Fase 6 — Halaman global
 
 - **Beranda** lengkap: pencarian, tombol Lanjutkan ke tempat terakhir dan runtun harian (bila sudah ada progres), kartu materi dengan jumlah soal/lab, progres dipelajari, dan skor kuis terbaik, serta pintasan ke alat belajar. Tidak memuat konten materi sehingga tetap ringan.

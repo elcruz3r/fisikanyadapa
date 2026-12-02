@@ -3,7 +3,7 @@
  * memilih materi/subtopik dan jumlah soal; skor terbaik disimpan dengan kunci
  * 'campuran'. "Pelajari lagi" membuka kartu konsep subtopik di halaman materi.
  */
-import { loadTopic } from '../content';
+import { loadQuiz } from '../content';
 import { TOPICS } from '../content/topics';
 import type { Generator } from '../content/types';
 import { $ } from '../core/dom';
@@ -16,10 +16,10 @@ import { mountQuiz } from './quizrun';
 
 export async function render(el: HTMLElement): Promise<void> {
   el.innerHTML = `<p class="empty">${icon('autorenew', { cls: 'spin' })}<br>Memuat soal…</p>`;
-  const all = await Promise.all(TOPICS.map(async (t) => ({ t, b: await loadTopic(t.id) })));
+  const all = await Promise.all(TOPICS.map(async (t) => ({ t, b: await loadQuiz(t.id) })));
   const gens: Generator[] = all.flatMap(({ b }) => b.gens);
   const subNames: Record<string, string> = {};
-  for (const { t, b } of all) for (const s of b.content.subs) subNames[t.id + '/' + s.id] = s.name;
+  for (const { t, b } of all) for (const s of b.subs) subNames[t.id + '/' + s.id] = s.name;
   const best = progress.bestScore('campuran');
   const subCount = Object.keys(subNames).length;
 

@@ -3,7 +3,8 @@
  * supaya halaman awal tetap ringan.
  */
 import type { IconName } from '../core/icons';
-import { TOPICS, topicById } from '../content/topics';
+import { TOPICS, topicById, type TopicId } from '../content/topics';
+import { loadQuiz, loadTopic } from '../content';
 
 export interface NavItem {
   id: string;
@@ -42,9 +43,22 @@ export interface ViewDef {
 
 const soon = () => import('./soon');
 
+/** Mulai unduh konten materi bersamaan dengan modul halaman (bukan sesudahnya). */
+function withTopics<T>(
+  ids: readonly TopicId[],
+  mod: () => Promise<T>,
+  load: (id: TopicId) => Promise<unknown> = loadTopic,
+): () => Promise<T> {
+  return () => {
+    for (const id of ids) load(id).catch(() => {}); // galat ditangani halaman
+    return mod();
+  };
+}
+const ALL = TOPICS.filter((t) => t.ready).map((t) => t.id);
+
 /** Halaman global yang sudah dibangun. */
 const GLOBAL: Record<string, () => Promise<ViewModule>> = {
-  kuis: () => import('./kuis'),
+  kuis: withTopics(ALL, () => import('./kuis'), loadQuiz),
   rumus: () => import('./rumus'),
   glosarium: () => import('./glosarium'),
   tabel: () => import('./tabel'),
@@ -60,12 +74,24 @@ export function resolveRoute(path: string[]): ViewDef {
       title: topic.name,
       icon: topic.icon,
       cls: 't-' + topic.key,
-      load: topic.ready ? () => import('./topic') : soon,
+      load: topic.ready ? withTopics([topic.id], () => import('./topic')) : soon,
     };
   if (a === 'cari')
-    return { nav: '', title: 'Cari', icon: 'search', cls: 't-home t-cari', load: () => import('./cari') };
+    return {
+      nav: '',
+      title: 'Cari',
+      icon: 'search',
+      cls: 't-home t-cari',
+      load: withTopics(ALL, () => import('./cari')),
+    };
   if (a === 'progres')
-    return { nav: 'progres', title: 'Progres', icon: 'monitoring', cls: 't-home', load: () => import('./progres') };
+    return {
+      nav: 'progres',
+      title: 'Progres',
+      icon: 'monitoring',
+      cls: 't-home',
+      load: withTopics(ALL, () => import('./progres')),
+    };
   if (a === 'dev' && b === 'kitchen-sink')
     return {
       nav: '',

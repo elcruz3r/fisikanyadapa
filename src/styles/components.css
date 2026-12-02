@@ -132,7 +132,7 @@
   font-size: 18px;
 }
 .chip .n {
-  opacity: 0.7;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .tag {
@@ -297,7 +297,7 @@
   height: 100%;
   overflow: visible;
 }
-.hero-art > svg > path {
+.hero-art > svg > use {
   fill: var(--c);
   opacity: 0.22;
 }
@@ -682,15 +682,24 @@ input.txt:focus {
   color: var(--bg);
   border-radius: 22px;
 }
+/* Teks biasa (bukan flex) agar teks, <b>, rumus, dan tautan mengalir dan membungkus baris;
+   ikon pembuka digantung di kiri. */
 .hint {
   font-size: 13px;
+  line-height: 1.45;
   color: var(--onv);
-  display: flex;
-  gap: 6px;
-  align-items: center;
 }
 .hint .ms {
   font-size: 18px;
+}
+.hint:has(> .ms:first-child) {
+  position: relative;
+  padding-left: 24px;
+}
+.hint > .ms:first-child {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 .simbar {
   display: flex;
@@ -774,6 +783,11 @@ input.txt:focus {
 .ex.open {
   border-radius: 32px;
 }
+/* Ratusan kartu soal: lewati tata letak & lukis kartu di luar layar. */
+.exlist > .ex {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
+}
 .ex-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -796,7 +810,7 @@ input.txt:focus {
   inset: 0;
   transition: transform 0.8s var(--spring);
 }
-.badge svg path {
+.badge svg use {
   fill: var(--cc);
 }
 .ex:hover .badge svg,
@@ -806,7 +820,7 @@ input.txt:focus {
 .badge span {
   position: relative;
 }
-.badge.done svg path {
+.badge.done svg use {
   fill: var(--c);
 }
 .badge.done {
@@ -1025,7 +1039,7 @@ input.txt:focus {
 .topic-card:hover .shape {
   transform: rotate(60deg) scale(1.08);
 }
-.topic-card .shape path {
+.topic-card .shape use {
   fill: var(--c);
   opacity: 0.22;
 }

@@ -1,5 +1,5 @@
 // Titik masuk aplikasi: gaya global, shell, dan router.
-import '@fontsource-variable/roboto-flex/full.css';
+import '@fontsource-variable/roboto-flex/wdth.css';
 import '@fontsource/roboto-mono/400.css';
 import '@fontsource/roboto-mono/700.css';
 import 'katex/dist/katex.min.css';
@@ -79,4 +79,11 @@ if (app) {
   window.addEventListener('pagehide', () => rememberPlace(location.hash));
   void route();
   if (!progress.persistent) toast('Progres tidak bisa disimpan di browser ini.');
+}
+
+// Offline setelah kunjungan pertama (lihat scripts/sw.js). Hanya di build produksi.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
 }

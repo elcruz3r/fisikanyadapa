@@ -2,6 +2,7 @@
  * Bentuk ekspresif ala M3 (cookie, clover, flower, sunny, burst, …) dari
  * kurva polar r(t) = R0 + A·cos(n(t + rot)).
  */
+import { spriteSvg } from './sprite';
 
 export function shapePath(n: number, amp: number, size = 100, rot = 0, smooth = 1): string {
   const c = size / 2;
@@ -36,5 +37,5 @@ export type ShapeName = keyof typeof SHAPES;
 export const BADGE_SHAPES: ShapeName[] = ['cookie9', 'flower8', 'clover4', 'soft6', 'sunny', 'pent'];
 
 export function shapeSVG(name: ShapeName, cls = ''): string {
-  return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true" focusable="false"><path d="${SHAPES[name]}"/></svg>`;
+  return spriteSvg(`s-${name}`, '0 0 100 100', `<path d="${SHAPES[name]}"/>`, cls);
 }

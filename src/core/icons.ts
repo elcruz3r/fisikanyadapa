@@ -6,22 +6,26 @@
  *   icon('check_circle', { filled: true })
  */
 import { ICON_SVG, type IconName } from './icons.gen';
+import { spriteSvg } from './sprite';
 
 export type { IconName };
 
-const prep = (svg: string, cls: string) =>
-  svg.replace(/<svg[^>]*?(viewBox="[^"]+")[^>]*>/, `<svg class="${cls}" $1 aria-hidden="true" focusable="false">`);
+/** Pecah string SVG hasil generator jadi viewBox + isi. */
+const parts = (svg: string): [string, string] => [
+  /viewBox="([^"]+)"/.exec(svg)?.[1] ?? '0 0 24 24',
+  svg.replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''),
+];
 
-const cache = new Map<IconName, string>();
+const cache = new Map<IconName, [[string, string], [string, string]]>();
 
 function inner(name: IconName): string {
-  let s = cache.get(name);
-  if (!s) {
+  let p = cache.get(name);
+  if (!p) {
     const [o, f] = ICON_SVG[name];
-    s = prep(o, 'o') + prep(f, 'fi');
-    cache.set(name, s);
+    p = [parts(o), parts(f)];
+    cache.set(name, p);
   }
-  return s;
+  return spriteSvg(`i-${name}`, ...p[0], 'o') + spriteSvg(`i-${name}-f`, ...p[1], 'fi');
 }
 
 export interface IconOpts {
