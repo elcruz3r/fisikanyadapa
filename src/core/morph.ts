@@ -26,6 +26,8 @@ const FADE_MS = 140;
 /** panel yang sedang "memakai" tombol asal; tombol muncul lagi hanya bila panel ini selesai */
 const owner = new WeakMap<HTMLElement, HTMLElement>();
 const hidden = new WeakMap<HTMLElement, Animation>();
+/** panel yang sedang ditutup: sisa animasi buka tidak boleh membereskan gayanya */
+const closing = new WeakSet<HTMLElement>();
 
 const canAnimate = (el: Element) => typeof el.animate === 'function';
 
@@ -122,7 +124,7 @@ export function morphIn(panel: HTMLElement, src: HTMLElement, inner: HTMLElement
     { duration: Math.round(sp.duration * 0.75), easing: 'cubic-bezier(.2, 0, 0, 1)' },
   );
   return settle(a).then(() => {
-    if (!panel.isConnected) return;
+    if (!panel.isConnected || closing.has(panel)) return;
     panel.classList.remove('lg-morph');
     unpin();
     inner.style.transformOrigin = '';
@@ -144,6 +146,7 @@ export function morphOut(panel: HTMLElement, src: HTMLElement, inner: HTMLElemen
     done();
     return Promise.resolve();
   }
+  closing.add(panel);
   panel.style.pointerEvents = 'none';
   const b = src.isConnected ? src.getBoundingClientRect() : null;
   // lanjut dari keadaan saat ini bila animasi buka belum selesai
