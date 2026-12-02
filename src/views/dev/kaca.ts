@@ -1,9 +1,10 @@
 /**
  * Bagian "Liquid Glass" di #/dev/kitchen-sink: kaca di atas latar berwarna yang bisa
- * digeser, tombol tekan, kapsul aksi, toolbar, dan simulasi preferensi. Bandingkan
- * dengan gambar di docs/referensi/liquid-glass/.
+ * digeser, tombol tekan, kapsul aksi + menu morph, toolbar dengan lensa seret, dropdown
+ * morph, bottom sheet, dan simulasi preferensi. Bandingkan dengan gambar di
+ * docs/referensi/liquid-glass/.
  */
-import { $, onCleanup } from '../../core/dom';
+import { $, onCleanup, toast } from '../../core/dom';
 import {
   adapt,
   glassOnScreen,
@@ -16,8 +17,10 @@ import {
   SPRINGS,
 } from '../../core/glass';
 import { icon } from '../../core/icons';
+import { lens } from '../../core/lens';
 import { shapeSVG } from '../../core/shapes';
 import { bindSeg, readRow, secHead, seg } from '../../core/ui';
+import { dropdown } from '../dropdown';
 
 /** Tiga keadaan simulasi: ikuti sistem, paksa mati, paksa nyala. */
 const MODES = (off: string, on: string) => [
@@ -30,8 +33,10 @@ const pick = (v: string): boolean | undefined => (v === 'sys' ? undefined : v ==
 export function glassSection(): string {
   const item = (ic: Parameters<typeof icon>[0], label: string) =>
     `<button class="lg-item" type="button" aria-label="${label}">${icon(ic)}</button>`;
+  const tool = (ic: Parameters<typeof icon>[0], label: string, on = false) =>
+    `<button class="lg-item" type="button" aria-label="${label}" aria-pressed="${on}">${icon(ic)}</button>`;
   return `<section class="sec t-ela" id="ks-kaca">
-    ${secHead('Liquid Glass', 'Kaca untuk lapisan kontrol', 'Seret latar di bawah kaca (atau fokuskan panggung lalu tekan panah). Tekan tombol kaca: membesar dan menjadi terang, lalu kembali dengan pegas. Tepi kaca membiaskan latar hanya di Chromium.')}
+    ${secHead('Liquid Glass', 'Kaca untuk lapisan kontrol', 'Seret latar di bawah kaca (atau fokuskan panggung lalu tekan panah). Tekan tombol kaca: membesar dan menjadi terang, lalu kembali dengan pegas. Tombol ⋯ berubah bentuk menjadi menu; lensa toolbar bisa diseret. Tepi kaca membiaskan latar hanya di Chromium.')}
     <div class="lgd" id="lgd" tabindex="0" role="group" aria-label="Panggung uji kaca. Seret latar atau tekan panah untuk menggesernya.">
       <div class="lgd-wall" aria-hidden="true">
         <div class="lgd-lines"></div>
@@ -44,12 +49,12 @@ export function glassSection(): string {
         <button class="glass lg-btn lg-circle" type="button" aria-label="Kembali">${icon('arrow_back')}</button>
         <span class="lgd-gap"></span>
         <div class="glass lg-cap lgd-group" role="group" aria-label="Aksi">
-          ${item('share', 'Bagikan')}${item('bookmark', 'Simpan')}${item('more_horiz', 'Lainnya')}
+          ${item('share', 'Bagikan')}${item('bookmark', 'Simpan')}<button class="lg-item" type="button" id="lgd-more">${icon('more_horiz')}</button>
         </div>
         <button class="glass lg-btn lg-circle lg-accent" type="button" aria-label="Selesai">${icon('check')}</button>
       </div>
-      <div class="glass lg-cap lgd-bar" role="toolbar" aria-label="Alat">
-        ${item('table_rows', 'Tabel')}${item('check_circle', 'Daftar periksa')}${item('straighten', 'Ukur')}${item('edit_note', 'Tulis')}
+      <div class="glass lg-cap lgd-bar" role="toolbar" aria-label="Alat (pilih satu)">
+        ${tool('table_rows', 'Tabel', true)}${tool('check_circle', 'Daftar periksa')}${tool('straighten', 'Ukur')}${tool('edit_note', 'Tulis')}
       </div>
     </div>
     <div class="card lgd-ctl">
@@ -58,6 +63,10 @@ export function glassSection(): string {
         ${seg('lgd-mo', 'Gerak (reduced motion)', MODES('Penuh', 'Dikurangi'), 'sys')}
       </div>
       <div class="readout" id="lgd-read" aria-live="polite"></div>
+    </div>
+    <div class="card lgd-dd">
+      <p>Dropdown tumbuh dari tombolnya dan menyusut kembali (isi buram → tajam). Di layar &lt; 600 px dropdown menjadi bottom sheet; tombol kanan selalu bottom sheet.</p>
+      <div class="lgd-dd-row" id="lgd-dd"></div>
     </div>
   </section>`;
 }
@@ -71,6 +80,63 @@ export function bindGlass(host: HTMLElement): void {
     ...panes.filter((g) => !g.classList.contains('lg-accent')).map((g) => refract(g)),
     ...panes.filter((g) => !g.classList.contains('lg-accent')).map((g) => adapt(g)),
   ];
+
+  // ---- menu ⋯: tumbuh dari kapsul grup ----
+  const group = $('.lgd-group', stage)!;
+  const more = dropdown({
+    id: 'lgd-more',
+    label: 'Lainnya',
+    options: [
+      { value: 'copy', label: 'Salin tautan', icon: 'content_copy' },
+      { value: 'print', label: 'Cetak', icon: 'print' },
+      { value: 'flag', label: 'Laporkan', icon: 'flag' },
+      { value: 'del', label: 'Hapus', icon: 'delete' },
+    ],
+    value: '',
+    trigger: $<HTMLButtonElement>('#lgd-more', stage)!,
+    from: () => group,
+    sheet: false,
+    paint: (b) => b.setAttribute('aria-label', 'Lainnya'),
+    onChange(v) {
+      toast(`Dipilih: ${v}`);
+      more.set('');
+    },
+  });
+
+  // ---- toolbar: satu alat aktif, lensa bisa diseret ----
+  const bar = $('.lgd-bar', stage)!;
+  bar.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[aria-pressed]');
+    if (b) bar.querySelectorAll('[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  const barLens = lens(bar, {
+    items: '.lg-item',
+    active: (l) => l.find((b) => b.getAttribute('aria-pressed') === 'true') ?? null,
+    drag: () => true,
+    pick: (b) => b.click(),
+    arrows: true,
+    attrs: ['aria-pressed'],
+  });
+
+  // ---- dropdown & bottom sheet ----
+  const row = $('#lgd-dd', host)!;
+  const levels = ['Semua', 'Dasar', 'Menengah', 'Olimpiade'].map((l) => ({ value: l.toLowerCase(), label: l }));
+  row.append(
+    dropdown({ id: 'lgd-lv', label: 'Level', options: levels, value: 'semua', onChange: () => {} }).el,
+    dropdown({
+      id: 'lgd-sh',
+      label: 'Sheet',
+      options: [
+        { value: 'semua', label: 'Semua materi', icon: 'category' },
+        { value: 'rotasi', label: 'Dinamika rotasi', icon: 'autorenew', meta: '17/117' },
+        { value: 'seimbang', label: 'Keseimbangan', icon: 'balance', meta: '4/96' },
+        { value: 'elastis', label: 'Elastisitas', icon: 'expand', meta: '0/93' },
+      ],
+      value: 'semua',
+      sheet: true,
+      onChange: () => {},
+    }).el,
+  );
 
   // ---- geser latar ----
   let wx = -260;
@@ -138,6 +204,7 @@ export function bindGlass(host: HTMLElement): void {
 
   onCleanup(() => {
     offs.forEach((f) => f());
+    barLens.destroy();
     mo.disconnect();
     unsub();
     removeEventListener('resize', clamp);

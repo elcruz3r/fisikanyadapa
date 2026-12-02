@@ -730,6 +730,59 @@ input.txt:focus-visible {
   color: var(--onv);
   padding: 0 8px;
 }
+/* kontrol play/pause: kapsul kaca yang menempel di bawah layar selama adegan terlihat */
+.simbar.lg-simbar {
+  position: sticky;
+  bottom: calc(var(--bottombar-h, 0px) + 12px);
+  z-index: 3;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 6px;
+}
+.lg-simbar .iconbtn {
+  background: none;
+  border-radius: 999px;
+}
+.lg-simbar .iconbtn:active {
+  border-radius: 999px;
+}
+.lg-simbar .iconbtn[aria-pressed='true'] {
+  background: var(--c);
+  border-radius: 999px;
+}
+.lg-simbar .time {
+  margin-left: 2px;
+  padding: 0 10px 0 6px;
+  color: var(--on);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lg-simbar .iconbtn:hover {
+    background: none;
+  }
+  .lg-simbar .iconbtn[aria-pressed='true']:hover {
+    background: var(--c);
+  }
+}
+/* HP: FAB "Latihan" muncul di bagian lab, kapsul naik di atasnya */
+@media (max-width: 760px) {
+  body:has(.fab:not([hidden])) .simbar.lg-simbar {
+    bottom: calc(var(--bottombar-h, 0px) + 84px);
+  }
+}
+/* layar sempit: tombol jalankan cukup ikon (label tetap di aria-label) */
+@media (max-width: 400px) {
+  .lg-simbar [data-s='play'] {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .lg-simbar [data-s='play'] > span:not(.ms) {
+    display: none;
+  }
+}
 .observe {
   background: var(--s1);
   border-radius: 20px;
@@ -2321,13 +2374,13 @@ kbd {
   border-radius: 28px;
   padding: 8px;
   color: var(--on);
-  animation: dd-in 0.18s var(--emph);
 }
-@keyframes dd-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
+/* pembungkus isi: dipatok ukurannya selama morph (src/core/morph.ts) */
+.dd-in {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .dd-menu [role='listbox'] {
   list-style: none;
@@ -2347,8 +2400,10 @@ kbd {
   cursor: pointer;
   font-weight: 650;
 }
-.dd-menu [role='option'].act {
-  background: color-mix(in oklab, var(--on) 9%, transparent);
+/* sorotan kapsul kaca (.lg-item::before) di bawah item yang disorot */
+.dd-menu [role='option'].act::before {
+  opacity: 1;
+  transform: none;
 }
 .dd-menu [role='listbox']:focus-visible [role='option'].act {
   outline: 2px solid var(--c);
@@ -2357,6 +2412,10 @@ kbd {
 .dd-menu [role='option'][aria-selected='true'] {
   background: var(--cc);
   color: var(--con);
+}
+/* pilihan aktif sudah berwarna container; sorotan kaca tidak menutupinya */
+.dd-menu [role='option'][aria-selected='true']::before {
+  opacity: 0;
 }
 .dd-ck {
   width: 20px;
@@ -2399,12 +2458,6 @@ kbd {
   border-radius: 28px 28px 0 0;
   padding: 0 8px calc(10px + env(safe-area-inset-bottom));
   border-bottom: 0;
-  animation: dd-up 0.28s var(--emph);
-}
-@keyframes dd-up {
-  from {
-    transform: translateY(100%);
-  }
 }
 .dd-sh {
   display: flex;
@@ -2433,12 +2486,6 @@ kbd {
   inset: 0;
   z-index: 59;
   background: rgb(0 0 0 / 0.32);
-  animation: dd-fade 0.2s;
-}
-@keyframes dd-fade {
-  from {
-    opacity: 0;
-  }
 }
 .ex-qwrap.fig {
   display: grid;
@@ -3913,11 +3960,27 @@ table.tbl tr.tb-grp th .ms {
   width: 52px;
   height: 44px;
 }
+.lgd-bar .lg-item[aria-pressed='true'] {
+  color: var(--con);
+}
 .lgd-ctl {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   align-items: start;
+}
+.lgd-dd {
+  display: grid;
+  gap: 12px;
+}
+.lgd-dd p {
+  margin: 0;
+  color: var(--onv);
+}
+.lgd-dd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .lgd-sw {
   display: grid;

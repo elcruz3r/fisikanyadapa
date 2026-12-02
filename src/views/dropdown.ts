@@ -1,12 +1,14 @@
 /**
- * Dropdown custom bergaya menu M3 (latar .glass) dengan pola ARIA listbox.
+ * Dropdown/menu kaca dengan pola ARIA listbox. Panel tumbuh dari tombolnya (morph
+ * Liquid Glass, src/core/morph.ts) dan menyusut kembali saat ditutup.
  * Item: centang (pilihan aktif) · ikon · nama · keterangan kanan (mis. progres "3/17").
- * Layar < 600 px: menu tampil sebagai bottom sheet.
+ * Layar < 600 px: menu tampil sebagai bottom sheet yang juga tumbuh dari tombol.
  * Keyboard: ↑/↓/Home/End memindah sorotan, Enter/Spasi memilih, Esc/Tab menutup
  * (fokus kembali ke tombol), ketik huruf untuk lompat ke item berawalan huruf itu.
  */
 import { esc, onCleanup } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
+import { fade, morphDrop, morphIn, morphOut } from '../core/morph';
 
 export interface DdOption {
   value: string;
@@ -23,6 +25,16 @@ export interface DropdownOpts {
   options: DdOption[];
   value: string;
   onChange(value: string): void;
+  /** Tombol pemicu yang sudah ada (mis. lingkaran tema). Default: tombol .dd-btn baru. */
+  trigger?: HTMLButtonElement;
+  /** Menggambar tombol pemicu kustom sesuai pilihan saat ini. */
+  paint?(btn: HTMLButtonElement, cur: DdOption | undefined): void;
+  /** Elemen asal morph (mis. kapsul grup tombol). Default: tombol pemicu. */
+  from?(): HTMLElement;
+  /** true = selalu bottom sheet, false = tidak pernah; default: layar < 600 px. */
+  sheet?: boolean;
+  /** Tutup otomatis saat halaman berganti (default true; false untuk kontrol shell). */
+  scoped?: boolean;
 }
 
 export interface Dropdown {
@@ -46,17 +58,29 @@ export function dropdown(o: DropdownOpts): Dropdown {
   let typed = '';
   let typedAt = 0;
 
-  const el = document.createElement('div');
-  el.className = 'dd';
-  el.innerHTML = `<button type="button" class="dd-btn" id="${o.id}" aria-haspopup="listbox" aria-expanded="false" aria-controls="${o.id}-list"><span class="dd-l">${esc(o.label)}</span><b class="dd-v"></b>${icon('keyboard_arrow_down')}</button>`;
-  const btn = el.querySelector<HTMLButtonElement>('button')!;
+  let el: HTMLElement;
+  let btn: HTMLButtonElement;
+  if (o.trigger) {
+    el = btn = o.trigger;
+    btn.id ||= o.id;
+  } else {
+    el = document.createElement('div');
+    el.className = 'dd';
+    el.innerHTML = `<button type="button" class="dd-btn" id="${o.id}"><span class="dd-l">${esc(o.label)}</span><b class="dd-v"></b>${icon('keyboard_arrow_down')}</button>`;
+    btn = el.querySelector<HTMLButtonElement>('button')!;
+  }
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', `${o.id}-list`);
+  const src = () => o.from?.() ?? btn;
 
   const cur = () => options.find((x) => x.value === value) ?? options[0];
   const paintBtn = () => {
     const c = cur();
+    btn.setAttribute('aria-label', `${o.label}: ${c?.label ?? ''}`);
+    if (o.paint) return o.paint(btn, c);
     btn.querySelector('.dd-v')!.textContent = c?.label ?? '';
     btn.classList.toggle('on', !!value && value !== options[0]?.value);
-    btn.setAttribute('aria-label', `${o.label}: ${c?.label ?? ''}`);
   };
   paintBtn();
 
@@ -65,7 +89,7 @@ export function dropdown(o: DropdownOpts): Dropdown {
     options
       .map(
         (x, i) =>
-          `<li role="option" id="${optId(i)}" data-i="${i}" aria-selected="${x.value === value}"><span class="dd-ck">${icon('check')}</span>${x.icon ? `<span class="dd-ic">${icon(x.icon)}</span>` : ''}<span class="dd-t">${esc(x.label)}</span>${x.meta ? `<span class="dd-m">${esc(x.meta)}</span>` : ''}</li>`,
+          `<li role="option" class="lg-item" id="${optId(i)}" data-i="${i}" aria-selected="${x.value === value}"><span class="dd-ck">${icon('check')}</span>${x.icon ? `<span class="dd-ic">${icon(x.icon)}</span>` : ''}<span class="dd-t">${esc(x.label)}</span>${x.meta ? `<span class="dd-m">${esc(x.meta)}</span>` : ''}</li>`,
       )
       .join('');
 
@@ -82,19 +106,24 @@ export function dropdown(o: DropdownOpts): Dropdown {
   };
 
   const place = () => {
-    if (!menu || menu.classList.contains('sheet')) return;
-    const r = btn.getBoundingClientRect();
-    const below = window.innerHeight - r.bottom - 16;
-    const up = below < 220 && r.top > below;
+    if (!menu || menu.classList.contains('sheet') || menu.classList.contains('lg-morph')) return;
+    // panel menutupi tombol asalnya (tombol "berubah menjadi" panel), tumbuh ke bawah
+    // atau ke atas bila ruang di bawah sempit
+    const r = src().getBoundingClientRect();
+    const below = window.innerHeight - r.top - 16;
+    const up = below < 260 && r.bottom > below;
     menu.style.minWidth = `${Math.max(r.width, 240)}px`;
-    menu.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8))}px`;
-    menu.style.maxHeight = `${Math.max(160, (up ? r.top : window.innerHeight - r.bottom) - 22)}px`;
+    // rata kiri dengan tombol; rata kanan bila tombol dekat tepi kanan layar
+    const w = menu.offsetWidth;
+    const left = r.left + w > window.innerWidth - 8 ? r.right - w : r.left;
+    menu.style.left = `${Math.max(8, Math.min(left, window.innerWidth - w - 8))}px`;
+    menu.style.maxHeight = `${Math.max(160, (up ? r.bottom : below) - 8)}px`;
     if (up) {
       menu.style.top = '';
-      menu.style.bottom = `${window.innerHeight - r.top + 6}px`;
+      menu.style.bottom = `${window.innerHeight - r.bottom}px`;
     } else {
       menu.style.bottom = '';
-      menu.style.top = `${r.bottom + 6}px`;
+      menu.style.top = `${r.top}px`;
     }
   };
 
@@ -107,16 +136,17 @@ export function dropdown(o: DropdownOpts): Dropdown {
 
   function open(at?: 'first' | 'last') {
     if (menu) return;
-    const sheet = matchMedia(SHEET).matches;
+    const sheet = o.sheet ?? matchMedia(SHEET).matches;
     if (sheet) {
       scrim = document.createElement('div');
       scrim.className = 'dd-scrim';
       scrim.addEventListener('click', () => close());
       document.body.append(scrim);
+      void fade(scrim, true);
     }
     menu = document.createElement('div');
     menu.className = `dd-menu glass lg-thick${sheet ? ' sheet' : ''}`;
-    menu.innerHTML = `${sheet ? `<div class="dd-sh"><span class="dd-grip" aria-hidden="true"></span><b id="${o.id}-ttl">${esc(o.label)}</b></div>` : ''}<ul role="listbox" id="${o.id}-list" tabindex="-1" aria-labelledby="${sheet ? `${o.id}-ttl` : o.id}">${listHtml()}</ul>`;
+    menu.innerHTML = `<div class="dd-in">${sheet ? `<div class="dd-sh"><span class="dd-grip" aria-hidden="true"></span><b id="${o.id}-ttl">${esc(o.label)}</b></div>` : ''}<ul role="listbox" id="${o.id}-list" tabindex="-1" aria-labelledby="${sheet ? `${o.id}-ttl` : btn.id}">${listHtml()}</ul></div>`;
     document.body.append(menu);
     const ul = list()!;
     ul.addEventListener('keydown', onKey);
@@ -136,21 +166,34 @@ export function dropdown(o: DropdownOpts): Dropdown {
     );
     highlight(at === 'first' ? 0 : at === 'last' ? options.length - 1 : sel);
     ul.focus({ preventScroll: true });
+    void morphIn(menu, src(), menu.querySelector<HTMLElement>('.dd-in')!).then(place);
     document.addEventListener('pointerdown', onDoc, true);
     window.addEventListener('resize', onWin);
     window.addEventListener('scroll', onWin, true);
   }
 
-  function close(refocus = true) {
+  /** `instant`: tanpa animasi (halaman berganti). */
+  function close(refocus = true, instant = false) {
     if (!menu) return;
-    menu.remove();
-    scrim?.remove();
+    const m = menu;
+    const s = scrim;
     menu = scrim = null;
     btn.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onDoc, true);
     window.removeEventListener('resize', onWin);
     window.removeEventListener('scroll', onWin, true);
+    // panel yang sedang menutup bukan lagi bagian dari halaman (id bebas dipakai panel baru)
+    m.inert = true;
+    m.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     if (refocus) btn.focus({ preventScroll: true });
+    if (instant) {
+      morphDrop(m, src());
+      m.remove();
+      s?.remove();
+      return;
+    }
+    void morphOut(m, src(), m.querySelector<HTMLElement>('.dd-in')!).then(() => m.remove());
+    if (s) void fade(s, false).then(() => s.remove());
   }
 
   function pick(i: number) {
@@ -197,7 +240,7 @@ export function dropdown(o: DropdownOpts): Dropdown {
       open(e.key === 'ArrowDown' ? undefined : 'last');
     }
   });
-  onCleanup(() => close(false));
+  if (o.scoped !== false) onCleanup(() => close(false, true));
 
   return {
     el,

@@ -6,24 +6,35 @@ import { lens } from '../core/lens';
 import { shapeSVG } from '../core/shapes';
 import { href } from '../router';
 import { store } from '../store';
+import { dropdown, type DdOption } from './dropdown';
 import { NAV, type ViewDef } from './routes';
 
 type Theme = 'light' | 'dark';
+type ThemePick = Theme | 'system';
 
-const sysDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
+const THEMES: DdOption[] = [
+  { value: 'system', label: 'Ikuti sistem', icon: 'brightness_auto' },
+  { value: 'light', label: 'Terang', icon: 'light_mode' },
+  { value: 'dark', label: 'Gelap', icon: 'dark_mode' },
+];
 
-function currentTheme(): Theme {
+const themePick = (): ThemePick => {
   const t = document.documentElement.dataset.theme;
-  return t === 'dark' || t === 'light' ? t : sysDark() ? 'dark' : 'light';
+  return t === 'dark' || t === 'light' ? t : 'system';
+};
+
+function applyTheme(t: ThemePick): void {
+  if (t === 'system') {
+    delete document.documentElement.dataset.theme;
+    store.remove('theme');
+  } else {
+    document.documentElement.dataset.theme = t;
+    store.set('theme', t);
+  }
+  paintThemeMeta();
 }
 
-function paintThemeBtn(): void {
-  const btn = $('#themeBtn');
-  if (!btn) return;
-  const dark = currentTheme() === 'dark';
-  btn.innerHTML = icon(dark ? 'light_mode' : 'dark_mode');
-  btn.setAttribute('aria-label', dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
-  btn.title = btn.getAttribute('aria-label')!;
+function paintThemeMeta(): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
   if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
@@ -67,14 +78,23 @@ export function mountShell(root: HTMLElement): void {
     </div>
     <div class="toast glass lg-thick" id="toast" role="status" aria-live="polite"></div>`;
 
-  $('#themeBtn')!.addEventListener('click', () => {
-    const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    store.set('theme', next);
-    paintThemeBtn();
+  // tombol tema = menu kaca yang tumbuh dari lingkarannya
+  dropdown({
+    id: 'themeMenu',
+    label: 'Tema',
+    options: THEMES,
+    value: themePick(),
+    trigger: $<HTMLButtonElement>('#themeBtn')!,
+    sheet: false,
+    scoped: false,
+    paint(btn, c) {
+      btn.innerHTML = icon(c?.icon ?? 'brightness_auto');
+      btn.title = btn.getAttribute('aria-label')!;
+    },
+    onChange: (v) => applyTheme(v as ThemePick),
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
-  paintThemeBtn();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeMeta);
+  paintThemeMeta();
 
   const bar = $('#appbar')!;
   const rail = $('#rail')!;

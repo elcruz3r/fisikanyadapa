@@ -208,6 +208,17 @@
   color: var(--on);
 }
 
+/* morph tombol → panel (src/core/morph.ts): kotak panel dianimasikan, isinya dipatok */
+.lg-morph {
+  overflow: hidden !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.lg-morph > * {
+  flex-shrink: 0;
+}
+
 /* ---------- preferensi & fallback ---------- */
 /* reduced-transparency / tanpa backdrop-filter: padat --s3 (surface-container-high), rim sama */
 .lg-solid .glass {
