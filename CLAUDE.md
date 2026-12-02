@@ -29,7 +29,17 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Semua baca/tulis data siswa lewat src/progress/, jangan akses localStorage langsung.
 - Perubahan bentuk data progres = naikkan versi skema + tulis migrasi + test.
 - Generator baru wajib punya `lv`; generator numerik wajib punya `solution`.
-- Halaman materi = 2 tab (Materi: peta, konsep, rumus, lab · Latihan: progres, bank, acak, kuis).
+- Halaman materi = 2 tab (Materi: accordion subtopik, rumus, lab · Latihan: progres, bank, acak, kuis).
+
+## Aturan UI (revisi #1)
+
+- Navigasi materi (Materi | Latihan + lompat bagian) ada di top bar sticky bergaya .glass,
+  dengan fallback solid untuk backdrop-filter / prefers-reduced-transparency.
+- Konsep ditampilkan per subtopik dalam accordion; jangan buat kartu bertombol ganda untuk navigasi.
+- Filter daftar panjang memakai dropdown/menu (bottom sheet di HP), bukan deretan chip.
+- Kartu soal: area jawaban langsung + "Lihat pembahasan" + kotak centang dipelajari. Aksi lain tidak
+  ditaruh di baris aksi; masukkan ke dalam pembahasan bila perlu.
+- Semua offset gulir memakai --appbar-h.
 
 ## Alur kerja & git
 

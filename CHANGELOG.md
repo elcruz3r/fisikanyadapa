@@ -4,6 +4,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Revisi UI #1 — Top bar kaca, Materi ber-accordion, Bank soal ringkas
+
+- **Top bar kaca** (`.glass`): nama materi, tab Materi | Latihan, dan lompat bagian menyatu dalam satu bar sticky. Di HP baris lompat bagian bersembunyi saat menggulir ke bawah. Variabel `--appbar-h` (diukur ResizeObserver) dipakai semua offset gulir. Fallback latar solid bila `backdrop-filter` tidak didukung atau `prefers-reduced-transparency`; test kontras memastikan teks di atas kaca ≥ 4,5 : 1 pada semua palet, terang dan gelap.
+- **Tab Materi ber-accordion**: satu item per subtopik berisi kartu konsep, mini tabel rumus terkait, tautan lab, dan tombol "Latihan soal subtopik ini (N)". Tombol Buka semua / Tutup semua, item terbuka diingat per materi, `#/<materi>/konsep/<sub>` membuka item yang tepat. Tabel rumus lengkap menjadi item "Semua rumus (N)". Konten: `Konsep.sub` dan `RUMUS_SUB` per materi (diuji).
+- **Filter bank soal memakai dropdown custom** (Subtopik dengan progres k/N, Level, Format, Status dengan angka faset): menu M3 berlatar kaca, ARIA listbox lengkap (panah, Home/End, Enter, Esc, ketik huruf), bottom sheet di layar < 600 px. Ringkasan satu baris "Menampilkan n dari N soal · k dipelajari", bar progres tipis, tautan Hapus filter. Status baru "Sudah dipelajari".
+- **Kartu soal bisa langsung dijawab** sesuai format (PG klik langsung dinilai; PG kompleks, Benar–Salah, isian angka + satuan, mengurutkan, menjodohkan dengan tombol Periksa). Komponen jawaban dipakai bersama kuis (`src/views/answer.ts`), tanda ✓/✗ tidak hanya warna, "Coba lagi" bila salah, hasil masuk progres. Baris aksi tinggal "Lihat pembahasan" + kotak centang "sudah dipelajari" yang sesaat memanjang jadi pil hijau (Urungkan lewat toast). Baca konsep, buka lab, soal mirip, tandai, dan salin tautan pindah ke akhir pembahasan.
+- Progres: skema versi 2 (`ui.open` untuk accordion) dengan migrasi otomatis dari versi 1.
+- Perbaikan: wadah halaman `#view` kini dibuat baru setiap pindah halaman, sehingga handler klik halaman materi sebelumnya tidak menumpuk (sebelumnya membuka subtopik di materi kedua bisa memakai data materi pertama).
+
 ### Fase 5B — Latihan & progres
 
 - Halaman materi kini 2 tab: **Materi** (peta subtopik, konsep, rumus, lab) dan **Latihan** (progres, bank soal, latihan acak, kuis). Bilah tab menempel, bisa dipakai dengan panah kiri/kanan, animasi pegas (mati bila gerak dikurangi), tab Latihan dirender saat pertama dibuka, posisi scroll per tab diingat. URL baru `#/<topik>/materi` dan `#/<topik>/latihan`; semua tautan lama (`/konsep`, `/rumus`, `/lab/<id>`, `/soal/<id>`, `/kuis`) tetap membuka tab dan bagian yang benar.
