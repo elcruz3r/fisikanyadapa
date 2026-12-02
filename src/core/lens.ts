@@ -239,10 +239,12 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     attributes: true,
     attributeFilter: o.attrs ?? ['aria-selected', 'aria-current', 'hidden'],
   });
+  // posisi awal dari pengamatan pertama ResizeObserver (setelah layout frame berikutnya),
+  // bukan getBoundingClientRect sinkron yang memaksa layout saat halaman sedang dibangun
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sync(false)) : null;
   ro?.observe(box);
   addEventListener('resize', () => sync(false), on);
-  sync(false);
+  if (!ro) sync(false);
 
   return {
     sync,

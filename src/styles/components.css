@@ -768,7 +768,7 @@ input.txt:focus-visible {
 }
 /* HP: FAB "Latihan" muncul di bagian lab, kapsul naik di atasnya */
 @media (max-width: 760px) {
-  body:has(.fab:not([hidden])) .simbar.lg-simbar {
+  .fab-on .simbar.lg-simbar {
     bottom: calc(var(--bottombar-h, 0px) + 84px);
   }
 }

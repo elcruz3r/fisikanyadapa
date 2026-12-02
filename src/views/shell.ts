@@ -99,9 +99,10 @@ export function mountShell(root: HTMLElement): void {
   const bar = $('#appbar')!;
   const rail = $('#rail')!;
   watchAppbar(bar, rail);
-  // kaca: refraksi tepi (Chromium) + tint pekat otomatis di atas latar terang/berwarna
-  for (const g of $$('.appbar .glass, #rail, #toast')) {
-    if (g.id !== 'toast') adapt(g);
+  // kaca: refraksi tepi (Chromium) + tint pekat otomatis di atas latar terang/berwarna.
+  // Toast sudah pekat (.lg-thick) dan jarang tampil: tanpa keduanya.
+  for (const g of $$('.appbar .glass, #rail')) {
+    adapt(g);
     if (!g.classList.contains('ab-cap')) refract(g, { bezel: 12, scale: 22 });
   }
   refract($('#ab-cap')!, { bezel: 14, scale: 26 });
@@ -172,12 +173,12 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
     bar.classList.toggle('mini', on);
     rail.classList.toggle('mini', on);
   };
-  measure();
+  // pengamatan pertama ResizeObserver memberi ukuran awal tanpa memaksa layout
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(measure);
     ro.observe(bar);
     ro.observe(rail);
-  }
+  } else measure();
   addEventListener('resize', measure, { passive: true });
   const reset = () => {
     setMini(false);

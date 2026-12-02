@@ -228,8 +228,11 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       const top = barTop();
       window.scrollTo({ top: y != null && y > top ? y : Math.min(window.scrollY, top) });
     }
-    updateFab();
-    spy();
+    // baca posisi di frame berikutnya: tidak memaksa layout saat tab sedang dirender
+    requestAnimationFrame(() => {
+      updateFab();
+      spy();
+    });
   };
 
   const onBarClick = (e: Event) => {
@@ -264,6 +267,8 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   const updateFab = () => {
     const lab = $('#tp-lab', el);
     fab.hidden = !(tab === 'materi' && lab && lab.getBoundingClientRect().top < window.innerHeight * 0.6);
+    // kontrol lab (kapsul kaca menempel) naik di atas FAB; kelas, bukan :has() yang mahal
+    el.classList.toggle('fab-on', !fab.hidden);
   };
   /** Scroll-spy: tautan lompat bagian untuk bagian yang sedang dibaca → aria-current (lensa ikut). */
   const spy = () => {

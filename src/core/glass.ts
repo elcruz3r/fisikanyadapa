@@ -210,7 +210,7 @@ function apply(): void {
   cl.toggle('lg-solid', solid);
   cl.toggle('lg-hc', hc);
   cl.toggle('lg-refract', state.refract);
-  live.forEach((_, el) => paintRefract(el));
+  live.forEach((_, el) => queueRefract(el));
   scheduleAdapt();
   subs.forEach((f) => f(state));
 }
@@ -351,6 +351,31 @@ function watchFps(): void {
 /* ------------------------------------------------------- refraksi (DOM) */
 
 const SVGNS = 'http://www.w3.org/2000/svg';
+
+interface Deadline {
+  timeRemaining(): number;
+  didTimeout?: boolean;
+}
+/**
+ * Kerja kaca yang tidak mendesak (peta refraksi, tint adaptif) dijalankan saat browser
+ * senggang dan dipecah per elemen, supaya tidak menjadi long task saat halaman dimuat.
+ */
+function idle(fn: (d: Deadline) => void): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 600 });
+  else window.setTimeout(() => fn({ timeRemaining: () => 8 }), 16);
+}
+/** Jalankan job untuk tiap item antrean selama sisa waktu senggang masih ada. */
+function drain<T>(q: Set<T>, job: (x: T) => void, done?: () => void): void {
+  idle(function step(d) {
+    for (const x of q) {
+      q.delete(x);
+      job(x);
+      if (d.timeRemaining() < 4) break;
+    }
+    if (q.size) idle(step);
+    else done?.();
+  });
+}
 interface RefractRec {
   id: string;
   filter: SVGFilterElement;
@@ -379,6 +404,17 @@ function ensureDefs(): SVGDefsElement {
   return defs;
 }
 
+const refractQ = new Set<HTMLElement>();
+let refractRun = false;
+function queueRefract(el: HTMLElement): void {
+  refractQ.add(el);
+  if (refractRun) return;
+  refractRun = true;
+  drain(refractQ, paintRefract, () => (refractRun = false));
+}
+/** peta perpindahan per ukuran kaca (lingkaran-lingkaran identik memakai satu peta) */
+const mapCache = new Map<string, string>();
+
 function paintRefract(el: HTMLElement): void {
   const rec = live.get(el);
   if (!rec) return;
@@ -390,23 +426,30 @@ function paintRefract(el: HTMLElement): void {
   const h = Math.round(el.offsetHeight);
   if (!w || !h) return;
   const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-  const key = `${w}x${h}r${rad}`;
+  const key = `${w}x${h}r${rad}b${rec.bezel}`;
   if (key !== rec.key) {
     rec.key = key;
+    const cached = mapCache.get(key);
     // resolusi peta dibatasi; feImage menskalakannya ke ukuran elemen
     const k = Math.min(1, Math.sqrt(90000 / (w * h)));
     const mw = Math.max(2, Math.round(w * k));
     const mh = Math.max(2, Math.round(h * k));
     const short = Math.min(w, h);
     const bezel = Math.min(rec.bezel, short / 2);
-    canvas ??= document.createElement('canvas');
-    canvas.width = mw;
-    canvas.height = mh;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const data = displacementMap(mw, mh, rad * k, bezel * k, short / w, short / h);
-    ctx.putImageData(new ImageData(data, mw, mh), 0, 0);
-    rec.img.setAttribute('href', canvas.toDataURL());
+    let url = cached;
+    if (!url) {
+      canvas ??= document.createElement('canvas');
+      canvas.width = mw;
+      canvas.height = mh;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const data = displacementMap(mw, mh, rad * k, bezel * k, short / w, short / h);
+      ctx.putImageData(new ImageData(data, mw, mh), 0, 0);
+      url = canvas.toDataURL();
+      mapCache.set(key, url);
+      if (mapCache.size > 24) mapCache.delete(mapCache.keys().next().value!);
+    }
+    rec.img.setAttribute('href', url);
     // satuan objectBoundingBox: perpindahan maksimum = scale/2 px pada sisi terpendek
     rec.map.setAttribute('scale', (rec.scale / short).toFixed(4));
   }
@@ -457,12 +500,12 @@ export function refract(el: HTMLElement, o: { bezel?: number; scale?: number } =
   const rec: RefractRec = { id, filter, img, map, bezel: o.bezel ?? 14, scale: o.scale ?? 26, key: '' };
   live.set(el, rec);
   if (typeof ResizeObserver !== 'undefined') {
-    rec.ro = new ResizeObserver(() => paintRefract(el));
+    rec.ro = new ResizeObserver(() => queueRefract(el));
     rec.ro.observe(el);
-  }
-  paintRefract(el);
+  } else queueRefract(el);
   return () => {
     rec.ro?.disconnect();
+    refractQ.delete(el);
     filter.remove();
     live.delete(el);
     el.removeAttribute('data-lg-refract');
@@ -516,7 +559,14 @@ const BUSY: RGB[] = [
 ];
 
 /** Kandidat warna satu elemen di bawah kaca (bisa beberapa untuk gradien), atau null bila transparan. */
+/** cat elemen per putaran pemeriksaan: elemen yang sama sering ada di bawah banyak kaca */
+const paintMemo = new Map<Element, RGBA[] | 'busy' | null>();
 function paintOf(n: Element): RGBA[] | 'busy' | null {
+  let p = paintMemo.get(n);
+  if (p === undefined) paintMemo.set(n, (p = paintOfRaw(n)));
+  return p;
+}
+function paintOfRaw(n: Element): RGBA[] | 'busy' | null {
   if (n instanceof HTMLImageElement || n instanceof HTMLVideoElement) return 'busy';
   if (n instanceof SVGElement) {
     // bentuk geometri & <use> (bentuk M3, ikon besar); teks dan garis tipis larut oleh blur
@@ -557,7 +607,8 @@ function backdropAt(x: number, y: number): RGB[] {
     if (p.every((c) => c[3] > 0.99)) break;
   }
   const last = layers[layers.length - 1];
-  const body = parseColor(getComputedStyle(document.body).backgroundColor);
+  const bp = paintOf(document.body);
+  const body = bp && bp !== 'busy' ? bp[0] : null;
   let base: RGB[] = last?.every((c) => c[3] > 0.99)
     ? layers.pop()!.map((c) => [c[0], c[1], c[2]] as RGB)
     : [body ? [body[0], body[1], body[2]] : [255, 255, 255]];
@@ -573,38 +624,52 @@ const adapted = new Set<HTMLElement>();
 let adaptT = 0;
 let adaptLast = 0;
 
+const adaptQ = new Set<HTMLElement>();
+let adaptRun = false;
+/** Periksa semua kaca adaptif, dipecah per elemen di waktu senggang. */
 function checkAdapt(): void {
-  for (const el of adapted) {
-    if (!el.isConnected || state.solid || state.hc) {
-      el.classList.remove('lg-dense');
-      continue;
-    }
-    const r = el.getBoundingClientRect();
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
-    const cs = getComputedStyle(el);
-    const rgb = (v: string): RGB | null => {
-      const c = parseColor(v);
-      return c ? [c[0], c[1], c[2]] : null;
-    };
-    const texts = [rgb(cs.color), rgb(cs.getPropertyValue('--onv'))].filter((c): c is RGB => !!c);
-    const surf = rgb(cs.getPropertyValue('--surf'));
-    const acc = rgb(cs.getPropertyValue('--c')) ?? rgb(cs.getPropertyValue('--home'));
-    const alpha = parseFloat(cs.getPropertyValue('--lg-a')) / 100;
-    const share = parseFloat(cs.getPropertyValue('--lg-c')) / 100 || 0;
-    if (!texts.length || !surf || !acc || !(alpha > 0)) continue;
-    const unders: RGB[] = [];
-    const y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
-    for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-      const x = r.left + r.width * f;
-      if (x >= 0 && x < innerWidth) unders.push(...backdropAt(x, y));
-    }
-    if (!unders.length) continue;
-    const c = worstContrast(texts, unders, mixRGB(acc, surf, share), alpha);
-    // histeresis kecil agar tidak berkedip di batas
-    const dense = el.classList.contains('lg-dense');
-    if (!dense && c < 4.5) el.classList.add('lg-dense');
-    else if (dense && c >= 4.8) el.classList.remove('lg-dense');
+  paintMemo.clear();
+  adapted.forEach((el) => adaptQ.add(el));
+  if (adaptRun) return;
+  adaptRun = true;
+  drain(adaptQ, checkOne, () => {
+    adaptRun = false;
+    paintMemo.clear();
+  });
+}
+
+function checkOne(el: HTMLElement): void {
+  if (!el.isConnected || state.solid || state.hc) {
+    el.classList.remove('lg-dense');
+    return;
   }
+  const r = el.getBoundingClientRect();
+  if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+  const cs = getComputedStyle(el);
+  const rgb = (v: string): RGB | null => {
+    const c = parseColor(v);
+    return c ? [c[0], c[1], c[2]] : null;
+  };
+  const texts = [rgb(cs.color), rgb(cs.getPropertyValue('--onv'))].filter((c): c is RGB => !!c);
+  const surf = rgb(cs.getPropertyValue('--surf'));
+  const acc = rgb(cs.getPropertyValue('--c')) ?? rgb(cs.getPropertyValue('--home'));
+  const alpha = parseFloat(cs.getPropertyValue('--lg-a')) / 100;
+  const share = parseFloat(cs.getPropertyValue('--lg-c')) / 100 || 0;
+  if (!texts.length || !surf || !acc || !(alpha > 0)) return;
+  const unders: RGB[] = [];
+  const y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+  // tombol bulat cukup satu titik; kapsul lebar lima titik
+  const fx = r.width <= 64 ? [0.5] : r.width <= 220 ? [0.2, 0.5, 0.8] : [0.1, 0.3, 0.5, 0.7, 0.9];
+  for (const f of fx) {
+    const x = r.left + r.width * f;
+    if (x >= 0 && x < innerWidth) unders.push(...backdropAt(x, y));
+  }
+  if (!unders.length) return;
+  const c = worstContrast(texts, unders, mixRGB(acc, surf, share), alpha);
+  // histeresis kecil agar tidak berkedip di batas
+  const dense = el.classList.contains('lg-dense');
+  if (!dense && c < 4.5) el.classList.add('lg-dense');
+  else if (dense && c >= 4.8) el.classList.remove('lg-dense');
 }
 
 function scheduleAdapt(): void {
