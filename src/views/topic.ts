@@ -12,12 +12,13 @@
 import { loadTopic, type TopicBundle } from '../content';
 import { topicById, type TopicId, type TopicMeta } from '../content/topics';
 import { FORMAT_NAME, type LabDef } from '../content/types';
-import { $, $$, esc, onCleanup, toast } from '../core/dom';
+import { $, $$, coalesce, esc, onCleanup, toast } from '../core/dom';
 import { icon } from '../core/icons';
 import { shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
 import { progress } from '../progress';
+import { randomSeed } from '../quiz/rng';
 import { href, parseHash } from '../router';
 import { mountAcak, type AcakController } from './acak';
 import { mountBank, type BankController } from './bank';
@@ -284,23 +285,19 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     const psBox = $('#ps-box', pn)!;
     const paintSummary = () => (psBox.innerHTML = subSummaryHtml(subStats(c, gens, progress.data)));
     paintSummary();
-    let psRaf = 0;
-    const off = progress.on('change', () => {
-      if (!psRaf)
-        psRaf = requestAnimationFrame(() => {
-          psRaf = 0;
-          paintSummary();
-        });
-    });
+    const paintSoon = coalesce(paintSummary);
+    const off = progress.on('change', paintSoon);
     onCleanup(() => {
       off();
-      cancelAnimationFrame(psRaf);
+      paintSoon.cancel();
     });
     bank = mountBank($('#bank', pn)!, c, {
       hasKonsep: (sub) => konsepSubs.has(sub),
       labFor: labOf,
       onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
       onLab: (id) => go(href(t.id, 'lab', id)),
+      mirip: (id) => c.mirip?.[id],
+      onMirip: (genId) => go(href(t.id, 'acak', genId, String(randomSeed()))),
     });
     acak = mountAcak($('#acak', pn)!, {
       topic: t.id,

@@ -1,4 +1,5 @@
 import type { TopicContent } from '../types';
+import { MIRIP } from './mirip';
 import { INTRO, KONSEP, KONSEP_NOTE, RUMUS, SUBS } from './konsep';
 import { SOAL as tegangan } from './soal/tegangan';
 import { SOAL as kurva } from './soal/kurva';
@@ -17,5 +18,6 @@ export const content: TopicContent = {
   subs: SUBS,
   konsep: KONSEP,
   rumus: RUMUS,
+  mirip: MIRIP,
   examples: [...tegangan, ...kurva, ...hooke, ...susunan, ...khusus, ...energi, ...getaran, ...pengayaan, ...konteks],
 };

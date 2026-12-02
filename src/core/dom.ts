@@ -16,6 +16,24 @@ let cleanups: (() => void)[] = [];
 export const onCleanup = (f: () => void): void => {
   cleanups.push(f);
 };
+
+/**
+ * Gabungkan banyak panggilan dalam satu tick menjadi satu (microtask).
+ * Tidak bergantung pada requestAnimationFrame, jadi tetap jalan di tab latar.
+ */
+export function coalesce(fn: () => void): { (): void; cancel(): void } {
+  let queued = false;
+  let alive = true;
+  const run = () => {
+    if (queued || !alive) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (alive) fn();
+    });
+  };
+  return Object.assign(run, { cancel: () => (alive = false) });
+}
 export function runCleanup(): void {
   const list = cleanups;
   cleanups = [];

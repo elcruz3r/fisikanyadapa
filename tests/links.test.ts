@@ -18,4 +18,16 @@ describe.each(TOPICS)('tautan silang %s', (id) => {
     const covered = new Set(content.konsep.flatMap((k) => k.subs ?? []));
     for (const s of subs) expect(covered, `subtopik ${s} tanpa kartu konsep`).toContain(s);
   });
+
+  it('pemetaan "Coba soal mirip" merujuk soal bank dan generator yang ada', async () => {
+    const { content, gens } = await loadTopic(id);
+    const ex = new Set(content.examples.map((e) => e.id));
+    const gid = new Set(gens.map((g) => g.id));
+    const m = Object.entries(content.mirip ?? {});
+    expect(m.length).toBeGreaterThan(30);
+    for (const [e, g] of m) {
+      expect(ex, `soal ${e}`).toContain(e);
+      expect(gid, `generator ${g} (dari ${e})`).toContain(g);
+    }
+  });
 });

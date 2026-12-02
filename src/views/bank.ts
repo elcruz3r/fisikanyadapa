@@ -5,7 +5,7 @@
  */
 import { FORMAT_NAME, type Example, type Format, type TopicContent } from '../content/types';
 import { LEVELS } from '../content/topics';
-import { $, $$, copyText, esc, onCleanup, toast } from '../core/dom';
+import { $, $$, coalesce, copyText, esc, onCleanup, toast } from '../core/dom';
 import { icon } from '../core/icons';
 import { mountPlot } from '../core/plot';
 import { mountScene, type SceneController } from '../core/scene/mount';
@@ -53,14 +53,31 @@ function optionsHtml(ex: Example): string {
   return `<ol class="opts" type="A">${ex.opts.map((o) => `<li>${rt(o)}</li>`).join('')}</ol>`;
 }
 
+function statusHtml(id: string): string {
+  const a = progress.data.attempts[id];
+  const parts: string[] = [];
+  if (a)
+    parts.push(
+      `<span class="tag ${a.last ? 'st-ok' : 'st-bad'}">${icon(a.last ? 'check_circle' : 'cancel')}${a.last ? 'Benar' : 'Salah'}${a.n > 1 ? ` · ${a.ok}/${a.n}` : ''}</span>`,
+    );
+  if (progress.isFlagged(id))
+    parts.push(`<span class="tag st-flag">${icon('bookmark', { filled: true })}Ditandai</span>`);
+  return parts.join('');
+}
+
+function flagBtn(on: boolean): string {
+  return `${icon(on ? 'bookmark' : 'bookmark_add', { filled: on })}`;
+}
+
 function headHtml(ex: Example, no: number, subName: string, done: boolean, links: string): string {
+  const flagged = progress.isFlagged(ex.id);
   const hasFig = !!(ex.scene || ex.plot);
   const tryable = !!(ex.numeric || (ex.opts && ['PG', 'PGK', 'BS'].includes(ex.form)));
   return `<article class="ex" id="ex-${ex.id}" data-id="${ex.id}">
     <div class="ex-head">
       <div class="badge${done ? ' done' : ''}" aria-hidden="true">${shapeSVG(BADGE_SHAPES[no % BADGE_SHAPES.length])}<span>${no}</span></div>
       <div>
-        <div class="ex-meta"><span class="tag c">${esc(subName)}</span><span class="tag lv-${ex.lv}">${LEVELS[ex.lv]}</span><span class="tag">${FORMAT_NAME[ex.form]}</span>${ex.src ? `<span class="tag">${ex.src}</span>` : ''}${done ? `<span class="tag" data-done>${icon('task_alt')}Dipelajari</span>` : ''}</div>
+        <div class="ex-meta"><span class="tag c">${esc(subName)}</span><span class="tag lv-${ex.lv}">${LEVELS[ex.lv]}</span><span class="tag">${FORMAT_NAME[ex.form]}</span>${ex.src ? `<span class="tag">${ex.src}</span>` : ''}${done ? `<span class="tag" data-done>${icon('task_alt')}Dipelajari</span>` : ''}<span class="ex-st">${statusHtml(ex.id)}</span></div>
         <h3 class="ex-type">${esc(ex.type)}</h3>
         <div class="ex-qwrap${hasFig ? ' fig' : ''}"><div class="ex-q" data-lazy></div>${hasFig ? '<div class="ex-fig"></div>' : ''}</div>
         <div class="ex-try" hidden></div>
@@ -71,6 +88,7 @@ function headHtml(ex: Example, no: number, subName: string, done: boolean, links
       <button class="btn fill sm" type="button" data-act="open" aria-expanded="false" aria-controls="exb-${ex.id}">${icon('visibility')}<span>Lihat pembahasan</span></button>
       <button class="btn text sm" type="button" data-act="done" aria-pressed="${done}">${icon('task_alt', { filled: done })}<span>${done ? 'Sudah dipelajari' : 'Tandai dipelajari'}</span></button>
       <button class="iconbtn" type="button" data-act="link" aria-label="Salin tautan soal ini" title="Salin tautan">${icon('link')}</button>
+      <button class="iconbtn" type="button" data-act="flag" aria-pressed="${flagged}" aria-label="Tandai untuk diulang" title="Tandai untuk diulang">${flagBtn(flagged)}</button>
       ${links}
     </div>
     <div class="ex-body noviz" id="exb-${ex.id}" role="region" aria-label="Pembahasan"></div>
@@ -147,6 +165,9 @@ export interface BankLinks {
   labFor?: (sub: string) => { id: string; title: string } | undefined;
   onKonsep?: (sub: string) => void;
   onLab?: (id: string) => void;
+  /** Generator dengan bentuk soal serupa (pemetaan eksplisit). */
+  mirip?: (exId: string) => string | undefined;
+  onMirip?: (genId: string) => void;
 }
 
 function linksHtml(ex: Example, l: BankLinks): string {
@@ -160,6 +181,10 @@ function linksHtml(ex: Example, l: BankLinks): string {
     out.push(
       `<button class="btn text sm" type="button" data-act="lab" data-lab="${lab.id}" title="${esc(lab.title)}">${icon('science')}<span>Buka di lab</span></button>`,
     );
+  if (l.mirip?.(ex.id))
+    out.push(
+      `<button class="btn text sm" type="button" data-act="mirip">${icon('shuffle')}<span>Coba soal mirip</span></button>`,
+    );
   return out.length ? `<span class="ex-links">${out.join('')}</span>` : '';
 }
 
@@ -172,7 +197,17 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   );
   const forms = [...new Set(examples.map((e) => e.form))] as Format[];
   const done = studied.all();
-  const filt = { sub: '', lv: 0, form: '', q: '' };
+  const filt = { sub: '', lv: 0, form: '', st: '', q: '' };
+  // filter terakhir (kecuali kata kunci) dipulihkan dari progres
+  const saved = progress.data.ui.bank[topic] ?? {};
+  if (typeof saved.sub === 'string' && subs.some((x) => x.id === saved.sub)) filt.sub = saved.sub;
+  if (typeof saved.lv === 'number' && [1, 2, 3, 4].includes(saved.lv)) filt.lv = saved.lv;
+  if (typeof saved.form === 'string' && forms.includes(saved.form as Format)) filt.form = saved.form;
+  if (typeof saved.st === 'string' && ['belum', 'salah', 'tandai'].includes(saved.st)) filt.st = saved.st;
+  const save = () =>
+    progress.update((d) => {
+      d.ui.bank[topic] = { sub: filt.sub, lv: filt.lv, form: filt.form, st: filt.st };
+    });
   const figs = new Map<string, SceneController | null>();
 
   host.innerHTML = `
@@ -187,6 +222,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
         <label><span class="sr-only">Format</span><select class="sel" id="bk-form"><option value="">Semua format</option>${forms
           .map((f) => `<option value="${f}">${FORMAT_NAME[f]}</option>`)
           .join('')}</select></label>
+        <label><span class="sr-only">Status</span><select class="sel" id="bk-st"><option value="">Semua status</option><option value="belum">Belum dikerjakan</option><option value="salah">Salah</option><option value="tandai">Ditandai</option></select></label>
         <button class="btn out sm" type="button" id="bk-all" aria-pressed="false">${icon('unfold_more')}<span>Buka semua</span></button>
       </div>
     </div>
@@ -213,6 +249,37 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     $<HTMLElement>('.bk-prog .progress i', host)!.style.width = `${(100 * total) / Math.max(1, examples.length)}%`;
   };
 
+  const stOk = (id: string): boolean => {
+    if (!filt.st) return true;
+    const a = progress.data.attempts[id];
+    if (filt.st === 'belum') return !a && !progress.isStudied(id);
+    if (filt.st === 'salah') return !!a && !a.last;
+    return progress.isFlagged(id);
+  };
+
+  /** Perbarui lencana status (dipanggil saat progres berubah). */
+  const refreshStatus = () => {
+    for (const e of examples) {
+      const card = $('#ex-' + CSS.escape(e.id), list);
+      if (!card) continue;
+      const st = statusHtml(e.id);
+      const box = $('.ex-st', card)!;
+      if (box.innerHTML !== st) box.innerHTML = st;
+      const fb = $('[data-act="flag"]', card)!;
+      const on = progress.isFlagged(e.id);
+      if (fb.getAttribute('aria-pressed') !== String(on)) {
+        fb.setAttribute('aria-pressed', String(on));
+        fb.innerHTML = flagBtn(on);
+      }
+    }
+  };
+  const refreshSoon = coalesce(refreshStatus);
+  const offProg = progress.on('change', refreshSoon);
+  onCleanup(() => {
+    offProg();
+    refreshSoon.cancel();
+  });
+
   const apply = () => {
     let n = 0;
     for (const e of examples) {
@@ -220,6 +287,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
         (!filt.sub || e.sub === filt.sub) &&
         (!filt.lv || e.lv === filt.lv) &&
         (!filt.form || e.form === filt.form) &&
+        stOk(e.id) &&
         (!filt.q || filt.q.split(/\s+/).every((w) => index.get(e.id)!.includes(w)));
       $('#ex-' + CSS.escape(e.id), list)!.hidden = !ok;
       if (ok) n++;
@@ -289,6 +357,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       filt.sub = chip.dataset.sub ?? '';
       renderChips();
       apply();
+      save();
       return;
     }
     const card = t.closest<HTMLElement>('.ex');
@@ -302,6 +371,10 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       if (on) history.replaceState(null, '', href(topic, 'soal', ex.id));
     } else if (act === 'done') setDone(card, studied.toggle(ex.id));
     else if (act === 'konsep') links.onKonsep?.(ex.sub);
+    else if (act === 'mirip') {
+      const g = links.mirip?.(ex.id);
+      if (g) links.onMirip?.(g);
+    } else if (act === 'flag') toast(progress.toggleFlag(ex.id) ? 'Soal ditandai untuk diulang' : 'Tanda dihapus');
     else if (act === 'lab') links.onLab?.(t.closest<HTMLElement>('[data-lab]')!.dataset.lab!);
     else if (act === 'link') {
       const url = location.href.split('#')[0] + href(topic, 'soal', ex.id);
@@ -349,10 +422,17 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   $<HTMLSelectElement>('#bk-lv', host)!.addEventListener('change', (e) => {
     filt.lv = Number((e.target as HTMLSelectElement).value);
     apply();
+    save();
   });
   $<HTMLSelectElement>('#bk-form', host)!.addEventListener('change', (e) => {
     filt.form = (e.target as HTMLSelectElement).value;
     apply();
+    save();
+  });
+  $<HTMLSelectElement>('#bk-st', host)!.addEventListener('change', (e) => {
+    filt.st = (e.target as HTMLSelectElement).value;
+    apply();
+    save();
   });
   const allBtn = $('#bk-all', host)!;
   allBtn.addEventListener('click', () => {
@@ -362,6 +442,9 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     $$('.ex:not([hidden])', list).forEach((c) => setOpen(c, on));
   });
 
+  $<HTMLSelectElement>('#bk-lv', host)!.value = String(filt.lv);
+  $<HTMLSelectElement>('#bk-form', host)!.value = filt.form;
+  $<HTMLSelectElement>('#bk-st', host)!.value = filt.st;
   renderChips();
   apply();
 
@@ -370,7 +453,8 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       const card = $('#ex-' + CSS.escape(id), list);
       if (!card) return;
       if (card.hidden) {
-        Object.assign(filt, { sub: '', lv: 0, form: '', q: '' });
+        Object.assign(filt, { sub: '', lv: 0, form: '', st: '', q: '' });
+        $<HTMLSelectElement>('#bk-st', host)!.value = '';
         $<HTMLInputElement>('#bk-q', host)!.value = '';
         $<HTMLSelectElement>('#bk-lv', host)!.value = '0';
         $<HTMLSelectElement>('#bk-form', host)!.value = '';
@@ -387,6 +471,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       filt.sub = sub;
       renderChips();
       apply();
+      save();
     },
   };
 }

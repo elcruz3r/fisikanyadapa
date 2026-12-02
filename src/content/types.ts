@@ -99,6 +99,8 @@ export interface TopicContent {
   konsep: Konsep[];
   rumus: RumusRow[];
   examples: Example[];
+  /** Soal bank → id generator dengan bentuk serupa (tombol "Coba soal mirip"). */
+  mirip?: Record<string, string>;
 }
 
 /* ---------- lab ---------- */

@@ -1644,6 +1644,21 @@ table.tbl.compact {
 .ex-links {
   display: contents;
 }
+.ex-st {
+  display: contents;
+}
+.tag.st-ok {
+  background: var(--okc);
+  color: var(--ok);
+}
+.tag.st-bad {
+  background: var(--badc);
+  color: var(--bad);
+}
+.tag.st-flag {
+  background: var(--warnc);
+  color: var(--warn);
+}
 
 /* ---------- latihan acak ---------- */
 .ak-filters {
