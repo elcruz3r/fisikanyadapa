@@ -50,6 +50,7 @@ export const TOPICS: TopicMeta[] = [
     no: '03',
     name: 'Elastisitas',
     short: 'Elastisitas',
+    ready: true,
     alias: 'Tegangan, regangan, hukum Hooke',
     icon: 'expand',
     shape: 'flower8',

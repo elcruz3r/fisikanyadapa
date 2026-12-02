@@ -304,121 +304,121 @@ Format baris: `id` Bentuk soal · **Level** · Format · Visual · [Sumber]
 
 ### C1. Tegangan, regangan, modulus Young (`tegangan`)
 
-- [ ] `elastisitas-tegangan-01` Tegangan σ = F/A (penampang lingkaran, konversi mm² → m²) · **D** · IS
-- [ ] `elastisitas-tegangan-02` Regangan ε = ΔL/L₀ · **D** · IS
-- [ ] `elastisitas-tegangan-03` Modulus Young dari F, A, L₀, ΔL · **D** · IS
-- [ ] `elastisitas-tegangan-04` Pertambahan panjang ΔL = FL₀/(AE) · **M** · UR · gambar
-- [ ] `elastisitas-tegangan-05` Perbandingan dua kawat (bahan, panjang, diameter berbeda) · **M** · PG · [SNBT]
-- [ ] `elastisitas-tegangan-06` Diameter minimum agar tidak melampaui batas elastis · **L** · UR
-- [ ] `elastisitas-tegangan-07` Beban maksimum dari tegangan patah · **M** · IS
-- [ ] `elastisitas-tegangan-08` Menjodohkan besaran (σ, ε, E) dengan satuan dan dimensinya · **D** · JD
-- [ ] `elastisitas-tegangan-09` Kawat panjang menggantung karena beratnya sendiri (pengayaan), ΔL = ρgL²/(2E) · **H** · PB · [OSN-K]
-- [ ] `elastisitas-tegangan-10` Dua kawat berbeda disambung seri menahan beban: ΔL total · **L** · UR · gambar
-- [ ] `elastisitas-tegangan-11` Batang digantung dua kawat berbeda bahan: posisi beban agar tetap horizontal · **H** · UR · gambar · [OSN-K]
-- [ ] `elastisitas-tegangan-12` Senar gitar/piano ditegangkan · **M** · SC
-- [ ] `elastisitas-tegangan-13` Pernyataan tentang tegangan, regangan, dan modulus (E tidak bergantung dimensi) · **D** · BS
-- [ ] `elastisitas-tegangan-14` Data percobaan beban vs ΔL kawat → modulus Young · **L** · DP · grafik
-- [ ] `elastisitas-tegangan-15` Urutkan pertambahan panjang beberapa kawat · **M** · RK
+- [x] `elastisitas-tegangan-01` Tegangan σ = F/A (penampang lingkaran, konversi mm² → m²) · **D** · IS
+- [x] `elastisitas-tegangan-02` Regangan ε = ΔL/L₀ · **D** · IS
+- [x] `elastisitas-tegangan-03` Modulus Young dari F, A, L₀, ΔL · **D** · IS
+- [x] `elastisitas-tegangan-04` Pertambahan panjang ΔL = FL₀/(AE) · **M** · UR · gambar
+- [x] `elastisitas-tegangan-05` Perbandingan dua kawat (bahan, panjang, diameter berbeda) · **M** · PG · [SNBT]
+- [x] `elastisitas-tegangan-06` Diameter minimum agar tidak melampaui batas elastis · **L** · UR
+- [x] `elastisitas-tegangan-07` Beban maksimum dari tegangan patah · **M** · IS
+- [x] `elastisitas-tegangan-08` Menjodohkan besaran (σ, ε, E) dengan satuan dan dimensinya · **D** · JD
+- [x] `elastisitas-tegangan-09` Kawat panjang menggantung karena beratnya sendiri (pengayaan), ΔL = ρgL²/(2E) · **H** · PB · [OSN-K]
+- [x] `elastisitas-tegangan-10` Dua kawat berbeda disambung seri menahan beban: ΔL total · **L** · UR · gambar
+- [x] `elastisitas-tegangan-11` Batang digantung dua kawat berbeda bahan: posisi beban agar tetap horizontal · **H** · UR · gambar · [OSN-K]
+- [x] `elastisitas-tegangan-12` Senar gitar/piano ditegangkan · **M** · SC
+- [x] `elastisitas-tegangan-13` Pernyataan tentang tegangan, regangan, dan modulus (E tidak bergantung dimensi) · **D** · BS
+- [x] `elastisitas-tegangan-14` Data percobaan beban vs ΔL kawat → modulus Young · **L** · DP · grafik
+- [x] `elastisitas-tegangan-15` Urutkan pertambahan panjang beberapa kawat · **M** · RK
 
 ### C2. Grafik tegangan–regangan (`kurva`)
 
-- [ ] `elastisitas-kurva-01` Menjodohkan titik/daerah pada grafik (batas proporsional, batas elastis, titik luluh, plastis, patah) · **D** · JD · grafik
-- [ ] `elastisitas-kurva-02` Membaca modulus Young dari kemiringan grafik σ–ε · **M** · GR · grafik
-- [ ] `elastisitas-kurva-03` Membandingkan dua bahan dari grafik (lebih kaku, lebih kuat, lebih ulet) · **M** · PGK · grafik · [AKM]
-- [ ] `elastisitas-kurva-04` Bahan ulet vs getas · **D** · KO · grafik
-- [ ] `elastisitas-kurva-05` Pernyataan tentang grafik tegangan–regangan · **M** · BS · grafik
-- [ ] `elastisitas-kurva-06` Grafik F–ΔL vs σ–ε: kemiringan F–ΔL = EA/L₀ · **L** · GR · grafik
-- [ ] `elastisitas-kurva-07` Beban dilepas di daerah plastis: deformasi permanen · **L** · KO · grafik
+- [x] `elastisitas-kurva-01` Menjodohkan titik/daerah pada grafik (batas proporsional, batas elastis, titik luluh, plastis, patah) · **D** · JD · grafik
+- [x] `elastisitas-kurva-02` Membaca modulus Young dari kemiringan grafik σ–ε · **M** · GR · grafik
+- [x] `elastisitas-kurva-03` Membandingkan dua bahan dari grafik (lebih kaku, lebih kuat, lebih ulet) · **M** · PGK · grafik · [AKM]
+- [x] `elastisitas-kurva-04` Bahan ulet vs getas · **D** · KO · grafik
+- [x] `elastisitas-kurva-05` Pernyataan tentang grafik tegangan–regangan · **M** · BS · grafik
+- [x] `elastisitas-kurva-06` Grafik F–ΔL vs σ–ε: kemiringan F–ΔL = EA/L₀ · **L** · GR · grafik
+- [x] `elastisitas-kurva-07` Beban dilepas di daerah plastis: deformasi permanen · **L** · KO · grafik
 
 ### C3. Hukum Hooke (`hooke`)
 
-- [ ] `elastisitas-hooke-01` F = kΔx · **D** · IS
-- [ ] `elastisitas-hooke-02` Menentukan k dari grafik F–Δx · **D** · GR · grafik
-- [ ] `elastisitas-hooke-03` Kawat sebagai pegas, k = EA/L₀ · **M** · IS
-- [ ] `elastisitas-hooke-04` Data percobaan → k dengan regresi linear · **M** · DP · grafik
-- [ ] `elastisitas-hooke-05` Batas berlakunya hukum Hooke (grafik mulai melengkung) · **M** · KO · grafik
-- [ ] `elastisitas-hooke-06` Panjang akhir pegas (bukan pertambahan panjang) · **D** · PG
-- [ ] `elastisitas-hooke-07` Satuan k dan konversi N/cm → N/m · **D** · IS
-- [ ] `elastisitas-hooke-08` Pegas ditarik di kedua ujung dengan gaya F: gaya pegas F, bukan 2F · **L** · KO · gambar
-- [ ] `elastisitas-hooke-09` Urutkan konstanta beberapa pegas dari grafik F–Δx · **D** · RK · grafik
-- [ ] `elastisitas-hooke-10` Penurunan k = EA/L₀ dari modulus Young · **M** · PB
+- [x] `elastisitas-hooke-01` F = kΔx · **D** · IS
+- [x] `elastisitas-hooke-02` Menentukan k dari grafik F–Δx · **D** · GR · grafik
+- [x] `elastisitas-hooke-03` Kawat sebagai pegas, k = EA/L₀ · **M** · IS
+- [x] `elastisitas-hooke-04` Data percobaan → k dengan regresi linear · **M** · DP · grafik
+- [x] `elastisitas-hooke-05` Batas berlakunya hukum Hooke (grafik mulai melengkung) · **M** · KO · grafik
+- [x] `elastisitas-hooke-06` Panjang akhir pegas (bukan pertambahan panjang) · **D** · PG
+- [x] `elastisitas-hooke-07` Satuan k dan konversi N/cm → N/m · **D** · IS
+- [x] `elastisitas-hooke-08` Pegas ditarik di kedua ujung dengan gaya F: gaya pegas F, bukan 2F · **L** · KO · gambar
+- [x] `elastisitas-hooke-09` Urutkan konstanta beberapa pegas dari grafik F–Δx · **D** · RK · grafik
+- [x] `elastisitas-hooke-10` Penurunan k = EA/L₀ dari modulus Young · **M** · PB
 
 ### C4. Susunan pegas (`susunan`)
 
-- [ ] `elastisitas-susunan-01` Dua pegas seri · **D** · IS · gambar
-- [ ] `elastisitas-susunan-02` Dua pegas paralel · **D** · IS · gambar
-- [ ] `elastisitas-susunan-03` Campuran: paralel lalu seri · **M** · UR · gambar · [SNBT]
-- [ ] `elastisitas-susunan-04` Campuran kompleks 4–5 pegas · **L** · UR · gambar
-- [ ] `elastisitas-susunan-05` n pegas identik seri vs paralel · **D** · PG · gambar
-- [ ] `elastisitas-susunan-06` Pegas dipotong menjadi n bagian sama, k' = nk · **M** · IS
-- [ ] `elastisitas-susunan-07` Pegas dipotong lalu potongannya disusun paralel · **L** · UR · gambar
-- [ ] `elastisitas-susunan-08` Pertambahan panjang tiap pegas dalam susunan seri · **M** · UR · gambar
-- [ ] `elastisitas-susunan-09` Gaya pada tiap pegas dalam susunan paralel (k berbeda, batang tetap horizontal) · **M** · UR · gambar
-- [ ] `elastisitas-susunan-10` Paralel dengan beban tidak di tengah: posisi beban agar batang horizontal · **H** · UR · gambar · [OSN-K]
-- [ ] `elastisitas-susunan-11` Menjodohkan gambar susunan dengan k totalnya · **M** · JD · gambar
-- [ ] `elastisitas-susunan-12` Urutkan k total beberapa susunan · **M** · RK · gambar
-- [ ] `elastisitas-susunan-13` Pembuktian rumus seri, 1/k = 1/k₁ + 1/k₂ · **M** · PB
-- [ ] `elastisitas-susunan-14` Benda di antara dua pegas yang terikat ke dinding: mengapa setara paralel · **L** · KO · gambar
-- [ ] `elastisitas-susunan-15` Data percobaan pegas tunggal, seri, paralel → bandingkan k · **L** · DP · grafik
+- [x] `elastisitas-susunan-01` Dua pegas seri · **D** · IS · gambar
+- [x] `elastisitas-susunan-02` Dua pegas paralel · **D** · IS · gambar
+- [x] `elastisitas-susunan-03` Campuran: paralel lalu seri · **M** · UR · gambar · [SNBT]
+- [x] `elastisitas-susunan-04` Campuran kompleks 4–5 pegas · **L** · UR · gambar
+- [x] `elastisitas-susunan-05` n pegas identik seri vs paralel · **D** · PG · gambar
+- [x] `elastisitas-susunan-06` Pegas dipotong menjadi n bagian sama, k' = nk · **M** · IS
+- [x] `elastisitas-susunan-07` Pegas dipotong lalu potongannya disusun paralel · **L** · UR · gambar
+- [x] `elastisitas-susunan-08` Pertambahan panjang tiap pegas dalam susunan seri · **M** · UR · gambar
+- [x] `elastisitas-susunan-09` Gaya pada tiap pegas dalam susunan paralel (k berbeda, batang tetap horizontal) · **M** · UR · gambar
+- [x] `elastisitas-susunan-10` Paralel dengan beban tidak di tengah: posisi beban agar batang horizontal · **H** · UR · gambar · [OSN-K]
+- [x] `elastisitas-susunan-11` Menjodohkan gambar susunan dengan k totalnya · **M** · JD · gambar
+- [x] `elastisitas-susunan-12` Urutkan k total beberapa susunan · **M** · RK · gambar
+- [x] `elastisitas-susunan-13` Pembuktian rumus seri, 1/k = 1/k₁ + 1/k₂ · **M** · PB
+- [x] `elastisitas-susunan-14` Benda di antara dua pegas yang terikat ke dinding: mengapa setara paralel · **L** · KO · gambar
+- [x] `elastisitas-susunan-15` Data percobaan pegas tunggal, seri, paralel → bandingkan k · **L** · DP · grafik
 
 ### C5. Pegas dalam kondisi khusus (`khusus`)
 
-- [ ] `elastisitas-khusus-01` Pegas vertikal dengan beban: posisi keseimbangan · **D** · IS · gambar
-- [ ] `elastisitas-khusus-02` Pegas di bidang miring licin, Δx = mg sin θ / k · **M** · IS · gambar
-- [ ] `elastisitas-khusus-03` Pegas dalam lift dipercepat ke atas/ke bawah · **M** · UR · gambar · [SNBT]
-- [ ] `elastisitas-khusus-04` Neraca pegas dalam lift: berat semu · **M** · SC · gambar
-- [ ] `elastisitas-khusus-05` Dua beban dan dua pegas digantung berurutan · **L** · UR · gambar
-- [ ] `elastisitas-khusus-06` Pegas di bidang miring kasar: rentang posisi seimbang karena gesek statis · **H** · UR · gambar · [OSN-K]
-- [ ] `elastisitas-khusus-07` Timbangan badan di dalam lift: pernyataan yang benar · **M** · PGK · gambar · [AKM]
+- [x] `elastisitas-khusus-01` Pegas vertikal dengan beban: posisi keseimbangan · **D** · IS · gambar
+- [x] `elastisitas-khusus-02` Pegas di bidang miring licin, Δx = mg sin θ / k · **M** · IS · gambar
+- [x] `elastisitas-khusus-03` Pegas dalam lift dipercepat ke atas/ke bawah · **M** · UR · gambar · [SNBT]
+- [x] `elastisitas-khusus-04` Neraca pegas dalam lift: berat semu · **M** · SC · gambar
+- [x] `elastisitas-khusus-05` Dua beban dan dua pegas digantung berurutan · **L** · UR · gambar
+- [x] `elastisitas-khusus-06` Pegas di bidang miring kasar: rentang posisi seimbang karena gesek statis · **H** · UR · gambar · [OSN-K]
+- [x] `elastisitas-khusus-07` Timbangan badan di dalam lift: pernyataan yang benar · **M** · PGK · gambar · [AKM]
 
 ### C6. Energi potensial pegas (`energi`)
 
-- [ ] `elastisitas-energi-01` Ep = ½kx² · **D** · IS
-- [ ] `elastisitas-energi-02` Ep = ½FΔx dari gaya dan pertambahan panjang · **D** · IS
-- [ ] `elastisitas-energi-03` Usaha dari x₁ ke x₂: ½k(x₂² − x₁²), bukan ½k(x₂ − x₁)² · **M** · UR
-- [ ] `elastisitas-energi-04` Luas di bawah grafik F–x (termasuk grafik tidak linear) · **M** · GR · grafik
-- [ ] `elastisitas-energi-05` Energi per satuan volume ½σε (pengayaan) · **L** · IS
-- [ ] `elastisitas-energi-06` Pegas melontarkan balok di lantai licin: kecepatan lepas · **M** · IS · gambar
-- [ ] `elastisitas-energi-07` Pelontar pegas ke bidang miring: jarak/tinggi maksimum · **L** · UR · gambar
-- [ ] `elastisitas-energi-08` Benda dijatuhkan ke pegas: kompresi maksimum · **L** · UR · gambar · [SNBT]
-- [ ] `elastisitas-energi-09` Pegas melontarkan balok di lantai kasar: jarak berhenti · **L** · UR · gambar
-- [ ] `elastisitas-energi-10` Ketapel: energi karet → kecepatan batu (karet dianggap pegas, pendekatan) · **M** · SC · gambar
-- [ ] `elastisitas-energi-11` Kecepatan maksimum benda yang jatuh ke pegas (terjadi di x = mg/k) · **H** · UR · gambar · [OSN-K]
-- [ ] `elastisitas-energi-12` Energi pegas seri vs paralel pada gaya yang sama · **L** · KO
-- [ ] `elastisitas-energi-13` Pernyataan tentang energi potensial pegas · **D** · BS
-- [ ] `elastisitas-energi-14` Urutkan energi potensial beberapa pegas · **M** · RK · grafik
+- [x] `elastisitas-energi-01` Ep = ½kx² · **D** · IS
+- [x] `elastisitas-energi-02` Ep = ½FΔx dari gaya dan pertambahan panjang · **D** · IS
+- [x] `elastisitas-energi-03` Usaha dari x₁ ke x₂: ½k(x₂² − x₁²), bukan ½k(x₂ − x₁)² · **M** · UR
+- [x] `elastisitas-energi-04` Luas di bawah grafik F–x (termasuk grafik tidak linear) · **M** · GR · grafik
+- [x] `elastisitas-energi-05` Energi per satuan volume ½σε (pengayaan) · **L** · IS
+- [x] `elastisitas-energi-06` Pegas melontarkan balok di lantai licin: kecepatan lepas · **M** · IS · gambar
+- [x] `elastisitas-energi-07` Pelontar pegas ke bidang miring: jarak/tinggi maksimum · **L** · UR · gambar
+- [x] `elastisitas-energi-08` Benda dijatuhkan ke pegas: kompresi maksimum · **L** · UR · gambar · [SNBT]
+- [x] `elastisitas-energi-09` Pegas melontarkan balok di lantai kasar: jarak berhenti · **L** · UR · gambar
+- [x] `elastisitas-energi-10` Ketapel: energi karet → kecepatan batu (karet dianggap pegas, pendekatan) · **M** · SC · gambar
+- [x] `elastisitas-energi-11` Kecepatan maksimum benda yang jatuh ke pegas (terjadi di x = mg/k) · **H** · UR · gambar · [OSN-K]
+- [x] `elastisitas-energi-12` Energi pegas seri vs paralel pada gaya yang sama · **L** · KO
+- [x] `elastisitas-energi-13` Pernyataan tentang energi potensial pegas · **D** · BS
+- [x] `elastisitas-energi-14` Urutkan energi potensial beberapa pegas · **M** · RK · grafik
 
 ### C7. Getaran pegas (`getaran`)
 
-- [ ] `elastisitas-getaran-01` Periode dan frekuensi, T = 2π√(m/k) · **D** · IS
-- [ ] `elastisitas-getaran-02` Periode susunan seri/paralel · **M** · IS · gambar
-- [ ] `elastisitas-getaran-03` Perbandingan periode jika m atau k diubah · **D** · PG
-- [ ] `elastisitas-getaran-04` Data T² vs m → k dengan regresi · **L** · DP · grafik
-- [ ] `elastisitas-getaran-05` Grafik x–t: membaca amplitudo dan periode · **M** · GR · grafik
-- [ ] `elastisitas-getaran-06` Pegas dipotong: periode baru · **M** · IS
-- [ ] `elastisitas-getaran-07` Periode tidak bergantung pada amplitudo maupun g · **M** · KO
-- [ ] `elastisitas-getaran-08` Penurunan T = 2π√(m/k) dari a = −(k/m)x · **L** · PB
-- [ ] `elastisitas-getaran-09` Suspensi mobil: frekuensi getar setelah penumpang naik · **M** · SC · gambar
+- [x] `elastisitas-getaran-01` Periode dan frekuensi, T = 2π√(m/k) · **D** · IS
+- [x] `elastisitas-getaran-02` Periode susunan seri/paralel · **M** · IS · gambar
+- [x] `elastisitas-getaran-03` Perbandingan periode jika m atau k diubah · **D** · PG
+- [x] `elastisitas-getaran-04` Data T² vs m → k dengan regresi · **L** · DP · grafik
+- [x] `elastisitas-getaran-05` Grafik x–t: membaca amplitudo dan periode · **M** · GR · grafik
+- [x] `elastisitas-getaran-06` Pegas dipotong: periode baru · **M** · IS
+- [x] `elastisitas-getaran-07` Periode tidak bergantung pada amplitudo maupun g · **M** · KO
+- [x] `elastisitas-getaran-08` Penurunan T = 2π√(m/k) dari a = −(k/m)x · **L** · PB
+- [x] `elastisitas-getaran-09` Suspensi mobil: frekuensi getar setelah penumpang naik · **M** · SC · gambar
 
 ### C8. Pengayaan (`pengayaan`)
 
-- [ ] `elastisitas-pengayaan-01` Modulus geser, G = (F/A)/(Δx/h) · **L** · IS · gambar
-- [ ] `elastisitas-pengayaan-02` Modulus bulk, B = −Δp/(ΔV/V) · **L** · IS
-- [ ] `elastisitas-pengayaan-03` Rasio Poisson: perubahan diameter kawat yang ditarik · **H** · UR
-- [ ] `elastisitas-pengayaan-04` Tegangan termal rel kereta, σ = EαΔT · **L** · SC · gambar
-- [ ] `elastisitas-pengayaan-05` Menjodohkan jenis modulus dengan jenis deformasinya · **M** · JD · gambar
-- [ ] `elastisitas-pengayaan-06` Elastisitas tulang dan otot: tegangan pada tulang paha · **M** · SC
+- [x] `elastisitas-pengayaan-01` Modulus geser, G = (F/A)/(Δx/h) · **L** · IS · gambar
+- [x] `elastisitas-pengayaan-02` Modulus bulk, B = −Δp/(ΔV/V) · **L** · IS
+- [x] `elastisitas-pengayaan-03` Rasio Poisson: perubahan diameter kawat yang ditarik · **H** · UR
+- [x] `elastisitas-pengayaan-04` Tegangan termal rel kereta, σ = EαΔT · **L** · SC · gambar
+- [x] `elastisitas-pengayaan-05` Menjodohkan jenis modulus dengan jenis deformasinya · **M** · JD · gambar
+- [x] `elastisitas-pengayaan-06` Elastisitas tulang dan otot: tegangan pada tulang paha · **M** · SC
 
 ### C9. Aplikasi kontekstual (`konteks`)
 
-- [ ] `elastisitas-konteks-01` Suspensi motor: turunnya jok saat diduduki · **D** · SC · gambar
-- [ ] `elastisitas-konteks-02` Bungee jumping: panjang tali maksimum agar tidak menyentuh tanah · **H** · UR · gambar · [OSN-K]
-- [ ] `elastisitas-konteks-03` Tali panjat dinamis: gaya maksimum saat menahan jatuh (energi) · **L** · SC · gambar
-- [ ] `elastisitas-konteks-04` Kabel lift/jembatan: diameter minimum dengan faktor keamanan · **L** · SC
-- [ ] `elastisitas-konteks-05` Kasur pegas: n pegas paralel menopang orang · **M** · SC · gambar
-- [ ] `elastisitas-konteks-06` Kalibrasi skala timbangan pegas dari data · **M** · DP · grafik
-- [ ] `elastisitas-konteks-07` Memilih bahan berdasarkan tabel E dan tegangan patah · **M** · PGK · [AKM]
-- [ ] `elastisitas-konteks-08` Karet ketapel bukan pegas ideal (grafik melengkung, histeresis) · **L** · KO · grafik
+- [x] `elastisitas-konteks-01` Suspensi motor: turunnya jok saat diduduki · **D** · SC · gambar
+- [x] `elastisitas-konteks-02` Bungee jumping: panjang tali maksimum agar tidak menyentuh tanah · **H** · UR · gambar · [OSN-K]
+- [x] `elastisitas-konteks-03` Tali panjat dinamis: gaya maksimum saat menahan jatuh (energi) · **L** · SC · gambar
+- [x] `elastisitas-konteks-04` Kabel lift/jembatan: diameter minimum dengan faktor keamanan · **L** · SC
+- [x] `elastisitas-konteks-05` Kasur pegas: n pegas paralel menopang orang · **M** · SC · gambar
+- [x] `elastisitas-konteks-06` Kalibrasi skala timbangan pegas dari data · **M** · DP · grafik
+- [x] `elastisitas-konteks-07` Memilih bahan berdasarkan tabel E dan tegangan patah · **M** · PGK · [AKM]
+- [x] `elastisitas-konteks-08` Karet ketapel bukan pegas ideal (grafik melengkung, histeresis) · **L** · KO · grafik
 
 ---
 

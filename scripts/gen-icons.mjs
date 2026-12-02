@@ -29,6 +29,12 @@ const ICONS = [
   'fitness_center',
   'open_with',
   'pan_tool',
+  'compress',
+  'elevator',
+  'waves',
+  'directions_car',
+  'height',
+  'linear_scale',
   // tema & umum
   'dark_mode',
   'light_mode',

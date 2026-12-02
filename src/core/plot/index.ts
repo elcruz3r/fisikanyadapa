@@ -189,7 +189,8 @@ export function plot(spec: PlotSpec): string {
       }
       // garis putus-putus tidak dianimasikan (dasharray dipakai untuk animasi "tergambar")
       const cls = s.dash ? 'ln' : 'ln' + anim;
-      body += `<path class="${cls}" pathLength="1" d="${d}" style="stroke:${color};stroke-width:${s.width ?? 3}"${s.dash ? ' stroke-dasharray="7 6"' : ''}/>`;
+      // pathLength="1" hanya untuk animasi; pada garis putus-putus ia membuat pola 7/6 jadi garis penuh
+      body += `<path class="${cls}"${s.dash ? ' stroke-dasharray="7 6"' : ' pathLength="1"'} d="${d}" style="stroke:${color};stroke-width:${s.width ?? 3}"/>`;
     } else if (s.kind === 'scatter') {
       for (const [x, y] of s.pts)
         body += `<circle cx="${f2(px(x))}" cy="${f2(py(y))}" r="5" style="fill:var(--surf);stroke:${color};stroke-width:2.5"/>`;

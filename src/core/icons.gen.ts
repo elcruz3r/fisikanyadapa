@@ -45,6 +45,18 @@ import i_open_with from '@material-symbols/svg-400/rounded/open_with.svg?raw';
 import i_open_withF from '@material-symbols/svg-400/rounded/open_with-fill.svg?raw';
 import i_pan_tool from '@material-symbols/svg-400/rounded/pan_tool.svg?raw';
 import i_pan_toolF from '@material-symbols/svg-400/rounded/pan_tool-fill.svg?raw';
+import i_compress from '@material-symbols/svg-400/rounded/compress.svg?raw';
+import i_compressF from '@material-symbols/svg-400/rounded/compress-fill.svg?raw';
+import i_elevator from '@material-symbols/svg-400/rounded/elevator.svg?raw';
+import i_elevatorF from '@material-symbols/svg-400/rounded/elevator-fill.svg?raw';
+import i_waves from '@material-symbols/svg-400/rounded/waves.svg?raw';
+import i_wavesF from '@material-symbols/svg-400/rounded/waves-fill.svg?raw';
+import i_directions_car from '@material-symbols/svg-400/rounded/directions_car.svg?raw';
+import i_directions_carF from '@material-symbols/svg-400/rounded/directions_car-fill.svg?raw';
+import i_height from '@material-symbols/svg-400/rounded/height.svg?raw';
+import i_heightF from '@material-symbols/svg-400/rounded/height-fill.svg?raw';
+import i_linear_scale from '@material-symbols/svg-400/rounded/linear_scale.svg?raw';
+import i_linear_scaleF from '@material-symbols/svg-400/rounded/linear_scale-fill.svg?raw';
 import i_dark_mode from '@material-symbols/svg-400/rounded/dark_mode.svg?raw';
 import i_dark_modeF from '@material-symbols/svg-400/rounded/dark_mode-fill.svg?raw';
 import i_light_mode from '@material-symbols/svg-400/rounded/light_mode.svg?raw';
@@ -206,6 +218,12 @@ export const ICON_SVG = {
   fitness_center: [i_fitness_center, i_fitness_centerF],
   open_with: [i_open_with, i_open_withF],
   pan_tool: [i_pan_tool, i_pan_toolF],
+  compress: [i_compress, i_compressF],
+  elevator: [i_elevator, i_elevatorF],
+  waves: [i_waves, i_wavesF],
+  directions_car: [i_directions_car, i_directions_carF],
+  height: [i_height, i_heightF],
+  linear_scale: [i_linear_scale, i_linear_scaleF],
   dark_mode: [i_dark_mode, i_dark_modeF],
   light_mode: [i_light_mode, i_light_modeF],
   search: [i_search, i_searchF],

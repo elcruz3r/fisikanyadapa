@@ -69,9 +69,9 @@ export const SOAL: Example[] = [
     type: 'Stabil, labil, atau netral?',
     q: r`Tiga bola kecil diletakkan seperti gambar: (1) di dasar mangkuk, (2) di puncak mangkuk terbalik, (3) di lantai datar. Jodohkan setiap keadaan dengan jenis keseimbangannya.`,
     pairs: [
-      [r`(1) Bola di dasar mangkuk`, r`Stabil: titik berat naik saat digeser, bola kembali ke posisi semula`],
-      [r`(2) Bola di puncak mangkuk terbalik`, r`Labil: titik berat turun saat digeser, bola makin menjauh`],
-      [r`(3) Bola di lantai datar`, r`Netral: titik berat tetap, bola diam di posisi baru`],
+      [r`Bola di dasar mangkuk`, r`Stabil: titik berat naik saat digeser, bola kembali ke posisi semula`],
+      [r`Bola di puncak mangkuk terbalik`, r`Labil: titik berat turun saat digeser, bola makin menjauh`],
+      [r`Bola di lantai datar`, r`Netral: titik berat tetap, bola diam di posisi baru`],
     ],
     scene: {
       aria: 'Tiga keadaan: bola di dasar mangkuk, bola di puncak mangkuk terbalik, dan bola di lantai datar',

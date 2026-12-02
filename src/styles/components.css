@@ -398,6 +398,10 @@
   border: 1.5px solid var(--s3);
   min-width: 0;
 }
+/* Sisakan ruang di atas gambar agar tombol petir/lup tidak menutupi pojok kanan atas. */
+.viz:has(> .tools:not(:empty)) {
+  padding-top: 48px;
+}
 .viz .tools {
   position: absolute;
   top: 8px;
@@ -1064,6 +1068,11 @@ table.tbl th {
   text-transform: uppercase;
   padding: 14px 16px;
   font-weight: 850;
+}
+/* Simbol KaTeX di judul kolom tetap apa adanya (σ tidak menjadi Σ). */
+table.tbl th .katex {
+  text-transform: none;
+  letter-spacing: normal;
 }
 table.tbl td {
   padding: 12px 16px;

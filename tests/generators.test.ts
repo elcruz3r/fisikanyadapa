@@ -10,6 +10,7 @@ import { isClose } from '../src/core/units';
 import { checkAnswer } from '../src/quiz/checker';
 import { GENS as ROT } from '../src/quiz/generators/rotasi/index';
 import { GENS as KES } from '../src/quiz/generators/keseimbangan/index';
+import { GENS as ELA } from '../src/quiz/generators/elastisitas/index';
 import type { Indep } from './indep/types';
 import { rng } from '../src/quiz/rng';
 
@@ -80,3 +81,4 @@ function run(all: Generator[], topic: string) {
 
 run(ROT, 'rotasi');
 run(KES, 'keseimbangan');
+run(ELA, 'elastisitas');

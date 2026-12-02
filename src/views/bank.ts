@@ -85,7 +85,7 @@ function bodyHtml(ex: Example, fbdReveal: boolean): string {
     parts.push(`<h5>Ditanya</h5><ul class="asked">${ex.asked.map((a) => `<li>${rt(a)}</li>`).join('')}</ul>`);
   if (hasFig)
     parts.push(
-      `<h5>Gambar</h5><p class="note">${icon('bolt')}<span>Diagram gaya bebas kini ditampilkan pada gambar soal. Matikan/nyalakan dengan tombol petir, perbesar dengan tombol lup.</span></p>`,
+      `<h5>Gambar</h5><p class="note">${icon('bolt')}<span>Gaya-gaya dan penanda jawaban kini ditampilkan pada gambar soal. Sembunyikan/tampilkan dengan tombol petir, perbesar dengan tombol lup.</span></p>`,
     );
   parts.push(
     `<h5>Jawab</h5><div class="steps">${ex.steps.map((s) => `<div class="s"><div>${rt(s)}</div></div>`).join('')}</div>`,

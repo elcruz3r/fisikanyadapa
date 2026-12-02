@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { content as rotasi } from '../src/content/rotasi';
 import { content as keseimbangan } from '../src/content/keseimbangan';
+import { content as elastisitas } from '../src/content/elastisitas';
 import type { Example, TopicContent } from '../src/content/types';
 import { isClose } from '../src/core/units';
 import { tex } from '../src/core/tex';
@@ -16,7 +17,7 @@ import { plot } from '../src/core/plot';
 const outline = readFileSync(resolve(__dirname, '../docs/outline-bank-soal.md'), 'utf8');
 const outlineIds = new Set([...outline.matchAll(/`([a-z]+-[a-z]+-\d{2})`/g)].map((m) => m[1]));
 
-const TOPICS: TopicContent[] = [rotasi, keseimbangan];
+const TOPICS: TopicContent[] = [rotasi, keseimbangan, elastisitas];
 
 /** Semua potongan TeX ($…$) di dalam string. */
 const texParts = (s: string) => [...s.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map((m) => m[1] ?? m[2]);

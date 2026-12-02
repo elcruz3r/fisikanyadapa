@@ -26,6 +26,14 @@ export async function loadTopic(id: TopicId): Promise<TopicBundle> {
       ]);
       return { content: c.content, labs: l.LABS, gens: g.GENS };
     }
+    case 'elastisitas': {
+      const [c, l, g] = await Promise.all([
+        import('./elastisitas'),
+        import('../labs/elastisitas'),
+        import('../quiz/generators/elastisitas/index'),
+      ]);
+      return { content: c.content, labs: l.LABS, gens: g.GENS };
+    }
     default:
       throw new Error('Materi belum tersedia: ' + id);
   }

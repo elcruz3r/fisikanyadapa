@@ -4,6 +4,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 5 — Elastisitas
+
+- Halaman materi `#/elastisitas`: pengantar, 9 subtopik, 10 kartu konsep (termasuk tabel sifat bahan), 18 rumus.
+- Tabel bahan bersama `src/content/elastisitas/bahan.ts` (E, tegangan patah, luluh, G, B, α, ρ; nilai pendekatan) dipakai konsep, soal, generator, dan lab.
+- Bank soal 91 contoh (tegangan 15, kurva 7, hooke 10, susunan 15, khusus 7, energi 14, getaran 9, pengayaan 6, konteks 8). Seluruh 306 bentuk soal di outline kini tersedia.
+- 5 lab: uji tarik virtual (kurva σ–ε langsung, daerah plastis, putus), percobaan hukum Hooke (galat ukur, regresi, ekspor CSV), susunan pegas (13 rangkaian), pelontar pegas (licin/kasar/bidang miring, bar energi, simulasi < 0,01% dari teori), osilasi pegas (grafik x–t, ukur periode). Semua preset mereproduksi angka contoh soal.
+- 55 generator kuis (≥ 4 per subtopik) dengan cek independen 500 benih.
+- Perbaikan: garis putus-putus di grafik kini benar-benar putus-putus; tombol petir/lup tidak lagi menutupi pojok gambar; simbol KaTeX di judul tabel tidak ikut huruf kapital; nomor ganda di soal menjodohkan.
+
 ### Fase 4 — Keseimbangan Benda Tegar
 
 - Halaman materi `#/keseimbangan`: pengantar, 9 subtopik, 10 kartu konsep (termasuk strategi memilih poros), 19 rumus.
