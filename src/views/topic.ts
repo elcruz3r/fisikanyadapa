@@ -345,7 +345,15 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     const nav = navOf(tab);
     if (!nav || !nav.offsetWidth) return;
     const links = linksOf(nav);
-    const items = links.map((a) => ({ tw: a.querySelector<HTMLElement>('.jl')?.scrollWidth ?? 0 }));
+    // lebar teks asli (Range, bukan kotak yang sedang dibatasi max-width), dibulatkan ke atas
+    // supaya teks subpiksel tidak terpotong elipsis
+    const range = document.createRange();
+    const items = links.map((a) => {
+      const j = a.querySelector('.jl');
+      if (!j) return { tw: 0 };
+      range.selectNodeContents(j);
+      return { tw: Math.ceil(range.getBoundingClientRect().width) };
+    });
     const cs = getComputedStyle(bar);
     const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const l = pillLayout(

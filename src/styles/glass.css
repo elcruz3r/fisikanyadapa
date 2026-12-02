@@ -346,9 +346,11 @@
 .lg-still .lg-lens.lg-drag {
   scale: none;
 }
-/* reduced-transparency: lensa terangkat tetap tonal padat, tanpa kaca */
+/* reduced-transparency: lensa terangkat tanpa kaca, tetapi tetap terbaca "terangkat"
+   (revisi #4, gambar 06: tadinya tetap pink aksen saat diseret): permukaan padat terang +
+   rim + bayangan, isinya salinan item di bawah lensa yang diperbesar & diwarnai aksen */
 .lg-solid .lg-lens.lg-drag {
-  background: var(--cc, var(--homec));
+  background: var(--surf);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
