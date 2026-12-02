@@ -4,6 +4,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 6 — Halaman global
+
+- **Beranda** lengkap: pencarian, tombol Lanjutkan ke tempat terakhir dan runtun harian (bila sudah ada progres), kartu materi dengan jumlah soal/lab, progres dipelajari, dan skor kuis terbaik, serta pintasan ke alat belajar. Tidak memuat konten materi sehingga tetap ringan.
+- **Kuis campuran** `#/kuis`: soal acak dari ketiga materi, pilih materi dan subtopik, rekomendasi "Pelajari lagi" membuka konsep subtopik.
+- **Ringkasan rumus** `#/rumus`: semua rumus ketiga materi dengan simbol, satuan SI, dan dimensi; pencarian, filter materi, siap cetak (cetak selalu bertema terang).
+- **Glosarium** `#/glosarium`: 123 istilah Indonesia–Inggris dengan definisi, simbol, satuan, rumus, tautan konsep, dan istilah terkait; pencarian tanpa peka aksen, indeks huruf, `#/glosarium/<id>` menyorot satu istilah.
+- **Tabel nilai** `#/tabel`: momen inersia 11 benda standar, titik berat 13 bangun standar, sifat mekanik 9 bahan (nilai pendekatan); siap cetak. Koefisien diuji ulang dengan integrasi numerik.
+- **Pencarian global** `#/cari/<kata>`: semua soal bank, konsep, rumus, istilah, dan lab; hasil per jenis, cuplikan dengan rumus utuh, kata kunci disorot. Tombol cari di top bar dan pintasan `/`.
+
 ### Revisi UI #1 — Top bar kaca, Materi ber-accordion, Bank soal ringkas
 
 - **Top bar kaca** (`.glass`): nama materi, tab Materi | Latihan, dan lompat bagian menyatu dalam satu bar sticky. Di HP baris lompat bagian bersembunyi saat menggulir ke bawah. Variabel `--appbar-h` (diukur ResizeObserver) dipakai semua offset gulir. Fallback latar solid bila `backdrop-filter` tidak didukung atau `prefers-reduced-transparency`; test kontras memastikan teks di atas kaca ≥ 4,5 : 1 pada semua palet, terang dan gelap.

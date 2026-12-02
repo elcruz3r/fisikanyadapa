@@ -17,11 +17,16 @@ export interface TopicMeta {
   desc: string;
   /** Konten sudah dibangun (sebelum itu tampil halaman "segera hadir"). */
   ready?: boolean;
+  /** Jumlah soal bank dan lab (untuk Beranda tanpa memuat konten; dicek di tests/links.test.ts). */
+  soal: number;
+  lab: number;
 }
 
 export const TOPICS: TopicMeta[] = [
   {
     id: 'rotasi',
+    soal: 117,
+    lab: 5,
     key: 'rot',
     no: '01',
     name: 'Dinamika Rotasi',
@@ -34,6 +39,8 @@ export const TOPICS: TopicMeta[] = [
   },
   {
     id: 'keseimbangan',
+    soal: 98,
+    lab: 5,
     key: 'kes',
     no: '02',
     name: 'Keseimbangan Benda Tegar',
@@ -46,6 +53,8 @@ export const TOPICS: TopicMeta[] = [
   },
   {
     id: 'elastisitas',
+    soal: 91,
+    lab: 5,
     key: 'ela',
     no: '03',
     name: 'Elastisitas',

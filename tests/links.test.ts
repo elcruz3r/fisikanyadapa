@@ -1,7 +1,7 @@
 /** Tautan silang materi ↔ latihan: setiap id subtopik yang dirujuk harus ada. */
 import { describe, expect, it } from 'vitest';
 import { loadTopic } from '../src/content';
-import type { TopicId } from '../src/content/topics';
+import { topicById, type TopicId } from '../src/content/topics';
 
 const TOPICS: TopicId[] = ['rotasi', 'keseimbangan', 'elastisitas'];
 
@@ -17,6 +17,12 @@ describe.each(TOPICS)('tautan silang %s', (id) => {
     // setiap subtopik punya minimal satu kartu konsep untuk "Baca konsep"
     const covered = new Set(content.konsep.map((k) => k.sub));
     for (const s of subs) expect(covered, `subtopik ${s} tanpa kartu konsep`).toContain(s);
+  });
+
+  it('jumlah soal dan lab di TopicMeta sesuai isi', async () => {
+    const { content, labs } = await loadTopic(id);
+    expect(topicById(id)!.soal).toBe(content.examples.length);
+    expect(topicById(id)!.lab).toBe(labs.length);
   });
 
   it('setiap baris tabel rumus terpetakan ke subtopik yang ada', async () => {
