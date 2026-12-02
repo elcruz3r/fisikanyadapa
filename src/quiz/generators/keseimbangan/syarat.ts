@@ -24,7 +24,7 @@ export const GENS: Generator[] = [
         r`Pusat massa benda mengalami percepatan.`,
       ],
       ans: [zF, zT, zF && zT, zF, !zF],
-      explain: r`Translasi seimbang bila $\Sigma F = 0$, rotasi seimbang bila $\Sigma\tau = 0$; diam (statis) butuh keduanya. Torsi resultan sama terhadap semua titik hanya bila $\Sigma F = 0$. Di sini $\Sigma F ${zF ? '=' : NEQ} 0$ dan $\Sigma\tau ${zT ? '=' : NEQ} 0$.`,
+      explain: r`Di sini $\Sigma F ${zF ? '=' : NEQ} 0$ dan $\Sigma\tau ${zT ? '=' : NEQ} 0$. (1) Keseimbangan translasi berarti $\Sigma F = 0$, jadi pernyataan 1 ${zF ? 'benar' : 'salah'}. (2) Keseimbangan rotasi berarti $\Sigma\tau = 0$, jadi pernyataan 2 ${zT ? 'benar' : 'salah'}. (3) Benda yang mula-mula diam tetap diam hanya bila kedua syarat terpenuhi sekaligus, jadi pernyataan 3 ${zF && zT ? 'benar' : 'salah'}. (4) Torsi resultan bernilai sama terhadap semua titik hanya bila $\Sigma F = 0$ (gaya-gayanya setara kopel); bila $\Sigma F \neq 0$, nilainya bergantung pada titik acuan. Jadi pernyataan 4 ${zF ? 'benar' : 'salah'}. (5) Menurut hukum II Newton $a_{pm} = \Sigma F/m$, sehingga pusat massa dipercepat tepat bila $\Sigma F \neq 0$. Jadi pernyataan 5 ${zF ? 'salah' : 'benar'}.`,
       params: { F, T },
     };
   }),
@@ -42,6 +42,22 @@ export const GENS: Generator[] = [
       value: x,
       unit: 'm',
       explain: r`$\Sigma F = 0 \Rightarrow F = ${n(F1)} + ${n(F2)} = ${n(F)}\un{N}$. $\Sigma\tau_A = 0 \Rightarrow F\,x = (${n(F1)})(${x1}) + (${n(F2)})(${x2}) \Rightarrow x = \dfrac{${n(F1 * x1 + F2 * x2)}}{${n(F)}} = ${n(x)}\un{m}$.`,
+      solution: {
+        known: [
+          [r`$F_1$`, r`$${n(F1)}\un{N}$ ke bawah, $x_1 = ${x1}\un{m}$ dari A`],
+          [r`$F_2$`, r`$${n(F2)}\un{N}$ ke bawah, $x_2 = ${x2}\un{m}$ dari A`],
+          [r`Batang`, r`ringan, panjang $${L}\un{m}$`],
+        ],
+        asked: [r`Jarak $x$ gaya penyeimbang $F$ (ke atas) dari A`],
+        steps: [
+          r`Gaya penyeimbang harus menahan kedua gaya ke bawah sekaligus meniadakan torsinya. Mulai dari $\Sigma F_y = 0$: $F = F_1 + F_2 = ${n(F1)} + ${n(F2)} = ${n(F)}\un{N}$.`,
+          r`Pilih poros di A, lalu $\Sigma\tau_A = 0$: $F\,x = F_1x_1 + F_2x_2 = (${n(F1)})(${x1}) + (${n(F2)})(${x2}) = ${n(F1 * x1 + F2 * x2)}\Nm$`,
+          r`$x = \dfrac{${n(F1 * x1 + F2 * x2)}\Nm}{${n(F)}\un{N}} = ${n(x)}\un{m}$`,
+        ],
+        answer: r`$x = ${n(x)}\un{m}$ dari A`,
+        quick: r`Cek torsi terhadap titik $x$: $F_1(x - x_1) = ${n(F1 * (x - x1))}\Nm$ dan $F_2(x_2 - x) = ${n(F2 * (x2 - x))}\Nm$, sama besar ✓. Titiknya juga berada di antara kedua gaya.`,
+        mistakes: r`Lupa bahwa besar gaya penyeimbang harus $F_1 + F_2$, atau langsung menaruhnya di tengah batang tanpa menghitung torsi.`,
+      },
       params: { L, x1, x2, F1, F2 },
     };
   }),
@@ -65,6 +81,27 @@ export const GENS: Generator[] = [
       q: r`Papan homogen seberat $${n(W)}\un{N}$ dan panjang $${L}\un{m}$ ditopang di kedua ujungnya, A dan B. Beban $${n(P)}\un{N}$ diletakkan $${a}\un{m}$ dari A. Agar $${ask2}$ tidak muncul di persamaan torsi, poros dipilih di ${piv}. Berapa $${ask1}$?`,
       ...o,
       explain: r`$\Sigma\tau_${piv} = 0$: $${ask1}(${L}) = (${n(W)})(${n(L / 2)}) + (${n(P)})(${armP}) \Rightarrow ${ask1} = ${n(val, 4)}\un{N}$. Lengan diukur dari ${piv}; berat papan bekerja di tengah.`,
+      solution: {
+        known: [
+          [
+            r`Papan`,
+            r`$w = ${n(W)}\un{N}$, $L = ${L}\un{m}$, berat bekerja di tengah ($${n(L / 2)}\un{m}$ dari ${piv})`,
+          ],
+          [r`Beban $P$`, r`$${n(P)}\un{N}$, $${a}\un{m}$ dari A (lengan $${armP}\un{m}$ terhadap ${piv})`],
+        ],
+        asked: [r`Gaya tumpu $${ask1}$`],
+        steps: [
+          r`Poros di ${piv}: gaya $${ask2}$ bekerja tepat di poros sehingga lengannya nol dan tidak muncul di persamaan torsi.`,
+          r`$\Sigma\tau_${piv} = 0$: $${ask1}(${L}) = (${n(W)})(${n(L / 2)}) + (${n(P)})(${armP})$`,
+          r`$${ask1} = \dfrac{${n(W * (L / 2) + P * armP)}\Nm}{${L}\un{m}} = ${n(val, 4)}\un{N}$`,
+        ],
+        answer: r`$${ask1} = ${n(val, 4)}\un{N}$`,
+        quick: r`Dari $\Sigma F_y = 0$: $${ask2} = ${n(W + P)} - ${n(val, 4)} = ${n(other, 4)}\un{N}$. Jumlah kedua gaya tumpu sama dengan $w + P = ${n(W + P)}\un{N}$ ✓.`,
+        mistakes:
+          ask === 0
+            ? r`Lupa memasukkan berat papan sendiri sehingga diperoleh $${n(forget, 3)}\un{N}$, atau membagi beban sama rata ke kedua tumpuan.`
+            : r`Mengukur lengan beban dari A ($${a}\un{m}$) padahal poros di B; lengan yang benar $${L - a}\un{m}$. Lupa berat papan memberi $${n(forget, 3)}\un{N}$.`,
+      },
       params: { L, a, W, P, ask },
     };
   }),
@@ -107,7 +144,7 @@ export const GENS: Generator[] = [
         r`Pusat massa batang mengalami percepatan.`,
       ],
       ans,
-      explain: r`$\Sigma F = ${n(F1)} + ${n(F3)} - ${n(F2)} = ${n(sumF)}\un{N}$. $\Sigma\tau_A = (${L})(${n(F3)}) - (${a})(${n(F2)}) = ${n(tA)}\Nm$. $\Sigma\tau_B = -(${L})(${n(F1)}) + (${L - a})(${n(F2)}) = ${n(tB)}\Nm$. Seimbang statis hanya bila $\Sigma F = 0$ dan $\Sigma\tau = 0$.`,
+      explain: r`(1) $\Sigma F = F_1 + F_3 - F_2 = ${n(F1)} + ${n(F3)} - ${n(F2)} = ${n(sumF)}\un{N}$, jadi pernyataan 1 ${ok[0] ? 'benar' : 'salah'}. (2) Terhadap A, $F_1$ tidak punya lengan: $\Sigma\tau_A = (${L})(${n(F3)}) - (${a})(${n(F2)}) = ${n(tA)}\Nm$ (berlawanan jarum jam positif), jadi pernyataan 2 ${ok[1] ? 'benar' : 'salah'}. (3) Terhadap B, $F_3$ tidak punya lengan: $\Sigma\tau_B = -(${L})(${n(F1)}) + (${L - a})(${n(F2)}) = ${n(tB)}\Nm$, jadi pernyataan 3 ${ok[2] ? 'benar' : 'salah'}. (4) Keseimbangan statis butuh $\Sigma F = 0$ dan $\Sigma\tau = 0$ sekaligus, jadi pernyataan 4 ${ok[3] ? 'benar' : 'salah'}. (5) Pusat massa dipercepat bila $\Sigma F \neq 0$ (hukum II Newton), jadi pernyataan 5 ${ok[4] ? 'benar' : 'salah'}.`,
       params: { L, a, F1, F2, F3 },
     };
   }),
@@ -122,6 +159,23 @@ export const GENS: Generator[] = [
       value: M,
       unit: r`N\,m`,
       explain: r`Kedua gaya membentuk kopel ($\Sigma F = 0$), sehingga torsinya sama terhadap titik mana pun: $M = Fd = (${n(F)})(${n(d)}) = ${n(M)}\Nm$. Jarak $${n(x0)}\un{m}$ tidak berpengaruh: $${n(F)}(${n(x0 + d)}) - ${n(F)}(${n(x0)}) = ${n(M)}$.`,
+      solution: {
+        known: [
+          [r`Pasangan gaya`, r`$F = ${n(F)}\un{N}$, sejajar dan berlawanan arah`],
+          [r`Jarak garis kerja $d$`, r`$${n(d)}\un{m}$`],
+          [r`Titik acuan`, r`$${n(x0)}\un{m}$ di kiri gaya pertama`],
+        ],
+        asked: [r`Torsi resultan terhadap titik acuan`],
+        steps: [
+          r`Dua gaya sama besar, sejajar, dan berlawanan arah membentuk kopel: $\Sigma F = 0$, sehingga torsinya sama terhadap titik mana pun.`,
+          r`Bukti terhadap titik acuan: lengan gaya pertama $${n(x0)}\un{m}$, lengan gaya kedua $${n(x0)} + ${n(d)} = ${n(x0 + d)}\un{m}$, dan keduanya memutar berlawanan arah.`,
+          r`$\Sigma\tau = (${n(F)})(${n(x0 + d)}) - (${n(F)})(${n(x0)}) = ${n(M)}\Nm$`,
+          r`Hasilnya sama dengan $M = Fd = (${n(F)}\un{N})(${n(d)}\un{m}) = ${n(M)}\Nm$.`,
+        ],
+        answer: r`$M = ${n(M)}\Nm$`,
+        quick: r`Jarak $${n(x0)}\un{m}$ hilang dari hasil akhir: titik acuan mana pun memberi $M = Fd$ ✓. Satuan $\un{N}\cdot\un{m} = \Nm$.`,
+        mistakes: r`Menjumlahkan kedua torsi seolah searah sehingga diperoleh $F(2x_0 + d)$, atau memakai jarak $${n(x0)}\un{m}$ ke titik acuan sebagai lengan kopel.`,
+      },
       params: { F, d, x0 },
     };
   }),
