@@ -55,6 +55,26 @@ export const GENS: Generator[] = [
       value: F,
       unit: 'N',
       explain: r`Torsi terhadap titik tumpu: $F\,l_k = w\,l_b \Rightarrow F = \dfrac{(${w})(${lb})}{${lk}} = ${n(F, 3)}\un{N}$ (satuan cm boleh dipakai karena saling menghapus). $KM = ${n(lk / lb, 3)}$.`,
+      solution: {
+        known: [
+          [r`Jenis tuas`, r`jenis ${JENIS[j]} (${SUSUN[j]})`],
+          [r`Beban $w$`, r`$${n(w)}\un{N}$`],
+          [r`Lengan beban $l_b$`, r`$${lb}\un{cm}$`],
+          [r`Lengan kuasa $l_k$`, r`$${lk}\un{cm}$`],
+        ],
+        asked: [r`Gaya kuasa $F$`],
+        steps: [
+          r`Titik tumpu dijadikan poros sehingga gaya tumpu tidak muncul. Kedua lengan diukur dari titik tumpu.`,
+          r`$\Sigma\tau = 0$: $F\,l_k = w\,l_b$. Lengan dalam cm boleh dipakai karena satuannya saling coret.`,
+          r`$F = \dfrac{(${n(w)}\un{N})(${lb}\un{cm})}{${lk}\un{cm}} = ${n(F, 3)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F, 3)}\un{N}$`,
+        quick:
+          j === 3
+            ? r`Pada tuas jenis III lengan kuasa lebih pendek, jadi $F > w$ dan $KM = \dfrac{l_k}{l_b} = ${n(lk / lb, 3)} < 1$ ✓. Tuas ini menguntungkan gerak, bukan gaya.`
+            : r`Lengan kuasa lebih panjang dari lengan beban, jadi $F < w$ dengan $KM = \dfrac{l_k}{l_b} = ${n(lk / lb, 3)}$ ✓.`,
+        mistakes: r`Membalik perbandingan menjadi $F = w\,l_k/l_b$, atau mengukur lengan dari beban, bukan dari titik tumpu.`,
+      },
       params: { w, lb, lk },
     };
   }),
@@ -73,7 +93,7 @@ export const GENS: Generator[] = [
       q: r`Pilih <b>semua</b> alat yang bekerja sebagai tuas jenis ${JENIS[j]} (${SUSUN[j]}).`,
       opts: pick.map((i) => ALAT[i].name),
       ans,
-      explain: r`Tuas jenis ${JENIS[j]}: ${SUSUN[j]}. Yang termasuk: ${ans.map((i) => ALAT[pick[i]].name).join(', ')}. Cari dulu titik tumpunya, lalu lihat unsur mana yang berada di tengah.`,
+      explain: r`Tuas jenis ${JENIS[j]}: ${SUSUN[j]}. Cari dulu titik tumpunya, lalu lihat unsur mana (tumpu, beban, atau kuasa) yang berada di tengah. Jenis tiap alat: ${pick.map((i) => `${ALAT[i].name} (jenis ${JENIS[ALAT[i].j]})`).join('; ')}. Jadi yang termasuk jenis ${JENIS[j]}: ${ans.map((i) => ALAT[pick[i]].name).join(', ')}.`,
       params: { j, a0: pick[0], a1: pick[1], a2: pick[2], a3: pick[3], a4: pick[4], a5: pick[5] },
     };
   }),
@@ -93,6 +113,27 @@ export const GENS: Generator[] = [
       q: r`Beban $${w}\un{N}$ diangkat perlahan dengan ${sys.d}. Massa katrol, massa tali, dan gesekan diabaikan. Gaya tarik minimum yang diperlukan adalah …`,
       ...o,
       explain: r`Tegangan tali sama di seluruh tali. Beban ditahan $${sys.k}$ bagian tali, jadi $${sys.k}F = ${w} \Rightarrow F = ${n(F, 3)}\un{N}$ ($KM = ${sys.k}$). Katrol tetap hanya membelokkan arah gaya.`,
+      solution: {
+        known: [
+          [r`Beban $w$`, r`$${n(w)}\un{N}$`],
+          [r`Sistem`, sys.d],
+          [r`Bagian tali penahan beban`, r`$${sys.k}$`],
+        ],
+        asked: [r`Gaya tarik minimum $F$`],
+        steps: [
+          r`Tali ringan dan tanpa gesekan, jadi tegangan sama di seluruh tali dan besarnya sama dengan gaya tarik $F$.`,
+          sys.k === 1
+            ? r`Katrol tetap tidak ikut bergerak; beban hanya ditahan $1$ bagian tali. Katrol ini hanya membelokkan arah gaya.`
+            : r`Tinjau beban beserta katrol yang ikut bergerak: ada $${sys.k}$ bagian tali yang menariknya ke atas, masing-masing dengan tegangan $F$.`,
+          r`$\Sigma F_y = 0$ (diangkat perlahan): $${sys.k}F = ${n(w)}\un{N} \Rightarrow F = ${n(F, 3)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F, 3)}\un{N}$`,
+        quick: r`$KM = \dfrac{w}{F} = ${sys.k}$, sama dengan jumlah bagian tali yang menahan beban ✓. ${sys.k > 1 ? r`Sebagai gantinya, tali harus ditarik $${sys.k}$ kali lebih panjang dari kenaikan beban.` : 'Gaya tidak berkurang, tetapi arah tarik lebih nyaman.'}`,
+        mistakes:
+          sys.k === 1
+            ? r`Mengira katrol tetap mengurangi gaya; katrol tetap hanya mengubah arah tarikan ($KM = 1$).`
+            : r`Ikut menghitung bagian tali yang tidak menahan blok bergerak (misalnya ujung yang ditarik ke bawah dari katrol atas).`,
+      },
       params: { w, k: sys.k },
     };
   }),
@@ -107,6 +148,22 @@ export const GENS: Generator[] = [
       value: F,
       unit: 'N',
       explain: r`Blok bawah dan beban setimbang: $${k}F = ${w} + ${mb * G} \Rightarrow F = ${n(F, 4)}\un{N}$. Jangan lupa berat blok bawah ikut terangkat.`,
+      solution: {
+        known: [
+          [r`Beban $w$`, r`$${n(w)}\un{N}$`],
+          [r`Blok bawah`, r`$${mb}\un{kg}$ → $${n(mb * G)}\un{N}$`],
+          [r`Bagian tali penahan blok bawah`, r`$${k}$`],
+        ],
+        asked: [r`Gaya tarik $F$ untuk kecepatan tetap`],
+        steps: [
+          r`Tinjau beban beserta blok bawah sebagai satu sistem. Kecepatan tetap berarti percepatan nol, jadi $\Sigma F = 0$.`,
+          r`Gaya ke bawah: beban $${n(w)}\un{N}$ dan berat blok $${n(mb * G)}\un{N}$. Gaya ke atas: $${k}$ bagian tali, masing-masing $F$.`,
+          r`$${k}F = ${n(w)} + ${n(mb * G)} = ${n(w + mb * G)}\un{N} \Rightarrow F = ${n(F, 4)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F, 4)}\un{N}$`,
+        quick: r`Tanpa blok bawah, $F$ akan $${n(w / k, 4)}\un{N}$; berat blok menambah $${n((mb * G) / k, 4)}\un{N}$ ✓.`,
+        mistakes: r`Lupa berat blok bawah yang ikut terangkat, atau mengira kecepatan tetap memerlukan gaya tambahan.`,
+      },
       params: { w, mb, k },
     };
   }),
@@ -122,6 +179,23 @@ export const GENS: Generator[] = [
       value: val,
       unit: 'kg',
       explain: r`$m\,a = m_1 b$ dan $m_2 a = m\,b$. Bagi kedua persamaan: $m^2 = m_1m_2 \Rightarrow m = \sqrt{(${n(m1)})(${n(m2)})} = ${n(val, 4)}\un{kg}$.`,
+      solution: {
+        known: [
+          [r`Benda di piring kiri`, r`setimbang dengan $m_1 = ${n(m1)}\un{kg}$`],
+          [r`Benda di piring kanan`, r`setimbang dengan $m_2 = ${n(m2)}\un{kg}$`],
+          [r`Neraca`, r`lengan tak sama, setimbang saat kosong`],
+        ],
+        asked: [r`Massa benda sebenarnya $m$`],
+        steps: [
+          r`Misalkan lengan kiri $a$ dan lengan kanan $b$. Neraca setimbang saat kosong, jadi hanya torsi benda dan anak timbangan yang diperhitungkan (poros di titik tumpu neraca).`,
+          r`Benda di kiri: $mg\,a = m_1g\,b$. Benda di kanan: $m_2g\,a = mg\,b$.`,
+          r`Bagi persamaan pertama dengan kedua: $\dfrac{m}{m_2} = \dfrac{m_1}{m} \Rightarrow m^2 = m_1m_2$`,
+          r`$m = \sqrt{(${n(m1)}\un{kg})(${n(m2)}\un{kg})} = ${n(val, 4)}\un{kg}$`,
+        ],
+        answer: r`$m = ${n(val, 4)}\un{kg}$`,
+        quick: r`Hasil berada di antara kedua bacaan dan sedikit lebih kecil dari rata-rata biasanya ($${n((m1 + m2) / 2, 4)}\un{kg}$), sesuai sifat rata-rata geometri ✓.`,
+        mistakes: r`Mengambil rata-rata biasa $\tfrac12(m_1 + m_2)$. Untuk lengan tak sama, yang benar rata-rata geometri $\sqrt{m_1m_2}$.`,
+      },
       params: { m1, m2 },
     };
   }),
