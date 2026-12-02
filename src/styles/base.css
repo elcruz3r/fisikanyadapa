@@ -2,6 +2,13 @@
 * {
   box-sizing: border-box;
 }
+/* tanpa kotak sorotan saat disentuh (Android biru, laptop sentuh abu-abu) */
+html,
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+}
 html {
   -webkit-text-size-adjust: 100%;
   /* --appbar-h diukur shell.ts (ResizeObserver); semua lompat bagian memakainya */
@@ -42,10 +49,32 @@ p {
 a {
   color: var(--c, var(--home));
 }
+/* ring fokus hanya untuk keyboard; ketuk/klik tidak meninggalkan kotak */
+:focus:not(:focus-visible) {
+  outline: none;
+}
 :focus-visible {
   outline: 3px solid var(--c, var(--home));
   outline-offset: 2px;
   border-radius: 12px;
+}
+/* tombol & tab: tanpa jeda ketuk ganda, label tidak ikut terseleksi */
+button,
+summary,
+[role='tab'],
+[role='option'],
+[role='menuitem'],
+[role='slider'],
+.btn,
+.chip,
+.navbtn,
+.iconbtn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input[type='range'] {
+  touch-action: pan-y;
 }
 .sr-only {
   position: absolute;
@@ -70,7 +99,7 @@ a {
   font-weight: 700;
   text-decoration: none;
 }
-.skip:focus {
+.skip:focus-visible {
   top: 12px;
 }
 .mono {
@@ -179,8 +208,10 @@ a {
     background 0.3s var(--emph),
     width 0.4s var(--spring);
 }
-.navbtn:hover .pill {
-  background: var(--s3);
+@media (hover: hover) and (pointer: fine) {
+  .navbtn:hover .pill {
+    background: var(--s3);
+  }
 }
 .navbtn[aria-current='page'] {
   color: var(--on);

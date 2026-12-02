@@ -148,12 +148,18 @@
   stroke-width: 2;
   transition: r 0.3s var(--spring);
 }
-.scene .handle:hover,
-.scene .handle:focus {
+.scene .handle:focus-visible {
   fill-opacity: 0.3;
   outline: none;
 }
+@media (hover: hover) and (pointer: fine) {
+  .scene .handle:hover {
+    fill-opacity: 0.3;
+    outline: none;
+  }
+}
 .scene .handle:active {
+  fill-opacity: 0.3;
   cursor: grabbing;
 }
 .scene .handle:focus-visible {

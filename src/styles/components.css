@@ -30,8 +30,10 @@
   background: var(--c, var(--home));
   color: var(--bg);
 }
-.btn.fill:hover {
-  box-shadow: var(--shadow);
+@media (hover: hover) and (pointer: fine) {
+  .btn.fill:hover {
+    box-shadow: var(--shadow);
+  }
 }
 .btn.tonal {
   background: var(--cc, var(--homec));
@@ -42,16 +44,20 @@
   color: var(--c, var(--home));
   padding: 0 14px;
 }
-.btn.text:hover {
-  background: color-mix(in srgb, var(--c, var(--home)) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .btn.text:hover {
+    background: color-mix(in srgb, var(--c, var(--home)) 10%, transparent);
+  }
 }
 .btn.out {
   background: transparent;
   border: 1.5px solid var(--olv);
   color: var(--on);
 }
-.btn.out:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .btn.out:hover {
+    background: var(--s2);
+  }
 }
 .btn.sm {
   min-height: 40px;
@@ -84,8 +90,10 @@
     border-radius 0.35s var(--spring),
     background 0.2s;
 }
-.iconbtn:hover {
-  background: var(--s3);
+@media (hover: hover) and (pointer: fine) {
+  .iconbtn:hover {
+    background: var(--s3);
+  }
 }
 .iconbtn:active {
   border-radius: 12px;
@@ -118,8 +126,10 @@
   text-decoration: none;
   transition: all 0.3s var(--emph);
 }
-.chip:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: var(--s2);
+  }
 }
 .chip[aria-pressed='true'],
 .chip[aria-current='true'] {
@@ -343,9 +353,11 @@
   font-size: 14px;
   white-space: nowrap;
 }
-.jump a:hover {
-  background: var(--s4);
-  color: var(--on);
+@media (hover: hover) and (pointer: fine) {
+  .jump a:hover {
+    background: var(--s4);
+    color: var(--on);
+  }
 }
 .jump .ms {
   font-size: 20px;
@@ -581,9 +593,9 @@ input.num {
   text-align: center;
   font-size: 17px;
 }
-select.sel:focus,
-input.num:focus,
-input.txt:focus {
+select.sel:focus-visible,
+input.num:focus-visible,
+input.txt:focus-visible {
   outline: none;
   border-color: var(--c);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent);
@@ -674,8 +686,10 @@ input.txt:focus {
   transition: all 0.3s var(--emph);
   padding: 0 10px;
 }
-.seg button:hover {
-  background: var(--s3);
+@media (hover: hover) and (pointer: fine) {
+  .seg button:hover {
+    background: var(--s3);
+  }
 }
 .seg button[aria-pressed='true'] {
   background: var(--c);
@@ -813,9 +827,13 @@ input.txt:focus {
 .badge svg use {
   fill: var(--cc);
 }
-.ex:hover .badge svg,
 .ex:focus-within .badge svg {
   transform: rotate(45deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ex:hover .badge svg {
+    transform: rotate(45deg);
+  }
 }
 .badge span {
   position: relative;
@@ -1001,9 +1019,11 @@ input.txt:focus {
     transform 0.45s var(--spring),
     border-radius 0.45s var(--spring);
 }
-.topic-card:hover {
-  transform: translateY(-4px);
-  border-radius: 44px;
+@media (hover: hover) and (pointer: fine) {
+  .topic-card:hover {
+    transform: translateY(-4px);
+    border-radius: 44px;
+  }
 }
 .topic-card h3 {
   font-size: 30px;
@@ -1036,8 +1056,10 @@ input.txt:focus {
   height: 150px;
   transition: transform 0.9s var(--spring);
 }
-.topic-card:hover .shape {
-  transform: rotate(60deg) scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .topic-card:hover .shape {
+    transform: rotate(60deg) scale(1.08);
+  }
 }
 .topic-card .shape use {
   fill: var(--c);
@@ -1053,8 +1075,10 @@ input.txt:focus {
   place-items: center;
   transition: border-radius 0.4s var(--spring);
 }
-.topic-card:hover .foot .arr {
-  border-radius: 12px;
+@media (hover: hover) and (pointer: fine) {
+  .topic-card:hover .foot .arr {
+    border-radius: 12px;
+  }
 }
 
 /* ---------- tabel ---------- */
@@ -1091,8 +1115,10 @@ table.tbl td {
   border-top: 1px solid var(--s3);
   vertical-align: middle;
 }
-table.tbl tr:hover td {
-  background: var(--s1);
+@media (hover: hover) and (pointer: fine) {
+  table.tbl tr:hover td {
+    background: var(--s1);
+  }
 }
 table.tbl td:first-child {
   font-weight: 750;
@@ -1347,8 +1373,10 @@ table.tbl.compact {
     background 0.3s var(--emph),
     border-radius 0.4s var(--spring);
 }
-.labtabs button:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .labtabs button:hover {
+    background: var(--s2);
+  }
 }
 .labtabs button[aria-selected='true'] {
   background: var(--c);
@@ -1390,8 +1418,10 @@ table.tbl.compact {
   cursor: pointer;
   transition: color 0.3s var(--emph);
 }
-.tp-tabs button:hover {
-  color: var(--on);
+@media (hover: hover) and (pointer: fine) {
+  .tp-tabs button:hover {
+    color: var(--on);
+  }
 }
 .tp-tabs button[aria-selected='true'] {
   color: var(--con);
@@ -1500,8 +1530,10 @@ table.tbl.compact {
 .acc-item > .acc-h button {
   border-radius: 24px;
 }
-.acc-h button:hover {
-  background: var(--s1);
+@media (hover: hover) and (pointer: fine) {
+  .acc-h button:hover {
+    background: var(--s1);
+  }
 }
 .acc-h button:focus-visible {
   outline: 3px solid var(--c);
@@ -1952,8 +1984,10 @@ table.tbl tbody th {
   color: var(--on);
   text-decoration: none;
 }
-.pg-flags a:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .pg-flags a:hover {
+    background: var(--s2);
+  }
 }
 .pg-flags a .ms {
   color: var(--c);
@@ -2250,8 +2284,10 @@ kbd {
     border-color 0.2s,
     border-radius 0.35s var(--spring);
 }
-.dd-btn:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .dd-btn:hover {
+    background: var(--s2);
+  }
 }
 .dd-btn:focus-visible {
   outline: 3px solid var(--c);
@@ -2618,8 +2654,10 @@ ol.order li > .mk,
     gap 0.45s var(--spring),
     padding 0.45s var(--spring);
 }
-.donebox:hover {
-  background: var(--s2);
+@media (hover: hover) and (pointer: fine) {
+  .donebox:hover {
+    background: var(--s2);
+  }
 }
 .donebox:focus-visible {
   outline: 3px solid var(--c);
@@ -3076,9 +3114,11 @@ ol.qz-review li.no > .ms {
   text-decoration: none;
   background: var(--s2);
 }
-.gl-az a:hover {
-  background: var(--cc);
-  color: var(--con);
+@media (hover: hover) and (pointer: fine) {
+  .gl-az a:hover {
+    background: var(--cc);
+    color: var(--con);
+  }
 }
 .gl-az a.off {
   opacity: 0.35;
@@ -3150,7 +3190,7 @@ ol.qz-review li.no > .ms {
 .gl-term.flash {
   animation: flash 1.6s var(--emph);
 }
-.gl-term:focus {
+.gl-term:focus-visible {
   outline: none;
 }
 
@@ -3242,8 +3282,10 @@ ol.qz-review li.no > .ms {
   min-height: 40px;
   padding: 0 12px;
 }
-.appbar .jump a:hover {
-  background: color-mix(in oklab, var(--s3) 70%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .appbar .jump a:hover {
+    background: color-mix(in oklab, var(--s3) 70%, transparent);
+  }
 }
 .ab-act {
   order: 9;
@@ -3441,9 +3483,11 @@ table.tbl tr.tb-grp th .ms {
     border-radius 0.35s var(--spring),
     background 0.2s;
 }
-.cr-hit:hover {
-  border-radius: 28px;
-  background: var(--s1);
+@media (hover: hover) and (pointer: fine) {
+  .cr-hit:hover {
+    border-radius: 28px;
+    background: var(--s1);
+  }
 }
 .cr-hit:focus-visible {
   outline: 3px solid var(--c);
@@ -3536,9 +3580,11 @@ table.tbl tr.tb-grp th .ms {
   color: var(--on);
   transition: border-radius 0.4s var(--spring);
 }
-.home-last:hover,
-.home-streak:hover {
-  border-radius: 36px;
+@media (hover: hover) and (pointer: fine) {
+  .home-last:hover,
+  .home-streak:hover {
+    border-radius: 36px;
+  }
 }
 .home-last > span:nth-child(2),
 .home-streak > span:nth-child(2) {
@@ -3586,9 +3632,11 @@ table.tbl tr.tb-grp th .ms {
     border-radius 0.4s var(--spring),
     transform 0.4s var(--spring);
 }
-.home-tool:hover {
-  border-radius: 34px;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .home-tool:hover {
+    border-radius: 34px;
+    transform: translateY(-2px);
+  }
 }
 .home-tool:focus-visible,
 .home-last:focus-visible,
