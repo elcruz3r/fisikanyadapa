@@ -4,6 +4,28 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Revisi UI #3 — lensa ala iOS, dua pulau, menu cair
+
+- **Lensa tidak pernah keluar bar.** Posisi dihitung dari kotak item relatif terhadap track lalu dijepit di dalam padding kapsul (`src/core/lensmath.ts`); saat diseret melewati ujung ada resistansi karet (×0,25). Dihitung ulang saat track/item berubah ukuran, font selesai dimuat, bar berganti normal ↔ ringkas, dan jendela diubah ukurannya. Diuji dengan rect tiruan (item terakhir yang meluber tetap di dalam).
+- **Hover tanpa latar abu-abu** pada elemen kaca: teks lebih terang dan ikon naik 1 px (dijaga test `css-interaksi`).
+- **Status ringkas top bar konsisten.** Ringkas = fungsi posisi gulir tab aktif saja (masuk > 120 px saat turun, kembali besar < 60 px atau saat menggulir ke atas). Ganti tab memulihkan posisi gulir dulu, baru status ringkas dihitung ulang, jadi Materi → Latihan → Materi selalu kembali ke bentuk yang sama. Tab yang belum dikunjungi mendarat tepat di bawah hero.
+- **Motion** (`motion`, vanilla `animate()`) sebagai satu-satunya library animasi, dimuat malas hanya saat interaksi yang butuh pegas berkecepatan (chunk 21 KB gzip, bundel awal tetap). Semua parameter pegas di `src/core/motion.ts`. GSAP hanya bila Motion tidak cukup; Lenis dilarang.
+- **Lensa ala iOS** (segmented Materi | Latihan dan bottom bar HP):
+  - ditekan → terangkat 15 % menjadi kaca bening di atas item (menonjol vertikal saja);
+  - diseret 1:1 dan memanjang sesuai kecepatan, rim specular bergeser searah gerak;
+  - dilepas → pegas yang membawa kecepatan jari, mendarat di item terdekat dari proyeksi lemparan, lalu bergoyang seperti jeli;
+  - di dalam lensa ada salinan ikon yang diperbesar 1,15× dan diwarnai aksen; di Chromium latar di bawahnya dibiaskan;
+  - hover mouse: lensa segmented condong 3 px ke item yang ditunjuk.
+- **Top bar dua pulau kaca.** Pulau 1 `[judul][Materi | Latihan]` dengan lensa (52 px). Pulau 2 = link bagian di kapsul terpisah yang lebih kecil dan lebih tipis, tanpa lensa; scroll-spy (IntersectionObserver) ditandai teks aksen + titik yang meluncur. Di HP pulau 2 punya baris sendiri; saat ringkas kedua pulau berdampingan dan link tinggal ikon.
+- **Ganti Materi ↔ Latihan**: lebar pulau 2 beranimasi mulus; link lama memudar + blur, link baru masuk dari arah tujuan satu per satu. Reduced-motion: cross-fade 120 ms.
+- **Menu cair tanpa scrollbar.** Tombol terangkat lalu melebur menjadi panel (overshoot ±3 %, radius lingkaran → 28 px), item masuk satu per satu dari blur. Saat ditutup isi memburam dulu, panel menjadi gumpalan lonjong yang diserap tombol, lalu tombol memantul. Scrollbar tidak pernah terlihat (tepi memudar bila daftar perlu digulir). Sorotan item berupa lensa kecil yang mengikuti pointer; tekan-seret lalu lepas memilih item.
+- **QA.**
+  - Chromium (panel browser): 360/768/1280 px, terang dan gelap, keyboard (panah di segmented, Esc + fokus kembali di menu), kaca padat (reduced-transparency). Tangkapan layar di `docs/referensi/revisi-3/hasil/`.
+  - Seret lensa diuji dengan pointer event sintetis (angkat, regang, lempar, mendarat di dalam kapsul).
+  - Belum diuji langsung: Android/iOS fisik, Safari, Firefox. Di luar Chromium refraksi lensa mati; lensa terangkat tetap blur + tint + magnifikasi.
+  - jsdom tidak dipasang; test DOM lensa memakai rect tiruan di Node.
+  - Lighthouse: target ≥ 90 **belum terverifikasi**. Mesin uji sedang sangat bising (build revisi #2 sendiri berayun 70–93 di beranda). Diukur bergantian di kondisi yang sama (3 run, server statis lokal): beranda revisi #2 70–82 vs revisi #3 70–81, materi 67–75 vs 65–72. Produksi saat itu: beranda 68–71, materi 72–75, Latihan 58. Accessibility, Best Practices, dan SEO tetap 100. Bundel awal naik 1,5 KB gzip (46,5 → 48,0 KB); Motion di chunk malas terpisah.
+
 ### Revisi UI #2 — Liquid Glass, tanpa kotak sorotan
 
 - **Tanpa kotak sorotan saat disentuh.** `-webkit-tap-highlight-color: transparent` di semua elemen, cincin fokus hanya `:focus-visible`, dan semua `:hover` dibungkus `@media (hover: hover) and (pointer: fine)` (dijaga test `css-interaksi`).
