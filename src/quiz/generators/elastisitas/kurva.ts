@@ -41,6 +41,16 @@ const PERNYATAAN: [string, string][] = [
   ],
 ];
 
+/** Alasan untuk setiap pasangan PERNYATAAN (indeks sama). */
+const ALASAN: string[] = [
+  r`Hukum Hooke $\sigma = E\varepsilon$ hanya berlaku sampai batas proporsional; di daerah plastis grafik melengkung sehingga tegangan tidak lagi sebanding regangan.`,
+  r`Pada bagian lurus $E = \sigma/\varepsilon$, yaitu kemiringan grafik; di daerah plastis kemiringannya jauh lebih kecil dan berubah-ubah, sehingga bukan modulus Young.`,
+  r`Di bawah batas elastis bahan kembali ke panjang semula; setelah masuk daerah plastis selalu tersisa perubahan panjang permanen.`,
+  r`Bahan getas (misalnya kaca) patah segera setelah batas elastis, hampir tanpa daerah plastis; daerah plastis yang panjang adalah ciri bahan ulet.`,
+  r`Saat beban dilepas hanya regangan elastis yang pulih, sehingga grafik turun sejajar bagian lurus awal dan memotong sumbu $\varepsilon$ pada regangan permanen, bukan di titik asal.`,
+  r`Setelah tegangan maksimum, logam ulet menyempit (<i>necking</i>) sehingga gaya yang diperlukan turun; titik patah berada di bawah tegangan maksimum.`,
+];
+
 export const GENS: Generator[] = [
   gen('kurva', 'kurva-modulus', 'Modulus Young dari kemiringan grafik', 2, (g) => {
     const i = g.pick(LOGAM);
@@ -55,6 +65,21 @@ export const GENS: Generator[] = [
       value: sig / eps,
       unit: 'GPa',
       explain: r`$E = \dfrac{\sigma}{\varepsilon} = \dfrac{${n(sig)}\times10^{6}}{${n(eps)}\times10^{-3}} = ${n((sig / eps) * 1e9, 3)}\Pa = ${n(sig / eps, 3)}\GPa$, cocok dengan nilai pendekatan ${b.nama.toLowerCase()}. Ingat $\un{MPa} = 10^{6}\Pa$.`,
+      solution: {
+        known: [
+          [r`Regangan pada titik grafik $\varepsilon$`, r`$${n(eps)}\times10^{-3}$`],
+          [r`Tegangan pada titik grafik $\sigma$`, r`$${n(sig)}\un{MPa} = ${n(sig)}\times10^{6}\Pa$`],
+        ],
+        asked: [r`Modulus Young $E$ (dalam GPa)`],
+        steps: [
+          r`Pada bagian lurus berlaku hukum Hooke $\sigma = E\varepsilon$, jadi $E$ adalah kemiringan garis. Garis melalui titik asal, sehingga cukup $E = \sigma/\varepsilon$.`,
+          r`$E = \dfrac{${n(sig)}\times10^{6}\Pa}{${n(eps)}\times10^{-3}} = ${n((sig / eps) * 1e9, 3)}\Pa$`,
+          r`$E = ${n(sig / eps, 3)}\GPa$ (ingat $1\GPa = 10^{9}\Pa$)`,
+        ],
+        answer: r`$E \approx ${n(sig / eps, 3)}\GPa$`,
+        quick: r`Regangan tak bersatuan, jadi $E$ bersatuan sama dengan $\sigma$ (Pa) ✓. Hasilnya cocok dengan nilai pendekatan ${b.nama.toLowerCase()}, $${n(EG)}\GPa$.`,
+        mistakes: r`Melupakan faktor $10^{-3}$ pada regangan atau $10^{6}$ pada MPa, atau membalik menjadi $\varepsilon/\sigma$.`,
+      },
       params: { i, eps, sig },
     };
   }),
@@ -72,7 +97,7 @@ export const GENS: Generator[] = [
       q: r`Pada grafik tegangan–regangan hasil uji tarik, bagian yang bercirikan "${ISTILAH[k][1]}" disebut …`,
       opts: o.opts,
       ans: o.ans[0],
-      explain: r`Itulah <b>${ISTILAH[k][0]}</b>. Urutan pada logam ulet: batas proporsional → batas elastis → titik luluh → daerah plastis → tegangan maksimum → titik patah.`,
+      explain: r`Ciri tersebut adalah ciri <b>${ISTILAH[k][0]}</b>. Pilihan lain punya ciri berbeda: ${others.map((j) => `${ISTILAH[j][0]}: ${ISTILAH[j][1]}`).join('; ')}. Urutan pada logam ulet: batas proporsional → batas elastis → titik luluh → daerah plastis → tegangan maksimum → titik patah.`,
       params: { k, ans: o.ans[0] },
     };
   }),
@@ -92,6 +117,24 @@ export const GENS: Generator[] = [
       value: perm,
       unit: 'mm',
       explain: r`Saat beban dilepas, grafik turun sejajar bagian lurus (kemiringan $E$). Regangan yang pulih $\sigma/E = ${n(sig / EG, 3)}\times10^{-3}$, sehingga regangan sisa $= ${n(eps)} - ${n(sig / EG, 3)} = ${n(eps - sig / EG, 3)}\times10^{-3}$ dan $\Delta L_\text{permanen} = ${n(eps - sig / EG, 3)}\times10^{-3}\times${n(L0)}\un{m} = ${n(perm, 3)}\un{mm}$.`,
+      solution: {
+        known: [
+          [r`Modulus Young $E$`, r`$${n(EG)}\GPa = ${n(EG)}\times10^{9}\Pa$ (pendekatan)`],
+          [r`Panjang awal $L_0$`, r`$${n(L0)}\un{m}$`],
+          [r`Tegangan saat beban dilepas $\sigma$`, r`$${n(sig)}\un{MPa} = ${n(sig)}\times10^{6}\Pa$`],
+          [r`Regangan total $\varepsilon$`, r`$${n(eps)}\times10^{-3}$`],
+        ],
+        asked: [r`Pertambahan panjang permanen $\Delta L_\text{permanen}$ (dalam mm)`],
+        steps: [
+          r`Saat beban dilepas, grafik turun sejajar bagian lurus (kemiringan $E$). Yang pulih hanya regangan elastis $\varepsilon_\text{el} = \sigma/E$; sisanya permanen.`,
+          r`$\varepsilon_\text{el} = \dfrac{${n(sig)}\times10^{6}\Pa}{${n(EG)}\times10^{9}\Pa} = ${n(sig / EG, 3)}\times10^{-3}$`,
+          r`$\varepsilon_\text{sisa} = \varepsilon - \varepsilon_\text{el} = (${n(eps)} - ${n(sig / EG, 3)})\times10^{-3} = ${n(eps - sig / EG, 3)}\times10^{-3}$`,
+          r`$\Delta L_\text{permanen} = \varepsilon_\text{sisa}L_0 = (${n(eps - sig / EG, 3)}\times10^{-3})(${n(L0)}\un{m}) = ${n(perm / 1000, 3)}\un{m} = ${n(perm, 3)}\un{mm}$`,
+        ],
+        answer: r`$\Delta L_\text{permanen} = ${n(perm, 3)}\un{mm}$`,
+        quick: r`Hasil lebih kecil daripada pertambahan panjang saat masih ditarik, $\varepsilon L_0 = ${n(L0 * eps, 3)}\un{mm}$ ✓, karena sebagian regangan pulih.`,
+        mistakes: r`Menganggap seluruh regangan permanen ($\varepsilon L_0$), atau mengira grafik turun kembali melalui titik asal.`,
+      },
       params: { L0, eps, sig, E: EG },
     };
   }),
@@ -105,7 +148,9 @@ export const GENS: Generator[] = [
       q: r`Tentukan benar atau salah setiap pernyataan tentang grafik tegangan–regangan berikut.`,
       stmts: pick.map((j, t) => PERNYATAAN[j][ver[t]]),
       ans: ver.map((v) => v === 0),
-      explain: r`Bagian lurus: $\sigma = E\varepsilon$ (kemiringan $= E$). Setelah batas elastis, perubahan panjang permanen; beban yang dilepas membuat grafik turun sejajar bagian lurus. Bahan getas patah hampir tanpa daerah plastis, sedangkan logam ulet menyempit (<i>necking</i>) setelah tegangan maksimum sehingga patah pada tegangan yang lebih kecil.`,
+      explain: pick
+        .map((j, t) => `(${t + 1}) ${ALASAN[j]} Jadi pernyataan ${t + 1} ${ver[t] === 0 ? 'benar' : 'salah'}.`)
+        .join(' '),
       params: Object.fromEntries(
         pick.flatMap((j, t) => [
           ['s' + t, j],
@@ -153,7 +198,12 @@ export const GENS: Generator[] = [
         'Q lebih ulet daripada P.',
       ],
       ans,
-      explain: r`Kaku ↔ modulus Young (kemiringan awal) besar; kuat ↔ tegangan maksimum besar; ulet ↔ regangan saat patah besar. Bandingkan setiap besaran secara terpisah.`,
+      explain: (() => {
+        const t = truth(m);
+        const bs = (ok: boolean) => (ok ? 'benar' : 'salah');
+        const list = (key: 'E' | 's' | 'e', u: string) => m.map((x, i) => r`${names[i]} $${n(x[key])}${u}$`).join(', ');
+        return r`Kaku ↔ modulus Young (kemiringan awal) besar; kuat ↔ tegangan maksimum besar; ulet ↔ regangan saat patah besar. Modulus Young: ${list('E', r`\GPa`)}. Tegangan maksimum: ${list('s', r`\un{MPa}`)}. Regangan saat patah: ${list('e', r`\%`)}. (1) P paling kaku: ${bs(t[0])}. (2) Q paling kuat: ${bs(t[1])}. (3) R paling ulet: ${bs(t[2])}. (4) $E_P ${m[0].E > m[2].E ? '>' : '<'} E_R$, jadi "P lebih kaku daripada R" ${bs(t[3])}. (5) Regangan patah Q ${m[1].e > m[0].e ? 'lebih besar' : 'lebih kecil'} daripada P, jadi "Q lebih ulet daripada P" ${bs(t[4])}.`;
+      })(),
       params: Object.fromEntries(
         m.flatMap((x, i) => [
           ['E' + i, x.E],
@@ -178,6 +228,22 @@ export const GENS: Generator[] = [
       value: E / 1e9,
       unit: 'GPa',
       explain: r`Kemiringan $k = \dfrac{F}{\Delta L} = \dfrac{${n(F)}}{${n(dL)}\times10^{-3}} = ${n(F / (dL * 1e-3), 3)}\Npm$ dan $k = \dfrac{EA}{L_0}$, jadi $E = \dfrac{kL_0}{A} = ${n(E, 3)}\Pa \approx ${n(E / 1e9, 3)}\GPa$ (${b.nama.toLowerCase()}).`,
+      solution: {
+        known: [
+          [r`Panjang awal $L_0$`, r`$${n(L0)}\un{m}$`],
+          [r`Luas penampang $A$`, r`$${n(A)}\un{mm^2} = ${n(A)}\times10^{-6}\un{m^2}$`],
+          [r`Titik pada grafik`, r`$\Delta L = ${n(dL)}\un{mm} = ${n(dL)}\times10^{-3}\un{m}$, $F = ${n(F, 5)}\un{N}$`],
+        ],
+        asked: [r`Modulus Young $E$ (dalam GPa)`],
+        steps: [
+          r`Kemiringan grafik $F$–$\Delta L$ adalah konstanta kawat: $k = \dfrac{F}{\Delta L} = \dfrac{${n(F, 5)}\un{N}}{${n(dL)}\times10^{-3}\un{m}} = ${n(F / (dL * 1e-3), 3)}\Npm$.`,
+          r`Kawat berperilaku seperti pegas dengan $k = \dfrac{EA}{L_0}$, sehingga $E = \dfrac{kL_0}{A}$.`,
+          r`$E = \dfrac{(${n(F / (dL * 1e-3), 3)}\Npm)(${n(L0)}\un{m})}{${n(A)}\times10^{-6}\un{m^2}} = ${n(E, 3)}\Pa = ${n(E / 1e9, 3)}\GPa$`,
+        ],
+        answer: r`$E \approx ${n(E / 1e9, 3)}\GPa$`,
+        quick: r`Hasilnya cocok dengan nilai pendekatan ${b.nama.toLowerCase()}, $${n(b.E / 1e9)}\GPa$ ✓.`,
+        mistakes: r`Mengira kemiringan grafik $F$–$\Delta L$ langsung sama dengan $E$. Kemiringan itu masih harus dikali $L_0/A$; jangan lupa juga $\un{mm} \to \un{m}$ dan $\un{mm^2} \to \un{m^2}$.`,
+      },
       params: { i, F, dL, L0, A },
     };
   }),

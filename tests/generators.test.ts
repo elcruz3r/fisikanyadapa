@@ -54,7 +54,7 @@ const PENDING = new Set(
   `
   keseimbangan/syarat keseimbangan/partikel keseimbangan/batang keseimbangan/engsel keseimbangan/tangga
   keseimbangan/guling keseimbangan/tuas keseimbangan/titikberat keseimbangan/jenis
-  elastisitas/kurva elastisitas/hooke elastisitas/susunan elastisitas/khusus
+  elastisitas/hooke elastisitas/susunan elastisitas/khusus
   elastisitas/energi elastisitas/getaran elastisitas/pengayaan elastisitas/konteks
   `
     .split(/\s+/)
