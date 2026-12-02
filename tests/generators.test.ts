@@ -45,18 +45,6 @@ const target = (it: GenItem): number | null =>
   it.kind === 'num' ? it.value : it.kind === 'mc' && it.optVals ? it.optVals[it.ans] : null;
 const plain = (s: string) => s.replace(/\$[^$]*\$/g, 'x').replace(/<[^>]+>/g, '');
 
-/**
- * Sementara (Fase 5B unit 4): subtopik yang pembahasan generatornya belum selesai.
- * Kosongkan lalu hapus setelah semua selesai. STRICT_SUBS=topik/sub,... memaksa cek ketat.
- */
-const STRICT = new Set((process.env.STRICT_SUBS ?? '').split(',').filter(Boolean));
-const PENDING = new Set(
-  `
-  `
-    .split(/\s+/)
-    .filter((x) => x && !STRICT.has(x)),
-);
-
 function run(all: Generator[], topic: string) {
   describe(`generator kuis ${topic}`, () => {
     it('minimal 4 generator per subtopik', () => {
@@ -107,8 +95,8 @@ function run(all: Generator[], topic: string) {
             expect([...it.ans].sort((a, b) => a - b)).toEqual(it.items.map((_, i) => i));
             if (Array.isArray(truth)) expect(it.ans).toEqual(truth);
           }
-          const want = PENDING.has(g.topic + '/' + g.sub) ? undefined : target(it);
-          if (want != null) {
+          const want = target(it);
+          if (want !== null) {
             const sl = it.solution;
             expect(sl, `${g.id}: soal berhitung wajib punya solution`).toBeDefined();
             if (sl) {
@@ -121,7 +109,7 @@ function run(all: Generator[], topic: string) {
                 `${g.id} seed ${s}: jawaban akhir "${sl.answer}" tidak memuat ${want}`,
               ).toBe(true);
             }
-          } else if (want === null && s === 1) {
+          } else if (s === 1) {
             // soal konseptual: penjelasan cukup kaya (bukan sekadar kunci)
             expect(plain(it.explain).length, `${g.id}: explain terlalu pendek`).toBeGreaterThanOrEqual(80);
           }
