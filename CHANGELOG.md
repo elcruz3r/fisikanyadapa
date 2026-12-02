@@ -4,6 +4,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 5B — Latihan & progres
+
+- Halaman materi kini 2 tab: **Materi** (peta subtopik, konsep, rumus, lab) dan **Latihan** (progres, bank soal, latihan acak, kuis). Bilah tab menempel, bisa dipakai dengan panah kiri/kanan, animasi pegas (mati bila gerak dikurangi), tab Latihan dirender saat pertama dibuka, posisi scroll per tab diingat. URL baru `#/<topik>/materi` dan `#/<topik>/latihan`; semua tautan lama (`/konsep`, `/rumus`, `/lab/<id>`, `/soal/<id>`, `/kuis`) tetap membuka tab dan bagian yang benar.
+- Tautan silang: kartu subtopik (Baca konsep / Latihan subtopik ini), kartu konsep (Latihan soal terkait), kartu soal (Baca konsepnya / Buka di lab / Coba soal mirip), rekomendasi kuis membuka konsep, tombol mengambang "Latihan" di HP.
+- **Latihan Acak** `#/<topik>/acak`: satu soal per layar tanpa batas, filter subtopik/level/jenis jawaban, mode Acak dan Pintar (condong ke soal yang akurasinya rendah atau lama tidak dilatih), Lewati, Tandai untuk diulang, pintasan N, penghitung sesi, tautan berbagi `#/<topik>/acak/<genId>/<seed>` yang selalu membuka soal yang sama. Semua 156 generator diberi level (Dasar–HOTS).
+- Pembahasan lengkap (Diketahui → Ditanya → Jawab → Jawaban akhir → Cek cepat → Kesalahan umum) untuk semua soal generator berhitung; soal konseptual mendapat penjelasan per pernyataan. Komponen pembahasan dipakai bersama bank soal.
+- **Progres lokal** (`src/progress/`, kunci `lf_progress` versi 1): migrasi otomatis dari penanda lama, JSON rusak dicadangkan, tetap jalan bila penyimpanan diblokir, sinkron antartab, batas ukuran. Ringkasan per subtopik di tab Latihan; lencana Benar/Salah/Ditandai dan filter status di bank soal.
+- Halaman **`#/progres`**: ringkasan per materi, runtun harian, grafik riwayat kuis, soal yang ditandai, tombol Lanjutkan, ekspor/impor (Gabungkan/Ganti) dan hapus semua dengan konfirmasi.
+- Test: setiap generator berhitung wajib punya pembahasan yang jawaban akhirnya cocok dengan kunci (termasuk angka notasi ilmiah).
+- Perbaikan: tombol "Baca konsep …" berlabel panjang di Latihan Acak membuat halaman melebar di layar 360 px; kini labelnya membungkus. Pernyataan "mulai terguling saat tan θ = …" di soal tergelincir vs terguling diperjelas.
+
 ### Fase 5 — Elastisitas
 
 - Halaman materi `#/elastisitas`: pengantar, 9 subtopik, 10 kartu konsep (termasuk tabel sifat bahan), 18 rumus.

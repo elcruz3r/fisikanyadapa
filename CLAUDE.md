@@ -22,6 +22,15 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Wajib: dark mode, responsif 360px+, keyboard accessible, prefers-reduced-motion.
 - Jangan tambah framework UI atau library chart/physics tanpa persetujuan.
 
+## Progres & id
+
+- Id soal bank dan id generator adalah kunci progres siswa: JANGAN diganti/dinomori ulang.
+  Kalau terpaksa, tambahkan pemetaan id lama → baru di migrasi progres.
+- Semua baca/tulis data siswa lewat src/progress/, jangan akses localStorage langsung.
+- Perubahan bentuk data progres = naikkan versi skema + tulis migrasi + test.
+- Generator baru wajib punya `lv`; generator numerik wajib punya `solution`.
+- Halaman materi = 2 tab (Materi: peta, konsep, rumus, lab · Latihan: progres, bank, acak, kuis).
+
 ## Alur kerja & git
 
 - Setelah tiap unit kerja: `npm run lint && npm test && npm run build`.
