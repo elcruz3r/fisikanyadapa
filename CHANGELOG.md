@@ -4,6 +4,37 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Revisi UI #4 — top bar HP rapi, mode ringkas ikon/pil, gestur lensa
+
+- **Lensa tidak terpotong.** Track tidak lagi memakai `overflow: clip`. Lensa diam = kotak item yang menyusut 3 px (bottom bar 4 px), selalu di dalam kapsul lewat clamp geometri (`lensRect(..., inset)`). Lensa terangkat naik di atas kapsul (`z-index`) dan boleh menonjol vertikal; yang di-clip hanya isi lensa. Lensa menu dropdown juga menyusut 3 px dan bayangannya tidak terpotong. Diuji dengan rect tiruan untuk item pertama dan terakhir.
+- **Tekan-tahan-geser seperti iOS** (`src/core/gesture.ts`, state machine murni + test):
+  - tekan di mana saja dalam kapsul;
+  - tahan 180 ms atau geser horizontal → lensa terangkat, getar halus, meluncur ke bawah jari, lalu mengikuti 1:1;
+  - pilihan baru terjadi saat jari diangkat; ketuk cepat tetap klik biasa;
+  - geser vertikal sebelum aktif → halaman tergulir; di baris yang bisa digulir mendatar, geser cepat = gulir dan tahan dulu = seret lensa;
+  - pointer capture saat aktif, `touchmove` dicegah setelah aktif, tanpa callout, seleksi teks, seret bawaan, atau menu konteks;
+  - berlaku di segmented, pulau link bagian, bottom bar, dan menu.
+- **Grid top bar HP.** Padding 16 px + safe area, kontrol 44 px, ikon 20 px, jarak 8 px, tanpa margin/translate manual.
+  - Mode besar 3 baris: kembali · judul · cari · tema; segmented lebar penuh; link bagian lebar penuh, ikon + teks 13 px, digulir mendatar dengan tepi memudar bila tidak muat.
+  - Pada scrollY = 0 hero berada di bawah bar.
+  - Diperiksa di 360, 390, 412, 600, 768 px (`gridIssues` + test CSS).
+- **Pulau link bagian = kaca + lensa** (komponen lensa yang sama). Lensa digerakkan scroll-spy, dan ketuk/seret melompat ke bagian. Scroll-spy ditahan selama lompatan gulir. Pembeda dari pulau utama hanya ukuran dan tint: desktop 40 px, teks 13 px, lensa aksen ±22 %. Titik penanda lama dihapus.
+- **Mode ringkas HP + transisi digerakkan gulir** (`src/core/barlayout.ts`):
+  - satu progres p mengikuti jari di rentang 40 → 140 px: teks memudar dulu, lalu lebar menyusut, lalu baris 3 naik ke baris 2;
+  - snap pegas `SPRING.bar` saat gulir berhenti; di luar rentang berlaku histeresis `nextCompact()`; lompatan terprogram langsung dipegaskan ke keadaan akhir;
+  - `--appbar-h` tetap selama gulir;
+  - ringkas: segmented dua ikon 44 px (tekan lama → tooltip kaca); link bagian lingkaran ikon, dan yang aktif = lensa melebar jadi pil ikon + teks (`pillLayout`, teks ≤ 110 px, elipsis bila sempit);
+  - reduced-motion: ganti keadaan + cross-fade 120 ms.
+- **Bottom bar HP gepeng ↔ melebar** (`src/core/bottombar.ts`):
+  - diam 48 px ikon saja; interaksi (ditekan, diseret, 1,2 s setelah dilepas, fokus keyboard) 64 px ikon + label;
+  - kapsul melebar dulu dengan pegas, label menyusul (stagger 15 ms); saat kembali, label pudar dulu;
+  - lensa 40/56 px selalu di dalam kapsul; menggulir tidak mengubah keadaan; padding konten mengikuti keadaan diam.
+- **Kaca padat** (reduced-transparency / tanpa `backdrop-filter`): lensa yang diseret menjadi permukaan terang + rim + bayangan, bukan tetap pink (gambar 06).
+- **QA.**
+  - Tangkapan layar Chrome headless: besar/ringkas × Materi/Latihan × terang/gelap × 360/390/412, plus potongan 200 % tiap kapsul, di `docs/referensi/revisi-4/hasil/` (dengan `qa.json`). Di 24 kombinasi tidak ada kontrol yang keluar padding, hero tidak tertutup, gulir pelan berakhir di p = 1, dan `--appbar-h` tetap 156 px.
+  - Gestur diuji dengan pointer event sintetis. Belum diuji langsung: HP fisik (dev server sekarang `--host`), Safari/iOS, Firefox.
+  - Lighthouse (sekali per halaman, build lokal, HP): beranda 84, materi 74, Latihan 69. Accessibility, Best Practices, dan SEO 100. Target ≥ 90 belum tercapai; TBT sudah tinggi sejak sebelum revisi ini.
+
 ### Revisi UI #3 — lensa ala iOS, dua pulau, menu cair
 
 - **Lensa tidak pernah keluar bar.** Posisi dihitung dari kotak item relatif terhadap track lalu dijepit di dalam padding kapsul (`src/core/lensmath.ts`); saat diseret melewati ujung ada resistansi karet (×0,25). Dihitung ulang saat track/item berubah ukuran, font selesai dimuat, bar berganti normal ↔ ringkas, dan jendela diubah ukurannya. Diuji dengan rect tiruan (item terakhir yang meluber tetap di dalam).

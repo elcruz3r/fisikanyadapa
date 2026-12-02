@@ -63,6 +63,17 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Status ringkas top bar = fungsi posisi gulir tab aktif saja.
 - Menu kaca tanpa scrollbar yang terlihat; tanpa latar abu-abu saat hover pada elemen kaca.
 
+## Aturan UI (revisi #4) — top bar HP
+- Grid tetap: padding 16 px, kontrol 44 px, jarak 8 px; tanpa posisi manual (margin/translate).
+- Besar: 3 baris (judul · segmented lebar penuh · link bagian lebar penuh, ikon+teks).
+- Ringkas: 2 baris; segmented ikon saja; link bagian ikon saja, yang aktif melebar jadi pil ikon+teks.
+- Pada scrollY = 0 top bar tidak boleh menutupi konten.
+- Pulau link bagian juga kaca + lensa (komponen lensa yang sama), digerakkan scroll-spy; beda dengan pulau utama hanya lewat ukuran & tint.
+- Lensa bisa tekan-tahan lalu geser dengan jari (Pointer Events + capture, touch-action: pan-y, state machine di src/core/gesture.ts).
+- Transisi top bar HP besar ↔ ringkas digerakkan progres gulir + snap spring; tidak boleh ganti instan.
+- Bottom bar HP: diam = gepeng 48 px ikon saja; interaksi = 64 px ikon+label; lensa selalu di dalam kapsul.
+- Lensa tidak pernah dipotong overflow leluhur; batas posisi lewat clamp geometri. Yang di-clip hanya isi di dalam lensa.
+
 ## Alur kerja & git
 
 - Setelah tiap unit kerja: `npm run lint && npm test && npm run build`.
