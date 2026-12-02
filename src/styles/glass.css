@@ -265,8 +265,26 @@
 .lg-mag .pill {
   background: none !important;
 }
+/* gestur tekan-tahan-geser (revisi #4 §3d): geser horizontal milik lensa, gulir vertikal
+   halaman tetap jalan; tekan lama tanpa seleksi teks, callout, atau seret bawaan */
 .lg-draggable {
   touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lg-draggable *,
+.dd-menu [role='listbox'] {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.dd-menu [role='listbox'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* baris yang bisa digulir horizontal: geser cepat = gulir baris, tahan dulu = seret lensa */
+.lg-draggable.lg-scroll-x {
+  touch-action: pan-x pan-y;
 }
 .has-lens .lg-over {
   color: var(--on);

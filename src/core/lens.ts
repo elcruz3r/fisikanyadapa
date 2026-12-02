@@ -19,6 +19,7 @@
  * bila track/item berubah ukuran, font selesai dimuat, bar berganti normal ↔ ringkas
  * (event `lg:bar`), atau transisi CSS di dalam track selesai.
  */
+import { gCancel, gMove, gStart, gTick, gUp, HOLD, type Gesture, type GestureCfg } from './gesture';
 import { glassState, refract, spring, SPRINGS } from './glass';
 import { clamp, clampWithRubberBand, lensRect, nearestIndex, relRect, type LensBox } from './lensmath';
 import { LIFT, MAGNIFY, motionNow, project, SPRING, stretch, velocityTracker, warmMotion } from './motion';
@@ -290,19 +291,35 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     place(a ? rect(a) : null, animate);
   };
 
-  /* ---- seret ---- */
-  let drag: { id: number; x0: number; y0: number; on: boolean; off: number } | null = null;
-  let suppress = 0;
+  /* ---- gestur tekan-tahan-geser (gesture.ts, revisi #4 §3d) ---- */
+  let g: Gesture | null = null;
+  let gid = -1;
+  let gcfg: GestureCfg = {};
+  let holdT: ReturnType<typeof setTimeout> | undefined;
+  /** titik lensa yang dipegang jari (px dari tepi kiri lensa) */
+  let off = 0;
+  /** x lensa yang diminta jari; saat `catching` lensa meluncur menyusul ke bawah jari */
+  let want = 0;
+  let catching = false;
+  let suppress = false;
+  let suppressT: ReturnType<typeof setTimeout> | undefined;
   let raf = 0;
   let lastMove = 0;
   const vt = velocityTracker();
   const pointerX = (clientX: number) =>
     relRect(box, { getBoundingClientRect: () => ({ left: clientX, top: 0, width: 0, height: 0 }) }).left;
 
-  /** selama diseret: regang mengikuti kecepatan, kembali bulat saat jari berhenti */
+  /** selama diseret: menyusul jari, regang mengikuti kecepatan, kembali bulat saat jari berhenti */
   const loop = () => {
     raf = 0;
     if (!dragging) return;
+    if (catching && cur) {
+      cur.x += (want - cur.x) * 0.35;
+      if (Math.abs(want - cur.x) < 0.5) {
+        cur.x = want;
+        catching = false;
+      }
+    }
     const v = performance.now() - lastMove > 60 ? 0 : vt.get();
     sx += ((still() ? 1 : stretch(v).sx) - sx) * 0.3;
     // rim specular condong ke arah gerak
@@ -311,60 +328,110 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     raf = requestAnimationFrame(loop);
   };
 
+  /** lensa mengikuti jari 1:1 (titik yang dipegang tetap di bawah jari); lewat ujung ditahan karet */
+  const follow = (px: number) => {
+    const tr = track();
+    const vis = visible();
+    const best =
+      vis[
+        nearestIndex(
+          vis.map((v) => v.r),
+          px,
+        )
+      ];
+    if (!best || !cur) return;
+    const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py, ins());
+    if (!t) return;
+    const ex = Math.max(tr.px, ins());
+    want = clampWithRubberBand(px - Math.min(off, t.w), ex, tr.w - ex - t.w);
+    cur = { ...t, x: catching ? cur.x : want };
+    paint();
+    vis.forEach((v) => v.it.classList.toggle('lg-over', v.it === best.it));
+  };
+
+  const clearHold = () => {
+    clearTimeout(holdT);
+    holdT = undefined;
+  };
+  /** gestur aktif: angkat, getar halus (bila lewat tahan), lensa meluncur ke bawah jari */
+  const begin = (held: boolean, px: number) => {
+    clearHold();
+    dragging = true;
+    try {
+      box.setPointerCapture(gid);
+    } catch {
+      /* pointer sudah dilepas */
+    }
+    anim?.cancel();
+    if (held) navigator.vibrate?.(8);
+    if (!cur) return;
+    const inside = px >= cur.x && px <= cur.x + cur.w;
+    off = inside ? px - cur.x : cur.w / 2;
+    catching = !inside && !still();
+    liftUp();
+    follow(px);
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
+  /** gestur selesai tanpa seretan (ketuk / batal sebelum aktif / gulir) */
+  const drop = () => {
+    clearHold();
+    g = null;
+    liftDown();
+  };
+  const step = (n: Gesture, px: number) => {
+    const was = g?.phase;
+    g = n;
+    if (was === 'pressed' && n.phase === 'dragging') begin(n.held, px);
+    else if (n.phase === 'scrolling' || n.phase === 'cancelled') drop();
+  };
+
   box.addEventListener(
     'pointerdown',
     (e) => {
-      if (!o.drag?.() || e.button > 0 || !cur) return;
+      if (!o.drag?.() || e.button > 0 || !cur || g) return;
       warmMotion();
+      gid = e.pointerId;
+      gcfg = { mouse: e.pointerType === 'mouse', scrollX: box.scrollWidth > box.clientWidth + 1 };
+      g = gStart(e.clientX, e.clientY, performance.now());
       const px = pointerX(e.clientX);
-      const inside = px >= cur.x && px <= cur.x + cur.w;
-      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, off: inside ? px - cur.x : cur.w / 2 };
       vt.reset();
       vt.add(px, e.timeStamp);
-      // menekan lensa langsung mengangkatnya
-      if (inside) liftUp();
+      // menekan lensa langsung mengangkatnya; di tempat lain lensa terangkat setelah ditahan
+      if (px >= cur.x && px <= cur.x + cur.w) liftUp();
+      if (!gcfg.mouse) {
+        holdT = setTimeout(() => {
+          if (g) step(gTick(g, performance.now(), gcfg), px);
+        }, HOLD);
+      }
     },
     on,
   );
   box.addEventListener(
     'pointermove',
     (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x0;
-      if (!drag.on) {
-        if (Math.abs(dx) < 8) return;
-        if (Math.abs(e.clientY - drag.y0) > Math.abs(dx)) {
-          drag = null; // gerak vertikal: biarkan halaman menggulir
-          liftDown();
-          return;
-        }
-        drag.on = dragging = true;
-        box.setPointerCapture(e.pointerId);
-        anim?.cancel();
-        liftUp();
-        if (!raf) raf = requestAnimationFrame(loop);
-      }
-      const tr = track();
+      if (!g || e.pointerId !== gid) return;
       const px = pointerX(e.clientX);
+      if (g.phase === 'pressed') step(gMove(g, e.clientX, e.clientY, performance.now(), gcfg), px);
+      if (g?.phase !== 'dragging') return;
       vt.add(px, e.timeStamp);
       lastMove = performance.now();
-      const vis = visible();
-      const best =
-        vis[
-          nearestIndex(
-            vis.map((v) => v.r),
-            px,
-          )
-        ];
-      if (!best) return;
-      const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py, ins());
-      if (!t) return;
-      // mengikuti jari 1:1 (titik yang dipegang tetap di bawah jari); lewat ujung ditahan karet
-      const off = Math.min(drag.off, t.w);
-      const ex = Math.max(tr.px, ins());
-      cur = { ...t, x: clampWithRubberBand(px - off, ex, tr.w - ex - t.w) };
-      paint();
-      vis.forEach((v) => v.it.classList.toggle('lg-over', v.it === best.it));
+      follow(px);
+    },
+    on,
+  );
+  // setelah lensa aktif: halaman & baris tidak ikut tergulir (pan-y/pan-x milik browser)
+  box.addEventListener(
+    'touchmove',
+    (e) => {
+      if (dragging && e.cancelable) e.preventDefault();
+    },
+    { passive: false, signal: ac.signal },
+  );
+  // tekan lama: tanpa menu konteks / callout di dalam bar
+  box.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (o.drag?.()) e.preventDefault();
     },
     on,
   );
@@ -400,27 +467,33 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     }
   };
   const end = (e: PointerEvent) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const was = drag.on;
-    drag = null;
-    if (!was) {
-      liftDown(); // ketukan: klik bawaan yang memilih
+    if (!g || e.pointerId !== gid) return;
+    // pelepasan capture implisit sentuhan (anak → box) bukan akhir gestur
+    if (e.type === 'lostpointercapture' && e.target !== box) return;
+    const n = e.type === 'pointerup' ? gUp(g) : gCancel(g);
+    if (!dragging) {
+      drop(); // ketukan (klik bawaan yang memilih) atau batal sebelum aktif
       return;
     }
+    g = null;
+    clearHold();
     dragging = false;
+    catching = false;
     cancelAnimationFrame(raf);
     raf = 0;
     all().forEach((it) => it.classList.remove('lg-over'));
-    // klik bawaan setelah seretan diabaikan; pilihan lewat pick()
-    suppress = performance.now() + 400;
+    // klik bawaan sesudah seretan diabaikan (tidak ada navigasi ganda); pilihan lewat pick()
+    suppress = true;
+    clearTimeout(suppressT);
+    suppressT = setTimeout(() => (suppress = false), 500);
     const v = performance.now() - lastMove > 80 ? 0 : vt.get();
     if (!cur) return fly(null, 0);
-    // lemparan: mendarat di item terdekat dari titik proyeksi
+    // lemparan: mendarat di item terdekat dari titik proyeksi; dibatalkan → kembali ke item aktif
     const vis = visible();
     const tr = track();
     const land = clamp(project(cur.x + cur.w / 2, v), tr.px, tr.w - tr.px);
     const target =
-      e.type === 'pointerup'
+      n.phase === 'drop'
         ? vis[
             nearestIndex(
               vis.map((x) => x.r),
@@ -433,7 +506,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       pending = { item: target, until: performance.now() + 900 };
       o.pick?.(target);
     }
-    fly(dest ? rect(dest) : null, v);
+    fly(dest ? rect(dest) : null, n.phase === 'drop' ? v : 0);
   };
   // tautan & gambar punya seret bawaan (drag-and-drop) yang membatalkan pointer
   box.addEventListener(
@@ -449,11 +522,11 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   box.addEventListener(
     'click',
     (e) => {
-      if (e.isTrusted && performance.now() < suppress) {
+      if (e.isTrusted && suppress) {
         e.preventDefault();
         e.stopPropagation();
       }
-      suppress = 0;
+      suppress = false;
     },
     { capture: true, signal: ac.signal },
   );
@@ -519,11 +592,18 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     ro.observe(box);
     all().forEach((it) => ro.observe(o.part?.(it) ?? it));
   };
+  // tekan lama pada tautan/gambar tidak memulai seret bawaan
+  const noNativeDrag = () => {
+    if (o.drag) box.querySelectorAll('a, img, svg').forEach((n) => n.setAttribute('draggable', 'false'));
+  };
   const mo = new MutationObserver((recs) => {
     // perubahan di dalam lensa sendiri (salinan magnifikasi) tidak dihitung
     const outside = recs.filter((r) => !el.contains(r.target) && r.target !== el);
     if (!outside.length) return;
-    if (outside.some((r) => r.type === 'childList')) observe();
+    if (outside.some((r) => r.type === 'childList')) {
+      observe();
+      noNativeDrag();
+    }
     sync(true);
   });
   mo.observe(box, {
@@ -535,6 +615,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   // posisi awal dari pengamatan pertama ResizeObserver (setelah layout frame berikutnya),
   // bukan getBoundingClientRect sinkron yang memaksa layout saat halaman sedang dibangun
   observe();
+  noNativeDrag();
   if (!ro) sync(false);
   addEventListener('resize', () => sync(false), on);
   document.addEventListener('lg:bar', () => requestAnimationFrame(() => sync(false)), on);
@@ -556,6 +637,8 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       anim?.cancel();
       stopFlight();
       cancelAnimationFrame(raf);
+      clearTimeout(holdT);
+      clearTimeout(suppressT);
       unrefract();
       el.remove();
       box.classList.remove('has-lens', 'lg-draggable');

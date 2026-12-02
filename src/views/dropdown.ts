@@ -9,6 +9,7 @@
 import { esc, onCleanup } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
 import { fade, morphDrop, morphIn, morphOut } from '../core/morph';
+import { gMove, gStart, gTick, gUp, HOLD, type Gesture } from '../core/gesture';
 
 export interface DdOption {
   value: string;
@@ -185,31 +186,66 @@ export function dropdown(o: DropdownOpts): Dropdown {
       if (li) pick(Number(li.dataset.i));
     });
     // lensa mengikuti pointer; menekan lalu menyeret di dalam menu memilih saat dilepas
-    let press: { id: number; y: number; moved: boolean } | null = null;
+    // gestur (gesture.ts, revisi #4 §3d): sentuh — geser cepat = gulir daftar, tahan dulu = seret
+    // lensa lalu pilih saat dilepas; mouse — tekan lalu seret langsung
+    let press: { id: number; g: Gesture; mouse: boolean; t?: ReturnType<typeof setTimeout> } | null = null;
     const under = (e: PointerEvent) =>
       (press ? document.elementFromPoint(e.clientX, e.clientY) : (e.target as Element))?.closest<HTMLElement>(
         '[role="option"]',
       );
-    ul.addEventListener('pointerdown', (e) => {
-      if (e.button === 0) press = { id: e.pointerId, y: e.clientY, moved: false };
-    });
-    ul.addEventListener('pointermove', (e) => {
-      if (press?.id === e.pointerId && Math.abs(e.clientY - press.y) > 6) press.moved = true;
+    const hover = (e: PointerEvent) => {
       const li = under(e);
       if (li && ul.contains(li) && Number(li.dataset.i) !== active) highlight(Number(li.dataset.i), false);
+    };
+    const release = () => {
+      clearTimeout(press?.t);
+      press = null;
+    };
+    ul.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      const mouse = e.pointerType === 'mouse';
+      const p = { id: e.pointerId, g: gStart(e.clientX, e.clientY, performance.now()), mouse };
+      press = p;
+      hover(e);
+      if (!mouse) {
+        press.t = setTimeout(() => {
+          if (press !== p) return;
+          p.g = gTick(p.g, performance.now());
+          if (p.g.held) navigator.vibrate?.(8);
+        }, HOLD);
+      }
     });
+    ul.addEventListener('pointermove', (e) => {
+      if (press?.id === e.pointerId && press.g.phase === 'pressed') {
+        press.g = gMove(press.g, e.clientX, e.clientY, performance.now(), {
+          // daftar yang tidak bisa digulir (touch-action: none): seret langsung ke segala arah
+          mouse: press.mouse || !ul.classList.contains('scrolls'),
+        });
+        if (press.g.phase === 'scrolling') return release();
+      }
+      if (!press || press.g.phase === 'dragging' || e.pointerType === 'mouse') hover(e);
+    });
+    // lensa aktif: daftar tidak ikut tergulir
+    ul.addEventListener(
+      'touchmove',
+      (e) => {
+        if (press?.g.phase === 'dragging' && e.cancelable) e.preventDefault();
+      },
+      { passive: false },
+    );
+    ul.addEventListener('contextmenu', (e) => e.preventDefault());
     ul.addEventListener('pointerup', (e) => {
       if (press?.id !== e.pointerId) return;
-      const moved = press.moved;
-      press = null;
-      if (!moved) return; // ketukan biasa: ditangani click
+      const dragged = gUp(press.g).phase === 'drop';
+      release();
+      if (!dragged) return; // ketukan biasa: ditangani click
       const li = under(e) ?? document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[role="option"]');
       if (li && ul.contains(li)) {
         e.preventDefault();
         pick(Number(li.dataset.i));
       }
     });
-    ul.addEventListener('pointercancel', () => (press = null));
+    ul.addEventListener('pointercancel', release);
     ul.addEventListener('scroll', () => edges(ul), { passive: true });
     btn.setAttribute('aria-expanded', 'true');
     place();
