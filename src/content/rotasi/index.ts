@@ -1,6 +1,6 @@
 import type { TopicContent } from '../types';
 import { MIRIP } from './mirip';
-import { INTRO, KONSEP, RUMUS, SUBS } from './konsep';
+import { INTRO, KONSEP, RUMUS, RUMUS_SUB, SUBS } from './konsep';
 import { SOAL as energi } from './soal/energi';
 import { SOAL as gelinding } from './soal/gelinding';
 import { SOAL as grafik } from './soal/grafik';
@@ -16,6 +16,7 @@ export const content: TopicContent = {
   subs: SUBS,
   konsep: KONSEP,
   rumus: RUMUS,
+  rumusSub: RUMUS_SUB,
   mirip: MIRIP,
   examples: [...torsi, ...inersia, ...kinematika, ...newton, ...gelinding, ...energi, ...momentum, ...grafik],
 };

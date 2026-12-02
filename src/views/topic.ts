@@ -13,7 +13,7 @@ import { loadTopic, type TopicBundle } from '../content';
 import { topicById, type TopicId, type TopicMeta } from '../content/topics';
 import { FORMAT_NAME, type LabDef } from '../content/types';
 import { $, $$, coalesce, esc, onCleanup, toast } from '../core/dom';
-import { icon } from '../core/icons';
+import { icon, type IconName } from '../core/icons';
 import { shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
@@ -37,7 +37,7 @@ const TAB_OF: Record<string, Tab> = {
   kuis: 'latihan',
 };
 const SECTION: Record<string, string> = {
-  konsep: '#tp-konsep',
+  konsep: '#tp-peta',
   rumus: '#tp-rumus',
   lab: '#tp-lab',
   soal: '#tp-soal',
@@ -70,11 +70,24 @@ export function update(el: HTMLElement, path: string[]): boolean {
   return true;
 }
 
+/** Kunci item accordion tabel rumus lengkap (bukan subtopik). */
+const RUMUS_ITEM = '_rumus';
+
+/** Satu item accordion: header berupa tombol, panel region yang isinya dirender saat pertama dibuka. */
+function accItem(id: string, ic: IconName, title: string, meta: string): string {
+  return `<div class="acc-item" data-acc="${id}" id="acc-${id}">
+    <h3 class="acc-h"><button type="button" id="acc-b-${id}" aria-expanded="false" aria-controls="acc-p-${id}">
+      <span class="acc-ic">${icon(ic)}</span><span class="acc-t"><b>${title}</b><span class="acc-m">${meta}</span></span><span class="acc-chev">${icon('keyboard_arrow_down')}</span>
+    </button></h3>
+    <div class="acc-p" id="acc-p-${id}" role="region" aria-labelledby="acc-b-${id}"><div class="acc-in"></div></div>
+  </div>`;
+}
+
 function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: TopicBundle): Page {
   const subName = Object.fromEntries(c.subs.map((s) => [s.id, s.name]));
   const forms = new Set(c.examples.map((e) => e.form));
   const best = progress.bestScore(t.id);
-  const konsepSubs = new Set(c.konsep.flatMap((k) => k.subs ?? []));
+  const konsepSubs = new Set(c.konsep.map((k) => k.sub));
   const labOf = (sub: string) => labs.find((l) => l.subs?.includes(sub));
   const count = (sub: string) => c.examples.filter((e) => e.sub === sub).length;
 
@@ -102,41 +115,13 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
 
   <div class="tp-panel" role="tabpanel" id="pn-materi" aria-labelledby="tab-materi">
     <section class="sec" id="tp-peta">
-      ${secHead('Peta materi', 'Subtopik', 'Baca konsep tiap subtopik, lalu latih dengan soal-soalnya.')}
-      <ul class="submap">${c.subs
-        .map(
-          (s) =>
-            `<li class="subcard"><div class="sc-h">${s.icon ? icon(s.icon) : ''}<b>${esc(s.name)}</b><span class="n">${count(s.id)} soal</span></div><div class="sc-a">${
-              konsepSubs.has(s.id)
-                ? `<button class="btn text sm" type="button" data-konsep-sub="${s.id}">${icon('menu_book')}Baca konsep</button>`
-                : ''
-            }<button class="btn tonal sm" type="button" data-latihan-sub="${s.id}">${icon('edit_note')}Latihan subtopik ini</button></div></li>`,
-        )
-        .join('')}</ul>
-    </section>
-
-    <section class="sec" id="tp-konsep">
-      ${secHead('Konsep inti', 'Pahami dulu idenya', c.konsepNote ?? 'Definisi, rumus utama, analogi translasi ↔ rotasi, contoh nyata, dan miskonsepsi yang sering muncul.')}
-      <div class="grid g2">${c.konsep
-        .map((k) => {
-          const sub = k.subs?.[0];
-          return `<article class="card kc"${k.subs ? ` data-subs="${k.subs.join(' ')}"` : ''}><div class="ic">${icon(k.icon)}</div><h3>${esc(k.title)}</h3>${rt(k.html)}${
-            sub
-              ? `<div class="kc-more"><button class="btn text sm" type="button" data-latihan-sub="${sub}">Latihan soal terkait${icon('arrow_forward')}</button></div>`
-              : ''
-          }</article>`;
-        })
-        .join('')}</div>
+      <div class="sec-h acc-head"><div><div class="eyebrow">Peta materi</div><h2>Subtopik</h2></div><p>Buka subtopik untuk membaca konsep, rumus terkait, dan lab, lalu latih dengan soal-soalnya.</p><button class="btn text sm" type="button" id="acc-all">${icon('unfold_more')}<span>Buka semua</span></button></div>
+      <div class="acc" id="acc">${c.subs.map((s) => accItem(s.id, s.icon ?? 'category', esc(s.name), `<span>${count(s.id)} soal</span><span class="acc-st" data-st="${s.id}"></span>`)).join('')}</div>
     </section>
 
     <section class="sec" id="tp-rumus">
-      ${secHead('Tabel rumus', 'Semua rumus di satu tempat', 'Besaran, simbol, rumus, satuan SI, dan dimensi.')}
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${c.rumus
-        .map(
-          (r) =>
-            `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
-        )
-        .join('')}</tbody></table></div>
+      ${secHead('Tabel rumus', 'Semua rumus di satu tempat', 'Besaran, simbol, rumus, satuan SI, dan dimensi. Rumus tiap subtopik juga ada di dalam accordion di atas.')}
+      <div class="acc">${accItem(RUMUS_ITEM, 'function', `Semua rumus (${c.rumus.length})`, `<span>Besaran, simbol, rumus, satuan SI, dimensi</span>`)}</div>
     </section>
 
     <section class="sec" id="tp-lab">
@@ -173,7 +158,6 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     </div>`;
   jumpSlot.innerHTML = `<nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
       <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
-      <a href="#tp-konsep" data-jump>${icon('lightbulb')}Konsep</a>
       <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
       <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
     </nav>
@@ -309,7 +293,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     bank = mountBank($('#bank', pn)!, c, {
       hasKonsep: (sub) => konsepSubs.has(sub),
       labFor: labOf,
-      onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
+      onKonsep: (sub) => go(href(t.id, 'konsep', sub)),
       onLab: (id) => go(href(t.id, 'lab', id)),
       mirip: (id) => c.mirip?.[id],
       onMirip: (genId) => go(href(t.id, 'acak', genId, String(randomSeed()))),
@@ -318,27 +302,116 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       topic: t.id,
       gens,
       subs: c.subs,
-      onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
+      onKonsep: (sub) => go(href(t.id, 'konsep', sub)),
     });
     mountQuiz($('#quiz', pn)!, {
       key: t.id,
       gens,
       subNames: subName,
-      onSub: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
+      onSub: (sub) => go(href(t.id, 'konsep', sub)),
     });
   };
+
+  /* ---------- accordion subtopik ---------- */
+  const panelHtml = (sub: string): string => {
+    if (sub === RUMUS_ITEM)
+      return `<a class="acc-lab" href="${href('rumus')}">${icon('print')}Ringkasan rumus ketiga materi, siap cetak${icon('arrow_forward')}</a><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${c.rumus
+        .map(
+          (r) =>
+            `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
+        )
+        .join('')}</tbody></table></div>`;
+    const ks = c.konsep.filter((k) => k.sub === sub);
+    const rows = c.rumus.filter((r) => c.rumusSub[r[0]] === sub);
+    const lab = labOf(sub);
+    return `<div class="acc-ks">${ks
+      .map(
+        (k) =>
+          `<article class="kc kc-in"><div class="ic">${icon(k.icon)}</div><h4>${esc(k.title)}</h4>${rt(k.html)}</article>`,
+      )
+      .join('')}</div>
+      ${
+        rows.length
+          ? `<div class="acc-rumus"><h4>${icon('function')}Rumus terkait</h4><div class="tbl-wrap"><table class="tbl tbl-mini"><thead><tr><th scope="col">Besaran</th><th scope="col">Rumus</th><th scope="col">Satuan</th></tr></thead><tbody>${rows
+              .map((r) => `<tr><th scope="row">${rt(r[0])}</th><td>${rt(r[2])}</td><td>${rt(r[3])}</td></tr>`)
+              .join('')}</tbody></table></div></div>`
+          : ''
+      }
+      <div class="acc-foot">
+        ${lab ? `<a class="acc-lab" href="${href(t.id, 'lab', lab.id)}" data-in>${icon('science')}Coba di lab: ${esc(lab.title)}${icon('arrow_forward')}</a>` : '<span></span>'}
+        <button class="btn tonal" type="button" data-latihan-sub="${sub}">${icon('edit_note')}Latihan soal subtopik ini (${count(sub)})${icon('arrow_forward')}</button>
+      </div>`;
+  };
+  const items = () => $$<HTMLElement>('.acc-item', el);
+  const subItems = () => items().filter((x) => x.dataset.acc !== RUMUS_ITEM);
+  const isOpen = (it: HTMLElement) => it.classList.contains('open');
+  const saveOpen = () =>
+    progress.update((d) => {
+      d.ui.open[t.id] = items()
+        .filter(isOpen)
+        .map((x) => x.dataset.acc!);
+    });
+  const paintAll = () => {
+    const all = subItems();
+    const anyClosed = all.some((x) => !isOpen(x));
+    const b = $('#acc-all', el)!;
+    b.innerHTML = `${icon(anyClosed ? 'unfold_more' : 'unfold_less')}<span>${anyClosed ? 'Buka semua' : 'Tutup semua'}</span>`;
+  };
+  const setOpen = (it: HTMLElement, open: boolean, o: { save?: boolean; reveal?: boolean } = {}) => {
+    const inner = $('.acc-in', it)!;
+    if (open && !inner.dataset.ready) {
+      inner.innerHTML = `<div class="acc-body">${panelHtml(it.dataset.acc!)}</div>`;
+      inner.dataset.ready = '1';
+    }
+    it.classList.toggle('open', open);
+    $('.acc-h button', it)!.setAttribute('aria-expanded', String(open));
+    if (o.save !== false) saveOpen();
+    paintAll();
+    if (open && o.reveal) {
+      const top = $('.acc-h', it)!.getBoundingClientRect().top;
+      if (top < appbarH() || top > window.innerHeight * 0.55) it.scrollIntoView({ block: 'start' });
+    }
+  };
+  const paintStudied = () => {
+    const st = new Set(progress.data.studied);
+    for (const s of c.subs) {
+      const ex = c.examples.filter((e) => e.sub === s.id);
+      const n = ex.filter((e) => st.has(e.id)).length;
+      const box = $(`[data-st="${s.id}"]`, el);
+      if (box) box.textContent = n ? `${n}/${ex.length} dipelajari` : '';
+    }
+  };
+  paintStudied();
+  const paintStudiedSoon = coalesce(paintStudied);
+  const offStudied = progress.on('change', paintStudiedSoon);
+  onCleanup(() => {
+    offStudied();
+    paintStudiedSoon.cancel();
+  });
+  for (const id of progress.data.ui.open[t.id] ?? []) {
+    const it = $<HTMLElement>(`.acc-item[data-acc="${CSS.escape(id)}"]`, el);
+    if (it) setOpen(it, true, { save: false });
+  }
+  paintAll();
+  $('#acc-all', el)!.addEventListener('click', () => {
+    const all = subItems();
+    const open = all.some((x) => !isOpen(x));
+    all.forEach((x) => setOpen(x, open, { save: false }));
+    saveOpen();
+  });
 
   /* ---------- navigasi di dalam halaman ---------- */
   const scrollToSel = (sel: string) => {
     $(sel, el)?.scrollIntoView({ block: 'start' });
   };
   const showKonsep = (sub: string) => {
-    const card = $$<HTMLElement>('.kc[data-subs]', el).find((k) => k.dataset.subs!.split(' ').includes(sub));
-    if (!card) return scrollToSel('#tp-konsep');
-    card.scrollIntoView({ block: 'start' });
-    card.classList.remove('flash');
-    void card.offsetWidth;
-    card.classList.add('flash');
+    const it = $<HTMLElement>(`.acc-item[data-acc="${CSS.escape(sub)}"]`, el);
+    if (!it) return scrollToSel('#tp-peta');
+    if (!isOpen(it)) setOpen(it, true);
+    it.scrollIntoView({ block: 'start' });
+    it.classList.remove('flash');
+    void it.offsetWidth;
+    it.classList.add('flash');
   };
   const practiceSub = (sub: string) => {
     go(href(t.id, 'soal'), () => {
@@ -367,9 +440,10 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       go(a.getAttribute('href')!);
       return;
     }
-    const k = target.closest<HTMLElement>('[data-konsep-sub]');
-    if (k) {
-      showKonsep(k.dataset.konsepSub!);
+    const h = target.closest<HTMLButtonElement>('.acc-h button');
+    if (h) {
+      const it = h.closest<HTMLElement>('.acc-item')!;
+      setOpen(it, !isOpen(it), { reveal: true });
       return;
     }
     const l = target.closest<HTMLElement>('[data-latihan-sub]');

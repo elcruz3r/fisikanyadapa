@@ -304,6 +304,40 @@ describe('progres: ekspor, impor, gabung, hapus', () => {
     expect(parseExport(JSON.stringify(sample())).ok).toBe(true);
   });
 
+  it('migrasi v1 → v2: data lama tetap utuh, ui.open bawaan kosong', () => {
+    const s = new MemStorage();
+    const v1 = {
+      v: 1,
+      studied: ['rotasi-torsi-01'],
+      attempts: { 'rotasi-torsi-02': { n: 2, ok: 1, last: true, t: 5 } },
+      gen: {},
+      flags: { 'rotasi-torsi-03': 7 },
+      quizHistory: [],
+      best: { rotasi: 80 },
+      ui: { tab: { rotasi: 'latihan' }, lab: {}, bank: {}, acak: {} },
+      days: ['2026-11-30'],
+    };
+    s.setItem(KEY, JSON.stringify(v1));
+    const d = createProgress(s).data;
+    expect(d.v).toBe(2);
+    expect(d.ui.open).toEqual({});
+    expect(d.studied).toEqual(['rotasi-torsi-01']);
+    expect(d.attempts['rotasi-torsi-02'].ok).toBe(1);
+    expect(d.ui.tab.rotasi).toBe('latihan');
+    expect(d.best.rotasi).toBe(80);
+    // impor file ekspor v1 juga diterima
+    const r = parseExport(JSON.stringify({ app: 'lab-fisika', progress: v1 }));
+    expect(r.ok && r.data.v).toBe(2);
+  });
+
+  it('ui.open v2 tersimpan dan dibersihkan', () => {
+    const d = normalize({
+      v: 2,
+      ui: { open: { rotasi: ['torsi', 'torsi', 3, 'inersia'], keseimbangan: 'rusak' } },
+    })!;
+    expect(d.ui.open).toEqual({ rotasi: ['torsi', 'inersia'] });
+  });
+
   it('hapus semua juga membersihkan kunci lama', () => {
     const s = new MemStorage();
     const p = createProgress(s);

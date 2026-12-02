@@ -19,7 +19,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'construction',
     title: 'Momen gaya (torsi)',
-    subs: ['torsi'],
+    sub: 'torsi',
     html: r`<p>Torsi mengukur kemampuan gaya memutar benda terhadap poros. Yang menentukan bukan hanya besar gaya, tetapi juga <b>lengan momen</b> $d$: jarak tegak lurus dari poros ke <i>garis kerja</i> gaya.</p>
     <div class="formula">$$\tau = rF\sin\theta = F\,d$$</div>
     <ul><li>$\theta$ = sudut antara vektor posisi $\vb{r}$ (poros → titik tangkap) dan gaya $\vb{F}$.</li>
@@ -31,7 +31,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'weight',
     title: 'Momen inersia',
-    subs: ['inersia'],
+    sub: 'inersia',
     html: r`<p>Momen inersia $I$ adalah "kelembaman rotasi": makin besar $I$, makin sulit benda dipercepat putarannya. $I$ bergantung pada massa, <b>cara massa tersebar</b>, dan <b>letak sumbu</b>.</p>
     <div class="formula">$$I = \sum m_i r_i^2$$ $$I = kMR^2$$</div>
     <ul><li>Cincin tipis $k = 1$, silinder pejal $k = \tfrac12$, bola pejal $k = \tfrac25$, bola berongga $k = \tfrac23$.</li>
@@ -43,7 +43,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'speed',
     title: 'Kinematika rotasi',
-    subs: ['kinematika'],
+    sub: 'kinematika',
     html: r`<p>Gerak melingkar dipelajari dengan besaran sudut. Rumusnya persis "kembaran" gerak lurus.</p>
     <div class="formula">$$\omega = \omega_0 + \alpha t$$ $$\theta = \omega_0 t + \tfrac12\alpha t^2$$ $$\omega^2 = \omega_0^2 + 2\alpha\theta$$</div>
     <ul><li>Hubungan linear–sudut: $v = \omega R$, $a_t = \alpha R$, $a_s = \omega^2 R$, $a = \sqrt{a_t^2 + a_s^2}$.</li>
@@ -54,7 +54,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'functions',
     title: 'Hukum II Newton untuk rotasi',
-    subs: ['newton'],
+    sub: 'newton',
     html: r`<p>Torsi resultan menyebabkan percepatan sudut, sama seperti gaya resultan menyebabkan percepatan linear.</p>
     <div class="formula">$$\Sigma\tau = I\alpha$$</div>
     <ul><li>Langkah katrol bermassa: (1) FBD tiap beban dan katrol, (2) $\Sigma F = ma$ untuk beban, (3) $\Sigma\tau = I\alpha$ untuk katrol, (4) tali tidak slip: $a = \alpha R$.</li>
@@ -65,7 +65,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'autorenew',
     title: 'Menggelinding',
-    subs: ['gelinding'],
+    sub: 'gelinding',
     html: r`<p>Menggelinding tanpa slip = translasi pusat massa + rotasi, dengan titik kontak sesaat diam.</p>
     <div class="formula">$$v = \omega R$$ $$a = \frac{g\sin\theta}{1+k}$$ $$f_s = \frac{k}{1+k}\,mg\sin\theta$$</div>
     <ul><li>Titik puncak bergerak $2v$, titik kontak $0$.</li>
@@ -76,7 +76,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'bolt',
     title: 'Energi dan usaha rotasi',
-    subs: ['energi'],
+    sub: 'energi',
     html: r`<p>Benda yang berputar menyimpan energi kinetik rotasi. Benda menggelinding punya dua-duanya.</p>
     <div class="formula">$$EK_\text{rot} = \tfrac12 I\omega^2$$ $$EK_\text{total} = \tfrac12 mv^2(1+k)$$</div>
     <ul><li>Usaha dan daya: $W = \tau\Delta\theta$, $P = \tau\omega$; teorema usaha–energi: $W = \Delta EK_\text{rot}$.</li>
@@ -87,7 +87,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'sports_gymnastics',
     title: 'Momentum sudut',
-    subs: ['momentum'],
+    sub: 'momentum',
     html: r`<p>Momentum sudut adalah "jumlah putaran" yang dibawa benda.</p>
     <div class="formula">$$L = I\omega = mvr_\perp$$ $$\tau\,\Delta t = \Delta L$$</div>
     <ul><li>Bila torsi luar nol, $L$ kekal: $I_1\omega_1 = I_2\omega_2$.</li>
@@ -98,7 +98,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'swap_horiz',
     title: 'Analogi translasi ↔ rotasi',
-    subs: ['grafik'],
+    sub: 'grafik',
     html: r`<p>Hampir setiap rumus rotasi punya kembaran di gerak lurus. Hafalkan satu, dapat dua.</p>
     <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Translasi</th><th>Rotasi</th></tr></thead><tbody>
     <tr><td>$s$, $v$, $a$</td><td>$\theta$, $\omega$, $\alpha$</td></tr>
@@ -142,3 +142,28 @@ export const RUMUS: RumusRow[] = [
   ['Impuls sudut', r`$\tau\Delta t$`, r`$\tau\Delta t = \Delta L$`, r`$\un{N\,m\,s}$`, r`$[M][L]^2[T]^{-1}$`],
   ['Kekekalan momentum sudut', '—', r`$I_1\omega_1 = I_2\omega_2$`, '—', '—'],
 ];
+
+/** Subtopik tiap baris tabel rumus (kunci = kolom besaran), untuk mini tabel di accordion subtopik. */
+export const RUMUS_SUB: Record<string, string> = {
+  'Momen gaya (torsi)': 'torsi',
+  'Momen kopel': 'torsi',
+  'Momen inersia partikel': 'inersia',
+  'Momen inersia benda tegar': 'inersia',
+  'Teorema sumbu sejajar': 'inersia',
+  'Jari-jari girasi': 'inersia',
+  'Kecepatan sudut': 'kinematika',
+  'Percepatan sudut': 'kinematika',
+  'GMBB sudut': 'kinematika',
+  'Kecepatan linear': 'kinematika',
+  'Percepatan tangensial': 'kinematika',
+  'Percepatan sentripetal': 'kinematika',
+  'Hukum II Newton rotasi': 'newton',
+  'Percepatan menggelinding': 'gelinding',
+  'Energi kinetik rotasi': 'energi',
+  'Energi kinetik menggelinding': 'energi',
+  'Usaha rotasi': 'energi',
+  'Daya rotasi': 'energi',
+  'Momentum sudut': 'momentum',
+  'Impuls sudut': 'momentum',
+  'Kekekalan momentum sudut': 'momentum',
+};

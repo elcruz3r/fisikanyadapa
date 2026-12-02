@@ -1445,54 +1445,209 @@ table.tbl.compact {
   width: 110px;
 }
 
-/* peta subtopik */
-.submap {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
-  gap: 10px;
+/* accordion subtopik (tab Materi) */
+.acc-head {
+  align-items: center;
 }
-.subcard {
+.acc-head > div {
+  flex: 1 1 auto;
+}
+.acc {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 14px 10px 16px;
-  border-radius: 22px;
-  background: var(--surf);
-  box-shadow: var(--shadow);
+  gap: 10px;
 }
-.sc-h {
+.acc-item {
+  background: var(--surf);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  transition: border-radius 0.35s var(--emph);
+}
+.acc-item.open {
+  border-radius: 28px;
+}
+.acc-h {
+  margin: 0;
+  font: inherit;
+}
+.acc-h button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  padding: 12px 14px 12px 12px;
+  min-height: 64px;
+  border-radius: inherit;
+  cursor: pointer;
+  color: var(--on);
 }
-.sc-h .ms {
-  color: var(--c);
+.acc-item > .acc-h button {
+  border-radius: 24px;
 }
-.sc-h b {
+.acc-h button:hover {
+  background: var(--s1);
+}
+.acc-h button:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: -3px;
+}
+.acc-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--cc);
+  color: var(--con);
+  border-radius: 14px;
+  transition: border-radius 0.35s var(--emph);
+}
+.acc-item.open .acc-ic {
+  border-radius: 50%;
+}
+.acc-t {
   flex: 1;
   min-width: 0;
-  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.sc-h .n {
+.acc-t b {
+  font-weight: 800;
+  font-size: 17px;
+}
+.acc-m {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 13px;
   color: var(--onv);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
-.sc-a {
+.acc-m a {
+  color: inherit;
+}
+.acc-st:not(:empty)::before {
+  content: '·';
+  margin-right: 12px;
+}
+.acc-chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--onv);
+  transition: transform 0.35s var(--emph);
+}
+.acc-item.open .acc-chev {
+  transform: rotate(180deg);
+}
+.acc-p {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s var(--emph),
+    visibility 0s linear 0.35s;
+}
+.acc-item.open .acc-p {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s var(--emph),
+    visibility 0s;
+}
+.acc-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.acc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 14px 16px;
+}
+.acc-ks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 12px;
+}
+.kc.kc-in {
+  background: var(--s1);
+  border-radius: 20px;
+  padding: 18px;
+  gap: 10px;
+}
+.kc.kc-in .ic {
+  width: 44px;
+  height: 44px;
+}
+.kc h4 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.acc-rumus {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acc-rumus h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--onv);
+}
+.acc-body .tbl-wrap {
+  box-shadow: none;
+  background: var(--s1);
+  border-radius: 20px;
+}
+table.tbl.tbl-mini {
+  min-width: 320px;
+}
+table.tbl tbody th {
+  background: transparent;
+  color: var(--on);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+  font-weight: 700;
+}
+.acc-foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.acc-lab {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  font-weight: 700;
+  color: var(--on);
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  border-radius: 8px;
 }
-.kc-more {
-  margin-top: auto;
-  display: flex;
-  justify-content: flex-end;
+.acc-lab .ms {
+  font-size: 20px;
+  color: var(--c);
 }
+.acc-foot .btn {
+  white-space: normal;
+  text-align: start;
+}
+.acc-item.flash,
 .kc.flash {
   animation: flash 1.6s var(--emph);
 }

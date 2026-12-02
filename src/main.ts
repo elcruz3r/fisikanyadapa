@@ -30,7 +30,6 @@ async function route(): Promise<void> {
   runCleanup();
   curMod = null;
   setChrome(v);
-  const el = $('#view')!;
   let mod;
   try {
     mod = await v.load();
@@ -40,8 +39,12 @@ async function route(): Promise<void> {
     return;
   }
   if (my !== token) return; // sudah pindah halaman lagi
+  // Wadah baru tiap halaman: listener yang dipasang halaman lama pada wadahnya ikut terbuang
+  // (sebelumnya #view dipakai ulang sehingga handler klik menumpuk antarmateri).
+  const old = $('#view')!;
+  const el = old.cloneNode(false) as HTMLElement;
+  old.replaceWith(el);
   el.className = 'content ' + v.cls;
-  el.innerHTML = '';
   const scrolled = await mod.render(el, path);
   if (my !== token) return;
   curMod = mod;

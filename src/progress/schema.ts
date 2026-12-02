@@ -1,13 +1,18 @@
 /**
- * Skema data progres siswa (versi 1) beserta fungsi murni: data kosong,
+ * Skema data progres siswa (versi 2) beserta fungsi murni: data kosong,
  * migrasi dari kunci lama, validasi/normalisasi, pemotongan ukuran, dan
  * penggabungan (merge) dua data. Tidak menyentuh localStorage.
  *
  * Id soal bank dan id generator adalah kunci di sini: jangan diganti tanpa
  * menambahkan pemetaan id lama → baru di migrasi.
+ *
+ * Riwayat versi:
+ *   1  bentuk awal (Fase 5B)
+ *   2  ui.open: subtopik yang terbuka di accordion tab Materi, per materi (revisi UI #1)
+ * Migrasi berjalan di normalize(): data versi lama dilengkapi nilai bawaan medan baru.
  */
 
-export const VERSION = 1;
+export const VERSION = 2;
 
 /** Batas ukuran (target total < 200 KB). */
 export const LIMITS = { quizHistory: 30, days: 400, flags: 500, ids: 3000 } as const;
@@ -51,6 +56,8 @@ export interface UiState {
   bank: Record<string, Record<string, unknown>>;
   /** Filter terakhir latihan acak per materi. */
   acak: Record<string, Record<string, unknown>>;
+  /** Item accordion subtopik yang terbuka per materi (v2). */
+  open: Record<string, string[]>;
   /** Tempat terakhir dibuka (hash), untuk tombol "Lanjutkan". */
   last?: string;
 }
@@ -77,7 +84,7 @@ export const emptyProgress = (): ProgressData => ({
   flags: {},
   quizHistory: [],
   best: {},
-  ui: { tab: {}, lab: {}, bank: {}, acak: {} },
+  ui: { tab: {}, lab: {}, bank: {}, acak: {}, open: {} },
   days: [],
 });
 
@@ -149,6 +156,8 @@ export function normalize(raw: unknown): ProgressData | null {
       lab: recordOf(ui.lab, (l) => (typeof l === 'string' ? l : null)),
       bank: recordOf(ui.bank, (f) => (isObj(f) ? f : null)),
       acak: recordOf(ui.acak, (f) => (isObj(f) ? f : null)),
+      // v1 → v2: medan belum ada → {}
+      open: recordOf(ui.open, (o) => (Array.isArray(o) ? [...new Set(strArr(o))].slice(0, 40) : null)),
       ...(typeof ui.last === 'string' ? { last: ui.last } : {}),
     },
     days: [...new Set(strArr(raw.days).filter((s) => DAY.test(s)))].sort(),

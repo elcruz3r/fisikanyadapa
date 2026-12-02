@@ -82,8 +82,8 @@ export interface Konsep {
   icon: IconName;
   title: string;
   html: string;
-  /** Subtopik yang dibahas kartu ini (untuk tautan "Latihan soal terkait"). */
-  subs?: string[];
+  /** Subtopik tempat kartu ini tampil (accordion subtopik di tab Materi). */
+  sub: string;
 }
 
 /** Baris tabel rumus: besaran, simbol, rumus, satuan SI, dimensi. */
@@ -98,6 +98,8 @@ export interface TopicContent {
   subs: Subtopic[];
   konsep: Konsep[];
   rumus: RumusRow[];
+  /** Subtopik tiap baris rumus, berkunci kolom besaran. */
+  rumusSub: Record<string, string>;
   examples: Example[];
   /** Soal bank → id generator dengan bentuk serupa (tombol "Coba soal mirip"). */
   mirip?: Record<string, string>;
