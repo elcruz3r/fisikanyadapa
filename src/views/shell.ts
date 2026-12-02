@@ -1,5 +1,6 @@
 /** Shell aplikasi: nav rail / bottom bar kapsul, top bar kaca mengambang, tombol tema. */
 import { $, $$ } from '../core/dom';
+import { COMPACT_LEAVE, nextCompact, type ScrollDir } from '../core/compact';
 import { adapt, refract } from '../core/glass';
 import { icon } from '../core/icons';
 import { lens } from '../core/lens';
@@ -195,6 +196,16 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   document.addEventListener('lg:hold', () => (hold = performance.now() + 1200));
   addEventListener('scrollend', () => (hold = 0), { passive: true });
   let lastY = window.scrollY;
+  /** satu-satunya jalan mengubah status ringkas: dari posisi gulir (src/core/compact.ts) */
+  const apply = (dir: ScrollDir) => {
+    const y = window.scrollY;
+    lastY = y;
+    // desktop lebar tidak pernah ringkas; jangan menyusut saat fokus keyboard ada di bar
+    if (wide.matches) return setMini(false);
+    const next = nextCompact(mini, y, dir);
+    if (next && !mini && kbFocusIn()) return;
+    setMini(next);
+  };
   window.addEventListener(
     'scroll',
     () => {
@@ -204,17 +215,14 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
         lastY = y;
         return;
       }
-      if (y < 40) setMini(false);
+      if (y < COMPACT_LEAVE) return apply('none');
       if (Math.abs(dy) < 8) return;
-      lastY = y;
-      if (wide.matches) return setMini(false);
-      // jangan menyusut saat fokus keyboard ada di bar (fokus sisa ketukan tidak dihitung)
-      if (dy > 0 && y > 80 && !kbFocusIn()) {
-        setMini(true);
-      } else if (dy < 0) setMini(false);
+      apply(dy > 0 ? 'down' : 'up');
     },
     { passive: true },
   );
+  // setelah ganti tab / rute / pulihkan gulir: hitung ulang dari posisi saja (bukan arah)
+  document.addEventListener('lg:sync', () => apply('none'));
   const kbFocusIn = () => {
     const a = document.activeElement;
     return !!a && (bar.contains(a) || rail.contains(a)) && a.matches(':focus-visible');
@@ -224,12 +232,20 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   };
   bar.addEventListener('focusin', onFocus);
   rail.addEventListener('focusin', onFocus);
-  document.addEventListener('lg:expand', () => setMini(false));
 }
 
 /** Panggil tepat sebelum gulir terprogram ke suatu bagian: top bar tidak berubah bentuk. */
 export function holdChrome(): void {
   document.dispatchEvent(new Event('lg:hold'));
+}
+
+/**
+ * Minta shell menghitung ulang status ringkas dari posisi gulir sekarang (setelah ganti tab,
+ * rute, atau gulir terprogram yang memulihkan posisi). Tidak ada kode lain yang men-set
+ * status ringkas langsung.
+ */
+export function syncChrome(): void {
+  document.dispatchEvent(new Event('lg:sync'));
 }
 
 export function setChrome(v: ViewDef): void {
@@ -238,7 +254,8 @@ export function setChrome(v: ViewDef): void {
     else b.removeAttribute('aria-current');
   });
   document.body.className = v.cls;
-  document.dispatchEvent(new Event('lg:expand'));
+  // rute baru biasanya mulai dari atas; posisi akhirnya baru pasti di frame berikutnya
+  requestAnimationFrame(syncChrome);
   const back = $('#backBtn');
   if (back) back.hidden = v.nav === 'beranda';
   const crumb = $('#crumb');

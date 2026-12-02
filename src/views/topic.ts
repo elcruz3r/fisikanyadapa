@@ -25,7 +25,7 @@ import { mountAcak, type AcakController } from './acak';
 import { mountBank, type BankController } from './bank';
 import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
-import { holdChrome } from './shell';
+import { holdChrome, syncChrome } from './shell';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -226,8 +226,14 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     if (opts.restore && prev) {
       const y = scrollOf[next];
       const top = barTop();
-      window.scrollTo({ top: y != null && y > top ? y : Math.min(window.scrollY, top) });
+      // tab yang belum dikunjungi: tepat di bawah hero (atau tetap, bila belum melewatinya).
+      // pakai posisi yang dicatat sebelum panel ditukar: setelah ditukar, halaman bisa
+      // memendek sesaat dan browser sudah menjepit scrollY
+      window.scrollTo({ top: y != null && y > top ? y : Math.min(scrollOf[prev] ?? 0, top), behavior: 'instant' });
     }
+    // gulir dipulihkan dulu, baru status ringkas dihitung ulang dari posisi itu (bukan dari
+    // arah lompatannya): Materi → Latihan → Materi selalu kembali ke bentuk bar yang sama
+    syncChrome();
     // baca posisi di frame berikutnya: tidak memaksa layout saat tab sedang dirender
     requestAnimationFrame(() => {
       updateFab();
