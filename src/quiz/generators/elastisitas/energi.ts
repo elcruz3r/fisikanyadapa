@@ -9,7 +9,7 @@ const ABCD = ['A', 'B', 'C', 'D'];
 const isCm = (x: number) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-9;
 
 export const GENS: Generator[] = [
-  gen('energi', 'energi-ep', 'Energi potensial pegas ½kx²', (g) => {
+  gen('energi', 'energi-ep', 'Energi potensial pegas ½kx²', 1, (g) => {
     const k = g.step(50, 1000, 50);
     const x = g.int(2, 20);
     const E = 0.5 * k * (x / 100) ** 2;
@@ -22,7 +22,7 @@ export const GENS: Generator[] = [
       params: { k, x },
     };
   }),
-  gen('energi', 'energi-usaha', 'Usaha menarik pegas dari x₁ ke x₂', (g) => {
+  gen('energi', 'energi-usaha', 'Usaha menarik pegas dari x₁ ke x₂', 2, (g) => {
     const k = g.step(100, 800, 50);
     const x1 = g.int(2, 10);
     const x2 = x1 + g.int(2, 10);
@@ -38,7 +38,7 @@ export const GENS: Generator[] = [
       params: { k, x1, x2 },
     };
   }),
-  gen('energi', 'energi-pelontar', 'Pelontar pegas di lantai licin', (g) => {
+  gen('energi', 'energi-pelontar', 'Pelontar pegas di lantai licin', 2, (g) => {
     const m = g.pick([0.1, 0.2, 0.25, 0.5, 1, 2]);
     const w = g.pick([10, 20, 30, 40].filter((v) => m * v * v >= 40 && m * v * v <= 3200));
     const k = m * w * w;
@@ -53,7 +53,7 @@ export const GENS: Generator[] = [
       params: { m, k, x },
     };
   }),
-  gen('energi', 'energi-jatuh', 'Benda jatuh ke pegas: kompresi maksimum', (g) => {
+  gen('energi', 'energi-jatuh', 'Benda jatuh ke pegas: kompresi maksimum', 3, (g) => {
     const draw = () => {
       const m = g.pick([0.5, 1, 2]);
       const k = g.step(100, 2000, 100);
@@ -76,7 +76,7 @@ export const GENS: Generator[] = [
       params: { m, k, h },
     };
   }),
-  gen('energi', 'energi-kasar', 'Pelontar pegas di lantai kasar', (g) => {
+  gen('energi', 'energi-kasar', 'Pelontar pegas di lantai kasar', 3, (g) => {
     const draw = () => ({
       m: g.pick([0.5, 1, 2]),
       k: g.step(100, 1000, 50),
@@ -100,7 +100,7 @@ export const GENS: Generator[] = [
       params: { m, k, x, mu },
     };
   }),
-  gen('energi', 'energi-vmaks', 'Kelajuan maksimum benda yang jatuh ke pegas', (g) => {
+  gen('energi', 'energi-vmaks', 'Kelajuan maksimum benda yang jatuh ke pegas', 4, (g) => {
     const m = g.pick([0.5, 1, 2]);
     const k = g.step(100, 1000, 100);
     const h = g.step(0.2, 2, 0.1);
@@ -115,7 +115,7 @@ export const GENS: Generator[] = [
       params: { m, k, h },
     };
   }),
-  gen('energi', 'energi-urut', 'Urutkan energi potensial empat pegas', (g) => {
+  gen('energi', 'energi-urut', 'Urutkan energi potensial empat pegas', 2, (g) => {
     const draw = () => [0, 1, 2, 3].map(() => ({ k: g.step(100, 500, 50), x: g.int(2, 12) }));
     const E = (p: { k: number; x: number }) => 0.5 * p.k * (p.x / 100) ** 2;
     const distinct = (ps: { k: number; x: number }[]) => {
@@ -146,7 +146,7 @@ export const GENS: Generator[] = [
       params: p,
     };
   }),
-  gen('energi', 'energi-faktor', 'Simpangan diubah: perubahan energi dan gaya', (g) => {
+  gen('energi', 'energi-faktor', 'Simpangan diubah: perubahan energi dan gaya', 2, (g) => {
     const f = g.pick([2, 3, 4, 0.5]);
     const c1 = g.pick([f, f * f]);
     const c2 = g.pick([f, f * f]);

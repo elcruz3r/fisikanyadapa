@@ -16,7 +16,7 @@ const URUT = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('newton', 'newton-alpha', 'Percepatan sudut dari torsi', (g) => {
+  gen('newton', 'newton-alpha', 'Percepatan sudut dari torsi', 1, (g) => {
     const p = g.int(0, 1);
     const b = PULLEYS[p];
     const M = g.step(1, 10, 0.5);
@@ -34,7 +34,7 @@ export const GENS: Generator[] = [
       params: { k: b.k, M, R, tau },
     };
   }),
-  gen('newton', 'newton-katrol', 'Katrol bermassa dengan satu beban', (g) => {
+  gen('newton', 'newton-katrol', 'Katrol bermassa dengan satu beban', 2, (g) => {
     const p = g.int(0, 1);
     const b = PULLEYS[p];
     const m = g.int(1, 6);
@@ -49,7 +49,7 @@ export const GENS: Generator[] = [
       params: { m, M, k: b.k },
     };
   }),
-  gen('newton', 'newton-atwood', 'Percepatan mesin Atwood dengan katrol bermassa', (g) => {
+  gen('newton', 'newton-atwood', 'Percepatan mesin Atwood dengan katrol bermassa', 3, (g) => {
     const p = g.int(0, 1);
     const b = PULLEYS[p];
     const m1 = g.int(1, 5);
@@ -65,7 +65,7 @@ export const GENS: Generator[] = [
       params: { m1, m2, M, k: b.k },
     };
   }),
-  gen('newton', 'newton-tegangan', 'Tegangan tali pada Atwood bermassa', (g) => {
+  gen('newton', 'newton-tegangan', 'Tegangan tali pada Atwood bermassa', 3, (g) => {
     const p = g.int(0, 1);
     const b = PULLEYS[p];
     const m1 = g.int(1, 5);
@@ -87,7 +87,7 @@ export const GENS: Generator[] = [
       params: { m1, m2, M, k: b.k, which },
     };
   }),
-  gen('newton', 'newton-meja', 'Beban di meja + katrol bermassa', (g) => {
+  gen('newton', 'newton-meja', 'Beban di meja + katrol bermassa', 3, (g) => {
     // ulangi sampai gaya penggerak cukup besar (sistem pasti bergerak)
     const draw = () => ({ m1: g.int(2, 8), m2: g.int(1, 6), mu: g.step(0, 0.4, 0.05) });
     let d = draw();
@@ -113,7 +113,7 @@ export const GENS: Generator[] = [
       params: { m1, m2, M, mu },
     };
   }),
-  gen('newton', 'newton-batang', 'Batang berengsel dilepas mendatar', (g) => {
+  gen('newton', 'newton-batang', 'Batang berengsel dilepas mendatar', 4, (g) => {
     const L = g.step(0.5, 3, 0.1);
     const m = g.step(0.5, 5, 0.5);
     const ask = g.int(0, 1); // 0: α, 1: percepatan ujung
@@ -128,7 +128,7 @@ export const GENS: Generator[] = [
       params: { L, m, ask },
     };
   }),
-  gen('newton', 'newton-bs', 'Katrol bermassa (benar–salah)', (g) => {
+  gen('newton', 'newton-bs', 'Katrol bermassa (benar–salah)', 2, (g) => {
     const p = g.int(0, 1);
     const b = PULLEYS[p];
     const other = PULLEYS[1 - p];
@@ -152,7 +152,7 @@ export const GENS: Generator[] = [
       params: { m1, m2, M, k: b.k, k2: other.k, aShown },
     };
   }),
-  gen('newton', 'newton-urut', 'Urutkan percepatan untuk berbagai katrol', (g) => {
+  gen('newton', 'newton-urut', 'Urutkan percepatan untuk berbagai katrol', 4, (g) => {
     const m1 = g.int(1, 4);
     const m2 = m1 + g.int(1, 4);
     const M = g.int(1, 4);

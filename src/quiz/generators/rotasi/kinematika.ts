@@ -4,7 +4,7 @@ import { numOptions } from '../../checker';
 import { gen, n, r } from './common';
 
 export const GENS: Generator[] = [
-  gen('kinematika', 'kin-rpm', 'Konversi rpm ↔ rad/s', (g) => {
+  gen('kinematika', 'kin-rpm', 'Konversi rpm ↔ rad/s', 1, (g) => {
     const rpm = g.step(60, 3000, 60);
     const k = rpm / 30; // ω = kπ rad/s
     const dir = g.int(0, 1);
@@ -28,7 +28,7 @@ export const GENS: Generator[] = [
       params: { dir, rpm, k },
     };
   }),
-  gen('kinematika', 'kin-gmbb', 'GMBB: ω = ω₀ + αt', (g) => {
+  gen('kinematika', 'kin-gmbb', 'GMBB: ω = ω₀ + αt', 1, (g) => {
     const t = g.int(1, 10);
     const a = g.step(0.5, 6, 0.5);
     const s = g.sign();
@@ -44,7 +44,7 @@ export const GENS: Generator[] = [
       params: { w0, al, t },
     };
   }),
-  gen('kinematika', 'kin-putaran', 'Jumlah putaran saat pengereman', (g) => {
+  gen('kinematika', 'kin-putaran', 'Jumlah putaran saat pengereman', 2, (g) => {
     const rpm = g.step(120, 1800, 60);
     const t = g.int(2, 12);
     const f0 = rpm / 60;
@@ -58,7 +58,7 @@ export const GENS: Generator[] = [
       params: { rpm, t },
     };
   }),
-  gen('kinematika', 'kin-tanpa-waktu', 'GMBB tanpa waktu: ω² = ω₀² + 2αθ', (g) => {
+  gen('kinematika', 'kin-tanpa-waktu', 'GMBB tanpa waktu: ω² = ω₀² + 2αθ', 2, (g) => {
     const w0 = g.step(0, 20, 2);
     const w = w0 + g.step(4, 30, 2);
     const th = g.step(10, 200, 10);
@@ -72,7 +72,7 @@ export const GENS: Generator[] = [
       params: { w0, w, th },
     };
   }),
-  gen('kinematika', 'kin-rantai', 'Roda dihubungkan sabuk dan roda seporos', (g) => {
+  gen('kinematika', 'kin-rantai', 'Roda dihubungkan sabuk dan roda seporos', 3, (g) => {
     const rA = g.step(5, 30, 5);
     let rB = g.step(5, 30, 5);
     if (rB === rA) rB = rA === 30 ? 10 : rA + 5;
@@ -89,7 +89,7 @@ export const GENS: Generator[] = [
       params: { rA, rB, rC, wA },
     };
   }),
-  gen('kinematika', 'kin-titik', 'Dua titik pada benda berputar (benar–salah)', (g) => {
+  gen('kinematika', 'kin-titik', 'Dua titik pada benda berputar (benar–salah)', 2, (g) => {
     const rA = g.step(10, 60, 10);
     let rB = g.step(10, 60, 10);
     if (rB === rA) rB = rA === 60 ? 30 : rA + 10;
@@ -107,7 +107,7 @@ export const GENS: Generator[] = [
       params: { rA, rB },
     };
   }),
-  gen('kinematika', 'kin-a-total', 'Percepatan total titik di tepi roda', (g) => {
+  gen('kinematika', 'kin-a-total', 'Percepatan total titik di tepi roda', 3, (g) => {
     const R = g.step(0.1, 1, 0.1);
     const w = g.step(1, 6, 0.5);
     const al = g.int(1, 10);

@@ -30,7 +30,7 @@ const SUSUN = [
 ];
 
 export const GENS: Generator[] = [
-  gen('tuas', 'tuas-kuasa', 'Gaya kuasa pada tuas', (g) => {
+  gen('tuas', 'tuas-kuasa', 'Gaya kuasa pada tuas', 1, (g) => {
     const j = g.int(1, 3);
     const w = g.step(100, 1000, 50);
     let lb: number;
@@ -58,7 +58,7 @@ export const GENS: Generator[] = [
       params: { w, lb, lk },
     };
   }),
-  gen('tuas', 'tuas-jenis', 'Jenis tuas alat sehari-hari', (g) => {
+  gen('tuas', 'tuas-jenis', 'Jenis tuas alat sehari-hari', 1, (g) => {
     let pick: number[] = [];
     let j = 1;
     for (let t = 0; t < 100; t++) {
@@ -77,7 +77,7 @@ export const GENS: Generator[] = [
       params: { j, a0: pick[0], a1: pick[1], a2: pick[2], a3: pick[3], a4: pick[4], a5: pick[5] },
     };
   }),
-  gen('tuas', 'tuas-katrol', 'Gaya pada sistem katrol', (g) => {
+  gen('tuas', 'tuas-katrol', 'Gaya pada sistem katrol', 2, (g) => {
     const w = g.step(120, 1200, 60);
     const sys = g.pick([
       { k: 1, d: 'sebuah katrol tetap' },
@@ -96,7 +96,7 @@ export const GENS: Generator[] = [
       params: { w, k: sys.k },
     };
   }),
-  gen('tuas', 'tuas-takal', 'Takal dengan blok bawah bermassa', (g) => {
+  gen('tuas', 'tuas-takal', 'Takal dengan blok bawah bermassa', 3, (g) => {
     const k = g.pick([2, 3, 4, 5, 6]);
     const w = g.step(200, 1500, 50);
     const mb = g.int(1, 8);
@@ -110,7 +110,7 @@ export const GENS: Generator[] = [
       params: { w, mb, k },
     };
   }),
-  gen('tuas', 'tuas-neraca', 'Neraca lengan tak sama: √(m₁m₂)', (g) => {
+  gen('tuas', 'tuas-neraca', 'Neraca lengan tak sama: √(m₁m₂)', 4, (g) => {
     const m = g.step(0.5, 5, 0.1);
     const q = g.pick([0.9, 0.94, 0.95, 0.96, 1.04, 1.05, 1.1]);
     const m1 = Math.round(m * q * 1000) / 1000;

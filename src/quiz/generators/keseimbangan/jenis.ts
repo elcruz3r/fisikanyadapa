@@ -24,7 +24,7 @@ const yHemi = (R: number, h: number, vol: number, cgf: number) =>
   ((2 / 3) * R ** 3 * (-3 / 8) * R + vol * R ** 2 * h * cgf * h) / ((2 / 3) * R ** 3 + vol * R ** 2 * h);
 
 export const GENS: Generator[] = [
-  gen('jenis', 'jenis-pg', 'Jenis keseimbangan (PG)', (g) => {
+  gen('jenis', 'jenis-pg', 'Jenis keseimbangan (PG)', 1, (g) => {
     const idx = g.int(0, CASES.length - 1);
     const c = CASES[idx];
     const code = c.dh > 0 ? 1 : c.dh < 0 ? 2 : 3;
@@ -38,7 +38,7 @@ export const GENS: Generator[] = [
       params: { dh: c.dh, idx },
     };
   }),
-  gen('jenis', 'jenis-sudut', 'Sudut kemiringan maksimum sebelum terguling', (g) => {
+  gen('jenis', 'jenis-sudut', 'Sudut kemiringan maksimum sebelum terguling', 3, (g) => {
     const shape = g.int(0, 1); // 0: kotak (lebar b), 1: tabung (diameter b)
     const b = g.step(0.4, 2, 0.2);
     const H = g.step(0.6, 3, 0.2);
@@ -53,7 +53,7 @@ export const GENS: Generator[] = [
       params: { b, H },
     };
   }),
-  gen('jenis', 'jenis-kerucut', 'Syarat stabil setengah bola + kerucut/silinder', (g) => {
+  gen('jenis', 'jenis-kerucut', 'Syarat stabil setengah bola + kerucut/silinder', 4, (g) => {
     const body = g.int(0, 1); // 0: kerucut, 1: silinder
     const R = g.int(2, 20);
     const hmax = body === 0 ? Math.sqrt(3) * R : R / Math.SQRT2;
@@ -66,7 +66,7 @@ export const GENS: Generator[] = [
       params: { R, body },
     };
   }),
-  gen('jenis', 'jenis-urut', 'Urutkan kestabilan benda', (g) => {
+  gen('jenis', 'jenis-urut', 'Urutkan kestabilan benda', 2, (g) => {
     const draw = () =>
       [0, 1, 2, 3].map(() => {
         const b = g.step(0.4, 2, 0.2);
@@ -93,7 +93,7 @@ export const GENS: Generator[] = [
       ),
     };
   }),
-  gen('jenis', 'jenis-bs', 'Mainan setengah bola + kerucut (benar–salah)', (g) => {
+  gen('jenis', 'jenis-bs', 'Mainan setengah bola + kerucut (benar–salah)', 4, (g) => {
     const R = g.int(3, 10);
     const f = g.pick([1, 1.2, 1.4, 2, 2.2, 2.5]);
     const h = Math.round(f * R * 10) / 10;

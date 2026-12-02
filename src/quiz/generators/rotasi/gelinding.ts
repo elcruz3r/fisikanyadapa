@@ -9,7 +9,7 @@ const G = 10;
 const RACERS = [...BODIES.map((b) => ({ name: b.name, k: b.k as number })), { name: 'balok (lintasan licin)', k: 0 }];
 
 export const GENS: Generator[] = [
-  gen('gelinding', 'gelinding-a', 'Percepatan menggelinding di bidang miring', (g) => {
+  gen('gelinding', 'gelinding-a', 'Percepatan menggelinding di bidang miring', 2, (g) => {
     const body = g.int(0, BODIES.length - 1);
     const b = BODIES[body];
     const ang = g.pick(ANGLES);
@@ -23,7 +23,7 @@ export const GENS: Generator[] = [
       params: { k: b.k, sin: ang.sin },
     };
   }),
-  gen('gelinding', 'gelinding-f', 'Gaya gesek statis saat menggelinding', (g) => {
+  gen('gelinding', 'gelinding-f', 'Gaya gesek statis saat menggelinding', 3, (g) => {
     const body = g.int(0, BODIES.length - 1);
     const b = BODIES[body];
     const ang = g.pick(ANGLES);
@@ -39,7 +39,7 @@ export const GENS: Generator[] = [
       params: { m, k: b.k, sin: ang.sin, cos: ang.cos },
     };
   }),
-  gen('gelinding', 'gelinding-mu', 'Koefisien gesek minimum agar tidak slip', (g) => {
+  gen('gelinding', 'gelinding-mu', 'Koefisien gesek minimum agar tidak slip', 3, (g) => {
     const body = g.int(0, BODIES.length - 1);
     const b = BODIES[body];
     const ang = g.pick(ANGLES);
@@ -53,7 +53,7 @@ export const GENS: Generator[] = [
       params: { k: b.k, sin: ang.sin, cos: ang.cos },
     };
   }),
-  gen('gelinding', 'gelinding-waktu', 'Waktu tempuh menggelinding', (g) => {
+  gen('gelinding', 'gelinding-waktu', 'Waktu tempuh menggelinding', 3, (g) => {
     const body = g.int(0, BODIES.length - 1);
     const b = BODIES[body];
     const ang = g.pick(ANGLES);
@@ -69,7 +69,7 @@ export const GENS: Generator[] = [
       params: { k: b.k, sin: ang.sin, L },
     };
   }),
-  gen('gelinding', 'gelinding-tarik', 'Silinder ditarik gaya mendatar', (g) => {
+  gen('gelinding', 'gelinding-tarik', 'Silinder ditarik gaya mendatar', 4, (g) => {
     const body = g.int(0, 2);
     const b = BODIES[body];
     const m = g.int(1, 10);
@@ -87,7 +87,7 @@ export const GENS: Generator[] = [
       params: { m, F, k: b.k, top },
     };
   }),
-  gen('gelinding', 'gelinding-titik', 'Kecepatan titik-titik roda (benar–salah)', (g) => {
+  gen('gelinding', 'gelinding-titik', 'Kecepatan titik-titik roda (benar–salah)', 3, (g) => {
     const v = g.step(2, 20, 1);
     const Rcm = g.step(10, 50, 5);
     const R = Rcm / 100;
@@ -109,7 +109,7 @@ export const GENS: Generator[] = [
       params: { v, R, sW, sTop, sFront },
     };
   }),
-  gen('gelinding', 'gelinding-balapan', 'Urutan balapan di bidang miring', (g) => {
+  gen('gelinding', 'gelinding-balapan', 'Urutan balapan di bidang miring', 4, (g) => {
     const order = g.shuffle([0, 1, 2, 3, 4]);
     const ang = g.pick(ANGLES);
     const L = g.step(2, 10, 1);
@@ -124,7 +124,7 @@ export const GENS: Generator[] = [
       params: { L, sin: ang.sin, p0: order[0], p1: order[1], p2: order[2], p3: order[3], p4: order[4] },
     };
   }),
-  gen('gelinding', 'gelinding-slip', 'Benda mana yang tidak slip', (g) => {
+  gen('gelinding', 'gelinding-slip', 'Benda mana yang tidak slip', 4, (g) => {
     const angs = ANGLES.filter((x) => x.deg <= 45);
     // hindari μ yang terlalu dekat dengan nilai batas, dan pastikan ada benda yang slip maupun tidak
     const draw = () => {

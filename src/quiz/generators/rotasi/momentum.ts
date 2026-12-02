@@ -4,7 +4,7 @@ import { numOptions } from '../../checker';
 import { ANGLES, gen, n, r } from './common';
 
 export const GENS: Generator[] = [
-  gen('momentum', 'momentum-skater', 'Penari menarik lengan', (g) => {
+  gen('momentum', 'momentum-skater', 'Penari menarik lengan', 2, (g) => {
     const I2 = g.step(0.8, 3, 0.1);
     const f = g.pick([2, 2.5, 3, 4]);
     const I1 = Math.round(I2 * f * 100) / 100;
@@ -19,7 +19,7 @@ export const GENS: Generator[] = [
       params: { I1, w1, I2 },
     };
   }),
-  gen('momentum', 'momentum-kopling', 'Dua piringan digabung', (g) => {
+  gen('momentum', 'momentum-kopling', 'Dua piringan digabung', 2, (g) => {
     const IA = g.step(0.1, 0.6, 0.05);
     const IB = g.step(0.1, 0.6, 0.05);
     const wA = g.step(10, 40, 2);
@@ -40,7 +40,7 @@ export const GENS: Generator[] = [
       params: { IA, wA, IB, wB },
     };
   }),
-  gen('momentum', 'momentum-jatuh', 'Benda dijatuhkan ke piringan berputar', (g) => {
+  gen('momentum', 'momentum-jatuh', 'Benda dijatuhkan ke piringan berputar', 3, (g) => {
     const I0 = g.step(0.1, 1, 0.05);
     const w0 = g.step(5, 30, 1);
     const m = g.step(0.1, 1, 0.1);
@@ -55,7 +55,7 @@ export const GENS: Generator[] = [
       params: { I0, w0, m, r: rr },
     };
   }),
-  gen('momentum', 'momentum-impuls', 'Impuls sudut: waktu berhenti', (g) => {
+  gen('momentum', 'momentum-impuls', 'Impuls sudut: waktu berhenti', 2, (g) => {
     const I = g.step(0.01, 0.5, 0.01);
     const w0 = g.step(20, 300, 10);
     const tau = g.step(0.5, 5, 0.5);
@@ -69,7 +69,7 @@ export const GENS: Generator[] = [
       params: { I, w0, tau },
     };
   }),
-  gen('momentum', 'momentum-partikel', 'Momentum sudut partikel', (g) => {
+  gen('momentum', 'momentum-partikel', 'Momentum sudut partikel', 1, (g) => {
     const m = g.step(0.1, 3, 0.1);
     const v = g.step(1, 20, 1);
     const rr = g.step(0.5, 5, 0.5);
@@ -84,7 +84,7 @@ export const GENS: Generator[] = [
       params: { m, v, r: rr, sin: a.sin },
     };
   }),
-  gen('momentum', 'momentum-bs', 'Kekekalan momentum sudut (benar–salah)', (g) => {
+  gen('momentum', 'momentum-bs', 'Kekekalan momentum sudut (benar–salah)', 2, (g) => {
     const pullIn = g.sign() > 0;
     return {
       kind: 'bs',

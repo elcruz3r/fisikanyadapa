@@ -28,7 +28,7 @@ const KEADAAN = [
 const arahA = (s: number) => (s > 0 ? 'ke atas' : 'ke bawah');
 
 export const GENS: Generator[] = [
-  gen('khusus', 'khusus-vertikal', 'Pegas vertikal berbeban: panjang akhir', (g) => {
+  gen('khusus', 'khusus-vertikal', 'Pegas vertikal berbeban: panjang akhir', 2, (g) => {
     const m = g.step(0.1, 2, 0.1);
     const k = g.step(50, 500, 25);
     const L0 = g.int(10, 30);
@@ -43,7 +43,7 @@ export const GENS: Generator[] = [
       params: { m, k, L0 },
     };
   }),
-  gen('khusus', 'khusus-miring', 'Pegas di bidang miring licin', (g) => {
+  gen('khusus', 'khusus-miring', 'Pegas di bidang miring licin', 2, (g) => {
     const m = g.step(0.5, 5, 0.5);
     const k = g.step(100, 1000, 50);
     const a = g.pick(ANGLES);
@@ -57,7 +57,7 @@ export const GENS: Generator[] = [
       params: { m, k, sin: a.sin },
     };
   }),
-  gen('khusus', 'khusus-lift', 'Pegas dalam lift dipercepat', (g) => {
+  gen('khusus', 'khusus-lift', 'Pegas dalam lift dipercepat', 3, (g) => {
     const m = g.step(0.5, 3, 0.5);
     const k = g.step(100, 500, 50);
     const a = g.step(1, 4, 0.5);
@@ -73,7 +73,7 @@ export const GENS: Generator[] = [
       params: { m, k, a, s },
     };
   }),
-  gen('khusus', 'khusus-neraca', 'Bacaan neraca pegas di lift', (g) => {
+  gen('khusus', 'khusus-neraca', 'Bacaan neraca pegas di lift', 3, (g) => {
     const m = g.step(1, 10, 0.5);
     const a = g.step(0.5, 3, 0.5);
     const tetap = g.int(0, 4) === 0;
@@ -94,7 +94,7 @@ export const GENS: Generator[] = [
       params: { m, a, s },
     };
   }),
-  gen('khusus', 'khusus-lebih-berat', 'Kapan neraca menunjukkan lebih dari berat', (g) => {
+  gen('khusus', 'khusus-lebih-berat', 'Kapan neraca menunjukkan lebih dari berat', 3, (g) => {
     let pick = g.shuffle(KEADAAN.map((_, i) => i)).slice(0, 5);
     const want = g.sign();
     const count = (p: number[]) => p.filter((i) => KEADAAN[i].s === want).length;
@@ -110,7 +110,7 @@ export const GENS: Generator[] = [
       params: { want, o0: pick[0], o1: pick[1], o2: pick[2], o3: pick[3], o4: pick[4] },
     };
   }),
-  gen('khusus', 'khusus-dua-beban', 'Dua beban dan dua pegas digantung', (g) => {
+  gen('khusus', 'khusus-dua-beban', 'Dua beban dan dua pegas digantung', 3, (g) => {
     const k1 = g.step(100, 500, 50);
     const k2 = g.step(100, 500, 50);
     const m1 = g.step(0.5, 3, 0.5);

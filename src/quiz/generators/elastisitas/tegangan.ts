@@ -20,7 +20,7 @@ const GPa = (pa: number) => pa / 1e9;
 const fac = (x: number) => (x >= 1 ? n(x) : r`\tfrac{1}{${n(1 / x)}}`);
 
 export const GENS: Generator[] = [
-  gen('tegangan', 'tegangan-sigma', 'Tegangan kawat σ = F/A', (g) => {
+  gen('tegangan', 'tegangan-sigma', 'Tegangan kawat σ = F/A', 1, (g) => {
     const d = g.pick([1, 1.5, 2, 2.5, 3]);
     // beban dibatasi agar σ ≤ batas elastis baja (2,5 × 10⁸ Pa, pendekatan)
     const mmax = Math.floor((bahan('baja').luluh! * luasMm(d)) / G / 5) * 5;
@@ -36,7 +36,7 @@ export const GENS: Generator[] = [
       params: { F, d },
     };
   }),
-  gen('tegangan', 'tegangan-modulus', 'Modulus Young dari data tarik', (g) => {
+  gen('tegangan', 'tegangan-modulus', 'Modulus Young dari data tarik', 2, (g) => {
     const b = g.pick(LOGAM);
     const A = g.pick([1, 2, 4, 5]);
     const L0 = g.pick([1, 1.5, 2, 2.5, 3]);
@@ -53,7 +53,7 @@ export const GENS: Generator[] = [
       params: { F, L0, A, dL },
     };
   }),
-  gen('tegangan', 'tegangan-dl', 'Pertambahan panjang ΔL = FL₀/(AE)', (g) => {
+  gen('tegangan', 'tegangan-dl', 'Pertambahan panjang ΔL = FL₀/(AE)', 2, (g) => {
     const b = g.pick(LOGAM);
     const d = g.pick([0.5, 1, 1.5, 2]);
     const L0 = g.pick([1.5, 2, 2.5, 3, 4]);
@@ -69,7 +69,7 @@ export const GENS: Generator[] = [
       params: { F, L0, d, E: GPa(b.E) },
     };
   }),
-  gen('tegangan', 'tegangan-dmin', 'Diameter minimum agar tetap elastis', (g) => {
+  gen('tegangan', 'tegangan-dmin', 'Diameter minimum agar tetap elastis', 3, (g) => {
     const b = g.pick(LOGAM);
     const m = g.step(20, 500, 10);
     const F = m * G;
@@ -83,7 +83,7 @@ export const GENS: Generator[] = [
       params: { F, sy: b.luluh! / 1e6 },
     };
   }),
-  gen('tegangan', 'tegangan-bebanmaks', 'Beban maksimum dari tegangan patah', (g) => {
+  gen('tegangan', 'tegangan-bebanmaks', 'Beban maksimum dari tegangan patah', 2, (g) => {
     const b = g.pick(PATAH);
     const d = g.pick([0.5, 1, 1.5, 2, 3]);
     const mmax = (b.patah * luasMm(d)) / G;
@@ -96,7 +96,7 @@ export const GENS: Generator[] = [
       params: { sp: b.patah / 1e6, d },
     };
   }),
-  gen('tegangan', 'tegangan-rasio', 'Perbandingan pertambahan panjang dua kawat', (g) => {
+  gen('tegangan', 'tegangan-rasio', 'Perbandingan pertambahan panjang dua kawat', 3, (g) => {
     let nL = 1;
     let nd = 1;
     let nE = 1;
@@ -121,7 +121,7 @@ export const GENS: Generator[] = [
       params: { nL, nd, nE },
     };
   }),
-  gen('tegangan', 'tegangan-bs', 'Pengaruh ukuran kawat (benar–salah)', (g) => {
+  gen('tegangan', 'tegangan-bs', 'Pengaruh ukuran kawat (benar–salah)', 2, (g) => {
     const v = g.int(0, 2); // 0: panjang, 1: diameter, 2: gaya
     const k = g.pick([2, 3]);
     const what = ['panjang awal kawat', 'diameter kawat', 'gaya tarik'][v];
@@ -151,7 +151,7 @@ export const GENS: Generator[] = [
       params: { v, k, c1, c2, c3, c4 },
     };
   }),
-  gen('tegangan', 'tegangan-urut', 'Urutkan pertambahan panjang kawat', (g) => {
+  gen('tegangan', 'tegangan-urut', 'Urutkan pertambahan panjang kawat', 3, (g) => {
     const draw = () =>
       [0, 1, 2, 3].map(() => {
         const b = g.pick(LOGAM);

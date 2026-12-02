@@ -6,7 +6,7 @@ import { gen, n, r } from './common';
 const NEQ = r`\neq`;
 
 export const GENS: Generator[] = [
-  gen('syarat', 'syarat-bs', 'Syarat keseimbangan (benar–salah)', (g) => {
+  gen('syarat', 'syarat-bs', 'Syarat keseimbangan (benar–salah)', 1, (g) => {
     // 0: ΣF = 0, Στ = 0 · 1: hanya ΣF = 0 · 2: hanya Στ = 0 · 3: keduanya tidak nol
     const mode = g.int(0, 3);
     const zF = mode <= 1;
@@ -28,7 +28,7 @@ export const GENS: Generator[] = [
       params: { F, T },
     };
   }),
-  gen('syarat', 'syarat-penyeimbang', 'Letak gaya penyeimbang pada batang', (g) => {
+  gen('syarat', 'syarat-penyeimbang', 'Letak gaya penyeimbang pada batang', 2, (g) => {
     const L = g.int(4, 10);
     const x1 = g.int(0, L - 2);
     const x2 = g.int(x1 + 1, L);
@@ -45,7 +45,7 @@ export const GENS: Generator[] = [
       params: { L, x1, x2, F1, F2 },
     };
   }),
-  gen('syarat', 'syarat-poros', 'Memilih poros: gaya normal penyangga', (g) => {
+  gen('syarat', 'syarat-poros', 'Memilih poros: gaya normal penyangga', 2, (g) => {
     const L = g.int(3, 8);
     let a = g.int(1, L - 1);
     if (2 * a === L) a = a + 1 < L ? a + 1 : a - 1;
@@ -68,7 +68,7 @@ export const GENS: Generator[] = [
       params: { L, a, W, P, ask },
     };
   }),
-  gen('syarat', 'syarat-pgk', 'Memeriksa ΣF dan Στ pada batang (PG kompleks)', (g) => {
+  gen('syarat', 'syarat-pgk', 'Memeriksa ΣF dan Στ pada batang (PG kompleks)', 3, (g) => {
     const L = 4;
     const a = g.int(1, 3);
     const F2 = g.step(40, 200, 40);
@@ -111,7 +111,7 @@ export const GENS: Generator[] = [
       params: { L, a, F1, F2, F3 },
     };
   }),
-  gen('syarat', 'syarat-kopel', 'Momen kopel terhadap titik sembarang', (g) => {
+  gen('syarat', 'syarat-kopel', 'Momen kopel terhadap titik sembarang', 3, (g) => {
     const F = g.step(10, 100, 5);
     const d = g.step(0.2, 2, 0.1);
     const x0 = g.step(0.1, 1.5, 0.1);

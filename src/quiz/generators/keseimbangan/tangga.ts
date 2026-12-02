@@ -8,7 +8,7 @@ const G = 10;
 const LADDER = ANGLES;
 
 export const GENS: Generator[] = [
-  gen('tangga', 'tangga-mu', 'Koefisien gesek lantai minimum', (g) => {
+  gen('tangga', 'tangga-mu', 'Koefisien gesek lantai minimum', 3, (g) => {
     const a = g.pick(LADDER);
     const L = g.step(3, 8, 0.5);
     const m = g.step(5, 25, 5);
@@ -22,7 +22,7 @@ export const GENS: Generator[] = [
       params: { sin: a.sin, cos: a.cos, L, m },
     };
   }),
-  gen('tangga', 'tangga-sudut', 'Sudut minimum tangga', (g) => {
+  gen('tangga', 'tangga-sudut', 'Sudut minimum tangga', 3, (g) => {
     const mu = g.step(0.25, 1, 0.05);
     const tan = 1 / (2 * mu);
     const wrong = [1 / mu, 2 * mu, mu, 1 / (4 * mu)].filter((v) => Math.abs(v / tan - 1) > 0.05);
@@ -35,7 +35,7 @@ export const GENS: Generator[] = [
       params: { mu },
     };
   }),
-  gen('tangga', 'tangga-orang', 'Posisi orang maksimum di tangga', (g) => {
+  gen('tangga', 'tangga-orang', 'Posisi orang maksimum di tangga', 4, (g) => {
     const draw = () => {
       const a = g.pick(LADDER.filter((x) => x.deg >= 45));
       const L = g.int(3, 6);
@@ -62,7 +62,7 @@ export const GENS: Generator[] = [
       params: { L, sin: a.sin, cos: a.cos, mt, mo, mu },
     };
   }),
-  gen('tangga', 'tangga-dinding', 'Gaya normal dinding pada tangga', (g) => {
+  gen('tangga', 'tangga-dinding', 'Gaya normal dinding pada tangga', 3, (g) => {
     const a = g.pick(LADDER);
     const m = g.step(10, 40, 5);
     const w = m * G;
@@ -77,7 +77,7 @@ export const GENS: Generator[] = [
       params: { m, sin: a.sin, cos: a.cos },
     };
   }),
-  gen('tangga', 'tangga-bs', 'Gaya-gaya pada tangga (benar–salah)', (g) => {
+  gen('tangga', 'tangga-bs', 'Gaya-gaya pada tangga (benar–salah)', 2, (g) => {
     const a = g.pick(LADDER);
     const m = g.step(10, 30, 5);
     const w = m * G;

@@ -42,7 +42,7 @@ const PERNYATAAN: [string, string][] = [
 ];
 
 export const GENS: Generator[] = [
-  gen('kurva', 'kurva-modulus', 'Modulus Young dari kemiringan grafik', (g) => {
+  gen('kurva', 'kurva-modulus', 'Modulus Young dari kemiringan grafik', 2, (g) => {
     const i = g.pick(LOGAM);
     const b = BAHAN[i];
     const EG = b.E / 1e9; // MPa per 10⁻³
@@ -58,7 +58,7 @@ export const GENS: Generator[] = [
       params: { i, eps, sig },
     };
   }),
-  gen('kurva', 'kurva-istilah', 'Istilah pada grafik tegangan–regangan', (g) => {
+  gen('kurva', 'kurva-istilah', 'Istilah pada grafik tegangan–regangan', 1, (g) => {
     const k = g.int(0, ISTILAH.length - 1);
     const others = g.shuffle(ISTILAH.map((_, j) => j).filter((j) => j !== k)).slice(0, 3);
     const idx = [k, ...others];
@@ -76,7 +76,7 @@ export const GENS: Generator[] = [
       params: { k, ans: o.ans[0] },
     };
   }),
-  gen('kurva', 'kurva-plastis', 'Perpanjangan permanen setelah beban dilepas', (g) => {
+  gen('kurva', 'kurva-plastis', 'Perpanjangan permanen setelah beban dilepas', 3, (g) => {
     const i = g.pick(LOGAM);
     const b = BAHAN[i];
     const EG = b.E / 1e9;
@@ -95,7 +95,7 @@ export const GENS: Generator[] = [
       params: { L0, eps, sig, E: EG },
     };
   }),
-  gen('kurva', 'kurva-bs', 'Pernyataan tentang grafik σ–ε (benar–salah)', (g) => {
+  gen('kurva', 'kurva-bs', 'Pernyataan tentang grafik σ–ε (benar–salah)', 2, (g) => {
     const pick = g.shuffle(PERNYATAAN.map((_, j) => j)).slice(0, 4);
     let ver = pick.map(() => (g.sign() > 0 ? 0 : 1));
     // campuran benar dan salah
@@ -114,7 +114,7 @@ export const GENS: Generator[] = [
       ),
     };
   }),
-  gen('kurva', 'kurva-bandingkan', 'Membandingkan bahan dari grafik (PG kompleks)', (g) => {
+  gen('kurva', 'kurva-bandingkan', 'Membandingkan bahan dari grafik (PG kompleks)', 3, (g) => {
     const draw = () =>
       [0, 1, 2].map(() => ({
         E: g.step(20, 200, 10), // GPa (kemiringan)
@@ -163,7 +163,7 @@ export const GENS: Generator[] = [
       ),
     };
   }),
-  gen('kurva', 'kurva-fdl', 'Modulus Young dari grafik F–ΔL', (g) => {
+  gen('kurva', 'kurva-fdl', 'Modulus Young dari grafik F–ΔL', 3, (g) => {
     const i = g.pick(LOGAM);
     const b = BAHAN[i];
     const A = g.pick([1, 2, 4]); // mm²

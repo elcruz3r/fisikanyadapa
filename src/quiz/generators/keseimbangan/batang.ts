@@ -6,7 +6,7 @@ import { gen, n, r } from './common';
 const G = 10;
 
 export const GENS: Generator[] = [
-  gen('batang', 'batang-normal', 'Gaya normal dua penyangga', (g) => {
+  gen('batang', 'batang-normal', 'Gaya normal dua penyangga', 2, (g) => {
     const L = g.int(3, 6);
     const mp = g.step(10, 40, 5);
     const mb = g.step(20, 80, 5);
@@ -29,7 +29,7 @@ export const GENS: Generator[] = [
       params: { L, mp, mb, x, which },
     };
   }),
-  gen('batang', 'batang-jungkat', 'Posisi anak pada jungkat-jungkit', (g) => {
+  gen('batang', 'batang-jungkat', 'Posisi anak pada jungkat-jungkit', 1, (g) => {
     const m1 = g.step(20, 50, 5);
     let m2 = g.step(20, 60, 5);
     if (m2 === m1) m2 = m1 + 5;
@@ -44,7 +44,7 @@ export const GENS: Generator[] = [
       params: { m1, m2, x1 },
     };
   }),
-  gen('batang', 'batang-berjalan', 'Orang berjalan di papan: mulai terangkat', (g) => {
+  gen('batang', 'batang-berjalan', 'Orang berjalan di papan: mulai terangkat', 3, (g) => {
     const draw = () => {
       const L = g.pick([4, 5, 6, 8]);
       const o = g.step(1, L / 2 - 0.5, 0.5);
@@ -68,7 +68,7 @@ export const GENS: Generator[] = [
       params: { L, o, mp, mo },
     };
   }),
-  gen('batang', 'batang-menonjol', 'Papan menonjol keluar meja', (g) => {
+  gen('batang', 'batang-menonjol', 'Papan menonjol keluar meja', 3, (g) => {
     const draw = () => {
       const L = g.step(2, 5, 0.5);
       const a = g.step(0.5, L / 2 - 0.25, 0.25);
@@ -90,7 +90,7 @@ export const GENS: Generator[] = [
       params: { L, a, M, m },
     };
   }),
-  gen('batang', 'batang-pernyataan', 'Pernyataan gaya normal penyangga (B–S)', (g) => {
+  gen('batang', 'batang-pernyataan', 'Pernyataan gaya normal penyangga (B–S)', 2, (g) => {
     const L = g.int(3, 6);
     const mp = g.step(10, 40, 5);
     const mb = g.step(20, 80, 5);
@@ -115,7 +115,7 @@ export const GENS: Generator[] = [
       params: { L, mp, mb, x, shown },
     };
   }),
-  gen('batang', 'batang-urut', 'Urutkan gaya normal untuk beberapa posisi beban', (g) => {
+  gen('batang', 'batang-urut', 'Urutkan gaya normal untuk beberapa posisi beban', 3, (g) => {
     const L = g.int(4, 6);
     const mp = g.step(10, 30, 5);
     const draw = () => [0, 1, 2, 3].map(() => ({ m: g.step(20, 80, 10), x: g.step(0.5, L - 0.5, 0.5) }));

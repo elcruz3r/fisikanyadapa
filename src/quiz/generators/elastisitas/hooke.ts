@@ -6,7 +6,7 @@ import { BAHAN, gen, n, r } from './common';
 const G = 10;
 
 export const GENS: Generator[] = [
-  gen('hooke', 'hooke-dx', 'Pertambahan panjang dari F = kΔx', (g) => {
+  gen('hooke', 'hooke-dx', 'Pertambahan panjang dari F = kΔx', 1, (g) => {
     const k = g.step(100, 800, 50);
     const F = g.step(5, 60, 5);
     const dx = (F / k) * 100; // cm
@@ -19,7 +19,7 @@ export const GENS: Generator[] = [
       params: { k, F },
     };
   }),
-  gen('hooke', 'hooke-grafik', 'Konstanta pegas dari titik pada grafik F–Δx', (g) => {
+  gen('hooke', 'hooke-grafik', 'Konstanta pegas dari titik pada grafik F–Δx', 1, (g) => {
     const k = g.step(50, 600, 25);
     const dx = g.int(2, 10); // cm
     const F = (k * dx) / 100;
@@ -32,7 +32,7 @@ export const GENS: Generator[] = [
       params: { F, dx },
     };
   }),
-  gen('hooke', 'hooke-kawat', 'Kawat sebagai pegas, k = EA/L₀', (g) => {
+  gen('hooke', 'hooke-kawat', 'Kawat sebagai pegas, k = EA/L₀', 3, (g) => {
     const b = g.pick(BAHAN.filter((x) => ['baja', 'tembaga', 'aluminium', 'kuningan'].includes(x.id)));
     const A = g.step(0.5, 4, 0.5); // mm²
     const L = g.step(0.5, 4, 0.5); // m
@@ -46,7 +46,7 @@ export const GENS: Generator[] = [
       params: { E: b.E, A, L },
     };
   }),
-  gen('hooke', 'hooke-panjang', 'Panjang akhir pegas', (g) => {
+  gen('hooke', 'hooke-panjang', 'Panjang akhir pegas', 1, (g) => {
     const L0 = g.step(10, 40, 5); // cm
     const k = g.step(100, 500, 50);
     const m = g.step(0.2, 3, 0.2);
@@ -61,7 +61,7 @@ export const GENS: Generator[] = [
       params: { L0, k, m },
     };
   }),
-  gen('hooke', 'hooke-konversi', 'Konversi N/cm → N/m lalu hitung gaya', (g) => {
+  gen('hooke', 'hooke-konversi', 'Konversi N/cm → N/m lalu hitung gaya', 2, (g) => {
     const kc = g.step(0.5, 8, 0.5); // N/cm
     const dmm = g.step(5, 60, 5); // mm
     const F = kc * 100 * (dmm / 1000);
@@ -74,7 +74,7 @@ export const GENS: Generator[] = [
       params: { kc, dmm },
     };
   }),
-  gen('hooke', 'hooke-bs', 'Membandingkan dua pegas (benar–salah)', (g) => {
+  gen('hooke', 'hooke-bs', 'Membandingkan dua pegas (benar–salah)', 2, (g) => {
     const kA = g.step(100, 600, 50);
     let kB = g.step(100, 600, 50);
     while (kA === kB) kB = g.step(100, 600, 50);

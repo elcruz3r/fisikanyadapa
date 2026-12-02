@@ -14,7 +14,7 @@ const RUANG = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('titikberat', 'titikberat-partikel', 'Titik berat sistem partikel', (g) => {
+  gen('titikberat', 'titikberat-partikel', 'Titik berat sistem partikel', 1, (g) => {
     let m = [1, 1, 1];
     let x = [0, 0, 0];
     let y = [0, 0, 0];
@@ -42,7 +42,7 @@ export const GENS: Generator[] = [
       params: { m0: m[0], m1: m[1], m2: m[2], x0: x[0], x1: x[1], x2: x[2], y0: y[0], y1: y[1], y2: y[2], axis },
     };
   }),
-  gen('titikberat', 'titikberat-kawat', 'Titik berat rangka kawat L atau U', (g) => {
+  gen('titikberat', 'titikberat-kawat', 'Titik berat rangka kawat L atau U', 2, (g) => {
     const U = g.int(0, 1);
     if (!U) {
       // kawat L: a cm sepanjang sumbu x, b cm sepanjang sumbu y, sudut di O; tanya x0
@@ -72,7 +72,7 @@ export const GENS: Generator[] = [
       params: { U, a, b },
     };
   }),
-  gen('titikberat', 'titikberat-bidang-lt', 'Bidang gabungan bentuk L atau T', (g) => {
+  gen('titikberat', 'titikberat-bidang-lt', 'Bidang gabungan bentuk L atau T', 2, (g) => {
     const T = g.int(0, 1);
     if (!T) {
       // L: batang tegak a × H (x 0..a), kaki a..W × 0..b; tanya x0 atau y0
@@ -116,7 +116,7 @@ export const GENS: Generator[] = [
       params: { T, a, b, H, W, axis },
     };
   }),
-  gen('titikberat', 'titikberat-berlubang', 'Bidang berlubang', (g) => {
+  gen('titikberat', 'titikberat-berlubang', 'Bidang berlubang', 3, (g) => {
     const S = 2 * g.int(4, 8);
     const a = g.int(2, Math.floor(S / 3));
     const circ = g.int(0, 1);
@@ -148,7 +148,7 @@ export const GENS: Generator[] = [
       params: { S, a, circ, axis, px, py },
     };
   }),
-  gen('titikberat', 'titikberat-rumah', 'Persegi dengan segitiga atau setengah lingkaran di atasnya', (g) => {
+  gen('titikberat', 'titikberat-rumah', 'Persegi dengan segitiga atau setengah lingkaran di atasnya', 3, (g) => {
     const s = 2 * g.int(3, 10);
     const semi = g.int(0, 1);
     const t = semi ? s / 2 : g.int(2, 15);
@@ -168,7 +168,7 @@ export const GENS: Generator[] = [
       params: { s, semi, t },
     };
   }),
-  gen('titikberat', 'titikberat-ruang', 'Bangun ruang gabungan', (g) => {
+  gen('titikberat', 'titikberat-ruang', 'Bangun ruang gabungan', 3, (g) => {
     // 0: silinder + kerucut di atas, 1: silinder + setengah bola di atas, 2: setengah bola di bawah + silinder di atas
     const type = g.int(0, 2);
     const R = g.int(2, 8);
@@ -212,7 +212,7 @@ export const GENS: Generator[] = [
       params: { type, R, H, h },
     };
   }),
-  gen('titikberat', 'titikberat-urut', 'Urutkan tinggi titik berat bangun ruang', (g) => {
+  gen('titikberat', 'titikberat-urut', 'Urutkan tinggi titik berat bangun ruang', 4, (g) => {
     let ts: number[] = [];
     let hs: number[] = [];
     let ys: number[] = [];

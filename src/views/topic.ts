@@ -1,12 +1,13 @@
 /**
  * Halaman materi (dipakai ketiga materi): hero + dua tab.
  *   Materi  : peta subtopik → konsep → rumus → lab
- *   Latihan : ringkasan progres → bank soal → kuis (dirender saat pertama dibuka)
+ *   Latihan : ringkasan progres → bank soal → latihan acak → kuis (dirender saat pertama dibuka)
  *
  * URL (tautan lama tetap jalan):
  *   #/rotasi                  tab terakhir (bawaan Materi)
  *   #/rotasi/materi           #/rotasi/konsep · #/rotasi/rumus · #/rotasi/lab/<id>
  *   #/rotasi/latihan          #/rotasi/soal · #/rotasi/soal/<id> · #/rotasi/kuis
+ *                             #/rotasi/acak · #/rotasi/acak/<genId>/<seed>
  */
 import { loadTopic, type TopicBundle } from '../content';
 import { topicById, type TopicId, type TopicMeta } from '../content/topics';
@@ -18,6 +19,7 @@ import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
 import { progress } from '../progress';
 import { href, parseHash } from '../router';
+import { mountAcak, type AcakController } from './acak';
 import { mountBank, type BankController } from './bank';
 import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
@@ -112,6 +114,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     <nav class="jump" aria-label="Bagian tab Latihan" data-for="latihan" hidden>
       <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
       <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
+      <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
       <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
     </nav>
   </div>
@@ -257,6 +260,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
 
   /* ---------- tab Latihan (dirender malas) ---------- */
   let bank: BankController | null = null;
+  let acak: AcakController | null = null;
   const ensureLatihan = () => {
     if (bank) return;
     const pn = $('#pn-latihan', el)!;
@@ -268,6 +272,10 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     <section class="sec" id="tp-soal">
       ${secHead('Bank soal', 'Semua bentuk soal', `${c.examples.length} contoh dengan pembahasan lengkap gaya buku: Diketahui → Ditanya → Gambar → Jawab → Jawaban akhir → Cek cepat. Format: ${[...forms].map((f) => FORMAT_NAME[f]).join(', ')}.`)}
       <div id="bank"></div>
+    </section>
+    <section class="sec" id="tp-acak">
+      ${secHead('Latihan acak', 'Satu soal, angka baru setiap kali', `${gens.length} jenis soal dengan angka acak, tanpa batas. Pilih subtopik dan level, periksa jawaban, lalu lanjut dengan soal baru (tombol N).`)}
+      <div id="acak"></div>
     </section>
     <section class="sec" id="tp-kuis">
       ${secHead('Kuis', `Uji pemahaman ${esc(t.short.toLowerCase())}`, 'Soal dibuat acak dari generator. Jawaban diperiksa otomatis dengan toleransi ±1%.')}
@@ -293,6 +301,12 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       labFor: labOf,
       onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
       onLab: (id) => go(href(t.id, 'lab', id)),
+    });
+    acak = mountAcak($('#acak', pn)!, {
+      topic: t.id,
+      gens,
+      subs: c.subs,
+      onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
     });
     mountQuiz($('#quiz', pn)!, {
       key: t.id,
@@ -362,6 +376,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       return true;
     }
     if (kind === 'lab' && id) selectLab(id);
+    if (kind === 'acak' && id && !acak?.open(id, Number(path[3]))) toast('Soal pada tautan ini tidak ditemukan.');
     const sec = SECTION[kind ?? ''];
     if (sec) {
       scrollToSel(sec);

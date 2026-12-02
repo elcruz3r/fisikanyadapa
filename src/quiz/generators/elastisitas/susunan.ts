@@ -20,7 +20,7 @@ const SUSUNAN = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('susunan', 'susunan-seri', 'Konstanta pengganti dua pegas seri', (g) => {
+  gen('susunan', 'susunan-seri', 'Konstanta pengganti dua pegas seri', 1, (g) => {
     const k1 = g.step(100, 900, 50);
     const k2 = g.step(100, 900, 50);
     const ks = seri(k1, k2);
@@ -33,7 +33,7 @@ export const GENS: Generator[] = [
       params: { k1, k2 },
     };
   }),
-  gen('susunan', 'susunan-paralel', 'Pertambahan panjang dua pegas paralel', (g) => {
+  gen('susunan', 'susunan-paralel', 'Pertambahan panjang dua pegas paralel', 2, (g) => {
     const k1 = g.step(100, 600, 50);
     const k2 = g.step(100, 600, 50);
     const m = g.step(0.5, 6, 0.5);
@@ -47,7 +47,7 @@ export const GENS: Generator[] = [
       params: { k1, k2, m },
     };
   }),
-  gen('susunan', 'susunan-campuran', 'Campuran: paralel lalu seri', (g) => {
+  gen('susunan', 'susunan-campuran', 'Campuran: paralel lalu seri', 2, (g) => {
     const k1 = g.step(100, 400, 50);
     const k2 = g.step(100, 400, 50);
     const k3 = g.step(100, 900, 100);
@@ -61,7 +61,7 @@ export const GENS: Generator[] = [
       params: { k1, k2, k3 },
     };
   }),
-  gen('susunan', 'susunan-potong', 'Pegas dipotong (dan disusun paralel)', (g) => {
+  gen('susunan', 'susunan-potong', 'Pegas dipotong (dan disusun paralel)', 3, (g) => {
     const k = g.step(50, 400, 50);
     const nn = g.int(2, 5);
     const par = g.int(0, 1);
@@ -79,7 +79,7 @@ export const GENS: Generator[] = [
       params: { k, n: nn, par },
     };
   }),
-  gen('susunan', 'susunan-dx-seri', 'Pertambahan panjang satu pegas dalam susunan seri', (g) => {
+  gen('susunan', 'susunan-dx-seri', 'Pertambahan panjang satu pegas dalam susunan seri', 3, (g) => {
     const k1 = g.step(100, 500, 50);
     let k2 = g.step(100, 500, 50);
     while (k2 === k1) k2 = g.step(100, 500, 50);
@@ -94,7 +94,7 @@ export const GENS: Generator[] = [
       params: { k1, k2, m },
     };
   }),
-  gen('susunan', 'susunan-urut', 'Urutkan konstanta pengganti susunan pegas identik', (g) => {
+  gen('susunan', 'susunan-urut', 'Urutkan konstanta pengganti susunan pegas identik', 3, (g) => {
     const k = g.step(100, 600, 100);
     const ids = g.shuffle(SUSUNAN.map((_, i) => i)).slice(0, 4);
     const vals = ids.map((i) => SUSUNAN[i].f * k);
@@ -110,7 +110,7 @@ export const GENS: Generator[] = [
       params: p,
     };
   }),
-  gen('susunan', 'susunan-multi', 'Sifat susunan seri (PG kompleks)', (g) => {
+  gen('susunan', 'susunan-multi', 'Sifat susunan seri (PG kompleks)', 3, (g) => {
     const k1 = g.step(100, 600, 100);
     let k2 = g.step(100, 600, 100);
     while (k2 === k1) k2 = g.step(100, 600, 100);

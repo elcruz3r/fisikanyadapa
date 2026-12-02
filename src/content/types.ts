@@ -145,5 +145,7 @@ export interface Generator {
   topic: TopicId;
   sub: string;
   name: string;
+  /** Level: 1 Dasar, 2 Menengah, 3 Lanjut, 4 HOTS (filter latihan acak). */
+  lv: Level;
   make(r: import('../quiz/rng').Rng): GenItem;
 }

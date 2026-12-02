@@ -8,7 +8,7 @@ const G = 10;
 const ROPE = ANGLES.filter((a) => a.deg !== 45);
 
 export const GENS: Generator[] = [
-  gen('engsel', 'engsel-tali', 'Tegangan tali batang berengsel', (g) => {
+  gen('engsel', 'engsel-tali', 'Tegangan tali batang berengsel', 2, (g) => {
     const L = g.step(1, 5, 0.5);
     const mb = g.step(2, 20, 2);
     const m = g.step(5, 40, 5);
@@ -23,7 +23,7 @@ export const GENS: Generator[] = [
       params: { L, mb, m, sin: a.sin, cos: a.cos },
     };
   }),
-  gen('engsel', 'engsel-gaya', 'Besar gaya engsel', (g) => {
+  gen('engsel', 'engsel-gaya', 'Besar gaya engsel', 3, (g) => {
     const L = g.step(1, 5, 0.5);
     const mb = g.step(2, 20, 2);
     const m = g.step(5, 40, 5);
@@ -43,7 +43,7 @@ export const GENS: Generator[] = [
       params: { L, mb, m, sin: a.sin, cos: a.cos },
     };
   }),
-  gen('engsel', 'engsel-bisep', 'Gaya otot bisep', (g) => {
+  gen('engsel', 'engsel-bisep', 'Gaya otot bisep', 2, (g) => {
     const dF = g.step(0.03, 0.06, 0.01);
     const ml = g.step(1, 2.5, 0.5);
     const dl = g.step(0.12, 0.18, 0.01);
@@ -60,7 +60,7 @@ export const GENS: Generator[] = [
       params: { dF, ml, dl, mb, db },
     };
   }),
-  gen('engsel', 'engsel-tmax', 'Posisi beban terjauh sebelum tali putus', (g) => {
+  gen('engsel', 'engsel-tmax', 'Posisi beban terjauh sebelum tali putus', 3, (g) => {
     const draw = () => {
       const L = g.int(2, 5);
       const mb = g.step(4, 12, 2);
@@ -84,7 +84,7 @@ export const GENS: Generator[] = [
       params: { L, mb, m, sin: a.sin, Tm },
     };
   }),
-  gen('engsel', 'engsel-pintu', 'Gaya mendatar engsel pintu', (g) => {
+  gen('engsel', 'engsel-pintu', 'Gaya mendatar engsel pintu', 3, (g) => {
     const b = g.step(0.7, 1, 0.1);
     const m = g.step(15, 40, 1);
     const h = g.step(1.2, 1.9, 0.1);
@@ -98,7 +98,7 @@ export const GENS: Generator[] = [
       params: { b, m, h },
     };
   }),
-  gen('engsel', 'engsel-pernyataan', 'Arah gaya engsel (B–S)', (g) => {
+  gen('engsel', 'engsel-pernyataan', 'Arah gaya engsel (B–S)', 3, (g) => {
     const half = g.int(0, 1); // 1: tali diikat di tengah batang, 0: di ujung
     const light = g.int(0, 1); // 1: batang ringan
     const a = g.pick(ROPE);
@@ -125,7 +125,7 @@ export const GENS: Generator[] = [
       params: { half, light, mb, m, sin: a.sin },
     };
   }),
-  gen('engsel', 'engsel-sudut-aman', 'Sudut tali yang aman (PG kompleks)', (g) => {
+  gen('engsel', 'engsel-sudut-aman', 'Sudut tali yang aman (PG kompleks)', 4, (g) => {
     const draw = () => {
       const mb = g.step(4, 20, 2);
       const m = g.step(10, 40, 5);

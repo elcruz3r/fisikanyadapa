@@ -38,6 +38,12 @@ function run(all: Generator[], topic: string) {
       expect(new Set(ids).size).toBe(ids.length);
       for (const id of ids) expect(INDEP[id], `rumus independen untuk ${id}`).toBeTypeOf('function');
     });
+    it('setiap generator punya level 1–4, dan tiap subtopik punya lebih dari satu level', () => {
+      for (const g of all) expect([1, 2, 3, 4], `${g.id} lv`).toContain(g.lv);
+      const per = new Map<string, Set<number>>();
+      all.forEach((g) => per.set(g.sub, (per.get(g.sub) ?? new Set()).add(g.lv)));
+      for (const [sub, lvs] of per) expect(lvs.size, `${sub}: variasi level`).toBeGreaterThan(1);
+    });
     for (const g of all) {
       it(`${g.id}: 500 soal acak valid`, () => {
         for (let s = 1; s <= 500; s++) {

@@ -6,7 +6,7 @@ import { ANGLES, gen, n, r } from './common';
 const G = 10;
 
 export const GENS: Generator[] = [
-  gen('partikel', 'partikel-simetris', 'Dua tali simetris', (g) => {
+  gen('partikel', 'partikel-simetris', 'Dua tali simetris', 2, (g) => {
     const m = g.step(1, 10, 0.5);
     const w = m * G;
     const a = g.pick(ANGLES);
@@ -22,7 +22,7 @@ export const GENS: Generator[] = [
       params: { w, sin: a.sin, cos: a.cos, ref },
     };
   }),
-  gen('partikel', 'partikel-horizontal', 'Tali mendatar dan tali miring', (g) => {
+  gen('partikel', 'partikel-horizontal', 'Tali mendatar dan tali miring', 2, (g) => {
     const w = g.step(20, 200, 10);
     const a = g.pick(ANGLES);
     const ask = g.int(0, 1); // 0: tali miring, 1: tali mendatar
@@ -39,7 +39,7 @@ export const GENS: Generator[] = [
       params: { w, sin: a.sin, cos: a.cos, ask },
     };
   }),
-  gen('partikel', 'partikel-lami', 'Aturan Lami tiga tali', (g) => {
+  gen('partikel', 'partikel-lami', 'Aturan Lami tiga tali', 3, (g) => {
     const w = g.step(50, 300, 10);
     const A = g.pick(ANGLES);
     const B = g.pick(ANGLES);
@@ -59,7 +59,7 @@ export const GENS: Generator[] = [
       params: { w, sa: A.sin, ca: A.cos, sb: B.sin, cb: B.cos, ask },
     };
   }),
-  gen('partikel', 'partikel-miring', 'Balok di bidang miring licin ditahan tali', (g) => {
+  gen('partikel', 'partikel-miring', 'Balok di bidang miring licin ditahan tali', 2, (g) => {
     const m = g.int(1, 10);
     const w = m * G;
     const a = g.pick(ANGLES);
@@ -80,7 +80,7 @@ export const GENS: Generator[] = [
       params: { w, sin: a.sin, cos: a.cos, mode, ask },
     };
   }),
-  gen('partikel', 'partikel-urut', 'Urutkan tegangan tali simetris', (g) => {
+  gen('partikel', 'partikel-urut', 'Urutkan tegangan tali simetris', 3, (g) => {
     const degs = g.shuffle([0, 30, 37, 45, 53, 60]).slice(0, 4);
     const w = g.step(20, 200, 20);
     const ans = degs.map((_, i) => i).sort((i, j) => degs[j] - degs[i]);

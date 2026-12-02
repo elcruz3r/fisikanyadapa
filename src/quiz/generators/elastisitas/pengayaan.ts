@@ -8,7 +8,7 @@ const g = 10;
 const MUAI = ['baja', 'besi', 'tembaga', 'kuningan', 'aluminium'] as const;
 
 export const GENS: Generator[] = [
-  gen('pengayaan', 'pengayaan-geser', 'Modulus geser', (g_) => {
+  gen('pengayaan', 'pengayaan-geser', 'Modulus geser', 3, (g_) => {
     const s = g_.step(10, 30, 5); // sisi permukaan (cm)
     const h = g_.int(2, 6); // tebal (cm)
     const F = g_.step(500, 5000, 500);
@@ -26,7 +26,7 @@ export const GENS: Generator[] = [
       params: { s, h, F, dx },
     };
   }),
-  gen('pengayaan', 'pengayaan-bulk', 'Modulus bulk: penyusutan air di kedalaman', (g_) => {
+  gen('pengayaan', 'pengayaan-bulk', 'Modulus bulk: penyusutan air di kedalaman', 3, (g_) => {
     const d = g_.step(200, 4000, 200); // kedalaman (m)
     const V = g_.int(1, 10); // liter
     const dp = 1000 * g * d;
@@ -40,7 +40,7 @@ export const GENS: Generator[] = [
       params: { d, V },
     };
   }),
-  gen('pengayaan', 'pengayaan-termal', 'Tegangan termal batang dijepit', (g_) => {
+  gen('pengayaan', 'pengayaan-termal', 'Tegangan termal batang dijepit', 4, (g_) => {
     const b = bahan(g_.pick(MUAI));
     const T1 = g_.step(20, 30, 5);
     const dT = g_.step(10, 40, 5);
@@ -62,7 +62,7 @@ export const GENS: Generator[] = [
       params: { E: b.E, alpha: b.alpha!, T1, T2 },
     };
   }),
-  gen('pengayaan', 'pengayaan-poisson', 'Rasio Poisson: penyusutan diameter kawat', (g_) => {
+  gen('pengayaan', 'pengayaan-poisson', 'Rasio Poisson: penyusutan diameter kawat', 3, (g_) => {
     const baja = bahan('baja');
     const d = g_.step(1, 4, 0.5); // mm
     const m = g_.step(20, 200, 10); // kg

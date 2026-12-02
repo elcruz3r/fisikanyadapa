@@ -6,7 +6,7 @@ import { BODIES, gen, n, r } from './common';
 const ROLLERS = [...BODIES.map((b) => ({ name: b.name, k: b.k })), { name: 'balok meluncur licin', k: 0 }];
 
 export const GENS: Generator[] = [
-  gen('grafik', 'grafik-luas-omega', 'Grafik ω–t: sudut = luas', (g) => {
+  gen('grafik', 'grafik-luas-omega', 'Grafik ω–t: sudut = luas', 2, (g) => {
     const w = g.step(4, 20, 2);
     const t1 = g.int(1, 5);
     const t2 = g.int(2, 8);
@@ -21,7 +21,7 @@ export const GENS: Generator[] = [
       params: { w, t1, t2, t3 },
     };
   }),
-  gen('grafik', 'grafik-tau-t', 'Grafik τ–t: luas = ΔL', (g) => {
+  gen('grafik', 'grafik-tau-t', 'Grafik τ–t: luas = ΔL', 2, (g) => {
     const tau = g.step(2, 12, 1);
     const t1 = g.int(1, 4);
     const t2 = g.int(1, 6);
@@ -38,7 +38,7 @@ export const GENS: Generator[] = [
       params: { tau, t1, t2, t3, I },
     };
   }),
-  gen('grafik', 'grafik-urut-alpha', 'Urutkan α untuk torsi sama', (g) => {
+  gen('grafik', 'grafik-urut-alpha', 'Urutkan α untuk torsi sama', 3, (g) => {
     const items = g.shuffle(BODIES);
     const p: Record<string, number> = {};
     items.forEach((it, i) => (p['k' + i] = it.k));
@@ -52,7 +52,7 @@ export const GENS: Generator[] = [
       params: p,
     };
   }),
-  gen('grafik', 'grafik-lebih-cepat', 'Benda yang tiba lebih dulu', (g) => {
+  gen('grafik', 'grafik-lebih-cepat', 'Benda yang tiba lebih dulu', 4, (g) => {
     const ref = g.pick(BODIES.filter((b) => b.k >= 0.5));
     const opts = g.shuffle(ROLLERS.filter((b) => b.name !== ref.name));
     const p: Record<string, number> = { kref: ref.k };
@@ -67,7 +67,7 @@ export const GENS: Generator[] = [
       params: p,
     };
   }),
-  gen('grafik', 'grafik-theta', 'Grafik θ–t parabola: menentukan α', (g) => {
+  gen('grafik', 'grafik-theta', 'Grafik θ–t parabola: menentukan α', 3, (g) => {
     const w0 = g.int(0, 6);
     const a = g.int(1, 6);
     const t1 = g.int(1, 3);

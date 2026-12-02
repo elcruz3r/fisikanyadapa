@@ -4,7 +4,7 @@ import { numOptions } from '../../checker';
 import { ANGLES, gen, n, r } from './common';
 
 export const GENS: Generator[] = [
-  gen('torsi', 'torsi-tegak', 'Torsi gaya tegak lurus', (g) => {
+  gen('torsi', 'torsi-tegak', 'Torsi gaya tegak lurus', 1, (g) => {
     const rr = g.step(0.1, 0.6, 0.05);
     const F = g.step(10, 120, 5);
     const tau = rr * F;
@@ -17,7 +17,7 @@ export const GENS: Generator[] = [
       params: { r: rr, F },
     };
   }),
-  gen('torsi', 'torsi-sudut', 'Torsi gaya bersudut', (g) => {
+  gen('torsi', 'torsi-sudut', 'Torsi gaya bersudut', 1, (g) => {
     const rr = g.step(0.2, 1.5, 0.1);
     const F = g.step(10, 100, 10);
     const a = g.pick(ANGLES);
@@ -31,7 +31,7 @@ export const GENS: Generator[] = [
       params: { r: rr, F, sin: a.sin },
     };
   }),
-  gen('torsi', 'torsi-resultan', 'Torsi resultan pada batang', (g) => {
+  gen('torsi', 'torsi-resultan', 'Torsi resultan pada batang', 2, (g) => {
     const L = g.int(3, 6);
     const x1 = g.int(1, L - 1);
     const F1 = g.step(10, 40, 5);
@@ -50,7 +50,7 @@ export const GENS: Generator[] = [
       params: { L, x1, F1, F2, s1, s2 },
     };
   }),
-  gen('torsi', 'torsi-setimbang', 'Gaya agar torsi resultan nol', (g) => {
+  gen('torsi', 'torsi-setimbang', 'Gaya agar torsi resultan nol', 2, (g) => {
     const r1 = g.step(0.5, 2, 0.1);
     const r2 = g.step(0.5, 2, 0.1);
     const F1 = g.step(20, 200, 10);
@@ -64,7 +64,7 @@ export const GENS: Generator[] = [
       params: { F1, r1, r2 },
     };
   }),
-  gen('torsi', 'torsi-arah', 'Arah torsi (benar–salah)', (g) => {
+  gen('torsi', 'torsi-arah', 'Arah torsi (benar–salah)', 2, (g) => {
     const up = g.sign() > 0;
     const right = g.sign() > 0;
     // torsi + (berlawanan jarum jam) bila gaya ke atas di kanan atau ke bawah di kiri

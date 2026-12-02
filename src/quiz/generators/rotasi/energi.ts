@@ -9,7 +9,7 @@ const G = 10;
 const ROLLERS = [...BODIES.map((b) => ({ name: b.name, k: b.k })), { name: 'balok meluncur licin', k: 0 }];
 
 export const GENS: Generator[] = [
-  gen('energi', 'energi-ek-rot', 'Energi kinetik rotasi', (g) => {
+  gen('energi', 'energi-ek-rot', 'Energi kinetik rotasi', 1, (g) => {
     const b = g.pick(BODIES);
     const M = g.step(1, 10, 0.5);
     const R = g.step(0.1, 0.6, 0.05);
@@ -25,7 +25,7 @@ export const GENS: Generator[] = [
       params: { M, R, w, k: b.k },
     };
   }),
-  gen('energi', 'energi-miring', 'Kelajuan di dasar bidang miring', (g) => {
+  gen('energi', 'energi-miring', 'Kelajuan di dasar bidang miring', 3, (g) => {
     const b = g.pick(BODIES);
     const h = g.step(0.5, 5, 0.1);
     const v = Math.sqrt((2 * G * h) / (1 + b.k));
@@ -45,7 +45,7 @@ export const GENS: Generator[] = [
       params: { h, k: b.k },
     };
   }),
-  gen('energi', 'energi-daya', 'Daya rotasi P = τω', (g) => {
+  gen('energi', 'energi-daya', 'Daya rotasi P = τω', 1, (g) => {
     const tau = g.step(2, 50, 1);
     const rpm = g.step(300, 3000, 100);
     const w = (rpm * 2 * Math.PI) / 60;
@@ -59,7 +59,7 @@ export const GENS: Generator[] = [
       params: { tau, rpm },
     };
   }),
-  gen('energi', 'energi-katrol', 'Katrol bermassa: metode energi', (g) => {
+  gen('energi', 'energi-katrol', 'Katrol bermassa: metode energi', 3, (g) => {
     const m = g.step(0.5, 5, 0.5);
     const M = g.step(1, 8, 0.5);
     const h = g.step(0.5, 3, 0.1);
@@ -73,7 +73,7 @@ export const GENS: Generator[] = [
       params: { m, M, h },
     };
   }),
-  gen('energi', 'energi-urut-v', 'Urutkan kelajuan di dasar bidang miring', (g) => {
+  gen('energi', 'energi-urut-v', 'Urutkan kelajuan di dasar bidang miring', 4, (g) => {
     const items = g.shuffle(ROLLERS);
     const p: Record<string, number> = {};
     items.forEach((it, i) => (p['k' + i] = it.k));

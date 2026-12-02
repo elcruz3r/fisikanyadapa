@@ -15,7 +15,7 @@ const STEPS = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('guling', 'guling-tinggi', 'Tinggi titik dorong maksimum', (g) => {
+  gen('guling', 'guling-tinggi', 'Tinggi titik dorong maksimum', 3, (g) => {
     const b = g.step(0.4, 1.2, 0.1);
     const mu = g.step(0.25, 0.8, 0.05);
     const m = g.step(20, 80, 10);
@@ -30,7 +30,7 @@ export const GENS: Generator[] = [
       params: { b, mu, m },
     };
   }),
-  gen('guling', 'guling-bidang', 'Terguling atau tergelincir di bidang miring', (g) => {
+  gen('guling', 'guling-bidang', 'Terguling atau tergelincir di bidang miring', 3, (g) => {
     let b = 20;
     let h = 40;
     let mu = 0.6;
@@ -56,7 +56,7 @@ export const GENS: Generator[] = [
       params: { b, h, mu, X },
     };
   }),
-  gen('guling', 'guling-gaya', 'Gaya minimum menggulingkan kotak', (g) => {
+  gen('guling', 'guling-gaya', 'Gaya minimum menggulingkan kotak', 3, (g) => {
     const m = g.step(20, 100, 10);
     const b = g.step(0.4, 1, 0.1);
     const h = g.step(Math.round(b * 10 + 2) / 10, 2, 0.2);
@@ -70,7 +70,7 @@ export const GENS: Generator[] = [
       params: { m, b, h },
     };
   }),
-  gen('guling', 'guling-roda', 'Roda menaiki anak tangga', (g) => {
+  gen('guling', 'guling-roda', 'Roda menaiki anak tangga', 4, (g) => {
     const [R0, h0, d0, k0] = g.pick(STEPS);
     const s = g.pick([0.04, 0.05, 0.06, 0.08]);
     const R = R0 * s;
@@ -87,7 +87,7 @@ export const GENS: Generator[] = [
       params: { m, R, h },
     };
   }),
-  gen('guling', 'guling-urut', 'Urutan kotak paling mudah terguling', (g) => {
+  gen('guling', 'guling-urut', 'Urutan kotak paling mudah terguling', 4, (g) => {
     const names = ['A', 'B', 'C', 'D'];
     let boxes: { b: number; h: number }[] = [];
     for (let t = 0; t < 300; t++) {

@@ -1,5 +1,5 @@
 /** Helper bersama generator kuis Dinamika Rotasi. */
-import type { Generator, GenItem } from '../../../content/types';
+import type { Generator, GenItem, Level } from '../../../content/types';
 import { fmtTex } from '../../../core/units';
 import type { Rng } from '../../rng';
 
@@ -26,10 +26,12 @@ export const BODIES = [
 ] as const;
 
 export type Make = (r: Rng) => GenItem;
-export const gen = (sub: string, id: string, name: string, make: Make): Generator => ({
+/** gen(subtopik, id, nama, level 1–4, pembuat soal) */
+export const gen = (sub: string, id: string, name: string, lv: Level, make: Make): Generator => ({
   id: 'rot-' + id,
   topic: 'rotasi',
   sub,
   name,
+  lv,
   make,
 });

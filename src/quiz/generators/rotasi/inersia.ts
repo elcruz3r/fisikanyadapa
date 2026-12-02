@@ -13,7 +13,7 @@ const OBJ = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('inersia', 'inersia-partikel', 'Momen inersia sistem partikel', (g) => {
+  gen('inersia', 'inersia-partikel', 'Momen inersia sistem partikel', 1, (g) => {
     const L = g.int(2, 5);
     const m1 = g.step(0.5, 4, 0.5);
     const m2 = g.step(0.5, 4, 0.5);
@@ -31,7 +31,7 @@ export const GENS: Generator[] = [
       params: { L, m1, m2, m3, x2, xs },
     };
   }),
-  gen('inersia', 'inersia-benda', 'Momen inersia benda tegar standar', (g) => {
+  gen('inersia', 'inersia-benda', 'Momen inersia benda tegar standar', 1, (g) => {
     const body = g.int(0, BODIES.length - 1);
     const b = BODIES[body];
     const M = g.step(0.5, 10, 0.5);
@@ -47,7 +47,7 @@ export const GENS: Generator[] = [
       params: { body, M, R },
     };
   }),
-  gen('inersia', 'inersia-sejajar', 'Teorema sumbu sejajar pada batang', (g) => {
+  gen('inersia', 'inersia-sejajar', 'Teorema sumbu sejajar pada batang', 2, (g) => {
     const L = g.step(0.4, 2, 0.2);
     const M = g.step(0.5, 5, 0.5);
     const x = g.step(0, L, 0.1);
@@ -62,7 +62,7 @@ export const GENS: Generator[] = [
       params: { M, L, x },
     };
   }),
-  gen('inersia', 'inersia-girasi', 'Jari-jari girasi', (g) => {
+  gen('inersia', 'inersia-girasi', 'Jari-jari girasi', 2, (g) => {
     const k = g.step(0.1, 0.9, 0.05);
     const M = g.int(2, 20);
     const I = M * k * k;
@@ -75,7 +75,7 @@ export const GENS: Generator[] = [
       params: { I, M },
     };
   }),
-  gen('inersia', 'inersia-banding', 'Membandingkan I dua benda (benar–salah)', (g) => {
+  gen('inersia', 'inersia-banding', 'Membandingkan I dua benda (benar–salah)', 2, (g) => {
     const ia = g.int(0, 3);
     let ib = g.int(0, 2);
     if (ib >= ia) ib++;
@@ -98,7 +98,7 @@ export const GENS: Generator[] = [
       params: { ia, ib, f, sw },
     };
   }),
-  gen('inersia', 'inersia-pilih', 'Pilih benda dengan I di atas batas', (g) => {
+  gen('inersia', 'inersia-pilih', 'Pilih benda dengan I di atas batas', 3, (g) => {
     const c = g.pick([0.35, 0.45, 0.6, 0.75] as const);
     const order = g.shuffle([0, 1, 2, 3, 4]);
     const opts = order.map((i) => OBJ[i].name);
@@ -112,7 +112,7 @@ export const GENS: Generator[] = [
       params: { c, p0: order[0], p1: order[1], p2: order[2], p3: order[3], p4: order[4] },
     };
   }),
-  gen('inersia', 'inersia-urut', 'Urutkan momen inersia', (g) => {
+  gen('inersia', 'inersia-urut', 'Urutkan momen inersia', 3, (g) => {
     let bs: number[] = [];
     let Ms: number[] = [];
     let Rs: number[] = [];

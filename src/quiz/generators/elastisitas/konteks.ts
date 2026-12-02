@@ -8,7 +8,7 @@ const g = 10;
 const PILIH_BAHAN = ['baja', 'besi', 'tembaga', 'kuningan', 'aluminium', 'kaca', 'nilon'] as const;
 
 export const GENS: Generator[] = [
-  gen('konteks', 'konteks-suspensi', 'Suspensi: turunnya badan kendaraan', (r_) => {
+  gen('konteks', 'konteks-suspensi', 'Suspensi: turunnya badan kendaraan', 2, (r_) => {
     const N = r_.pick([2, 4] as const);
     const k = r_.step(5000, 30000, 1000);
     const m = r_.step(50, 300, 10);
@@ -22,7 +22,7 @@ export const GENS: Generator[] = [
       params: { N, k, m },
     };
   }),
-  gen('konteks', 'konteks-kabel', 'Diameter minimum kabel dengan faktor keamanan', (r_) => {
+  gen('konteks', 'konteks-kabel', 'Diameter minimum kabel dengan faktor keamanan', 3, (r_) => {
     const baja = bahan('baja');
     const m = r_.step(500, 2000, 100);
     const a = r_.step(0.5, 3, 0.5);
@@ -39,7 +39,7 @@ export const GENS: Generator[] = [
       params: { m, a, SF },
     };
   }),
-  gen('konteks', 'konteks-ketapel', 'Ketapel: kecepatan batu dengan efisiensi karet', (r_) => {
+  gen('konteks', 'konteks-ketapel', 'Ketapel: kecepatan batu dengan efisiensi karet', 3, (r_) => {
     const k = r_.step(100, 400, 50);
     const x = r_.step(0.1, 0.3, 0.05);
     const mg = r_.step(10, 50, 5); // gram
@@ -54,7 +54,7 @@ export const GENS: Generator[] = [
       params: { k, x, mg, eta },
     };
   }),
-  gen('konteks', 'konteks-tali', 'Tali panjat: gaya maksimum saat menahan jatuh', (r_) => {
+  gen('konteks', 'konteks-tali', 'Tali panjat: gaya maksimum saat menahan jatuh', 4, (r_) => {
     const m = r_.step(50, 100, 5);
     const h = r_.step(1, 6, 0.5);
     const k = r_.step(1000, 4000, 200);
@@ -69,7 +69,7 @@ export const GENS: Generator[] = [
       params: { m, h, k },
     };
   }),
-  gen('konteks', 'konteks-bahan', 'Memilih bahan yang tidak putus (PG kompleks)', (r_) => {
+  gen('konteks', 'konteks-bahan', 'Memilih bahan yang tidak putus (PG kompleks)', 4, (r_) => {
     const sig = r_.pick([60, 100, 150, 180, 210, 240, 300] as const); // MPa
     const A = r_.pick([10, 20, 25, 50] as const); // mm²
     const F = sig * A; // N (MPa × mm² = N)

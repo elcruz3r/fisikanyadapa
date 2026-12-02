@@ -16,7 +16,7 @@ const FACTORS = [
 ] as const;
 
 export const GENS: Generator[] = [
-  gen('getaran', 'getaran-periode', 'Periode dan frekuensi getaran pegas', (g) => {
+  gen('getaran', 'getaran-periode', 'Periode dan frekuensi getaran pegas', 1, (g) => {
     const m = g.step(0.1, 2, 0.1);
     const k = g.step(10, 400, 10);
     const T = TWO_PI * Math.sqrt(m / k);
@@ -31,7 +31,7 @@ export const GENS: Generator[] = [
       params: { m, k, askF: askF ? 1 : 0 },
     };
   }),
-  gen('getaran', 'getaran-susunan', 'Periode beban pada susunan pegas', (g) => {
+  gen('getaran', 'getaran-susunan', 'Periode beban pada susunan pegas', 2, (g) => {
     const k1 = g.step(20, 200, 10);
     const k2 = g.step(20, 200, 10);
     const m = g.step(0.2, 2, 0.1);
@@ -50,7 +50,7 @@ export const GENS: Generator[] = [
       params: { k1, k2, m, seri: seri ? 1 : 0 },
     };
   }),
-  gen('getaran', 'getaran-rasio', 'Perbandingan periode bila m dan k diubah', (g) => {
+  gen('getaran', 'getaran-rasio', 'Perbandingan periode bila m dan k diubah', 2, (g) => {
     const fm = g.pick(FACTORS);
     let fk = g.pick(FACTORS);
     while (fk.v === fm.v) fk = g.pick(FACTORS);
@@ -64,7 +64,7 @@ export const GENS: Generator[] = [
       params: { fm: fm.v, fk: fk.v },
     };
   }),
-  gen('getaran', 'getaran-potong', 'Pegas dipotong: periode baru', (g) => {
+  gen('getaran', 'getaran-potong', 'Pegas dipotong: periode baru', 3, (g) => {
     const T0 = g.step(0.4, 2.4, 0.2);
     const N = g.int(2, 6);
     const par = g.sign() > 0;
@@ -81,7 +81,7 @@ export const GENS: Generator[] = [
       params: { T0, N, par: par ? 1 : 0 },
     };
   }),
-  gen('getaran', 'getaran-konsep', 'Faktor yang memengaruhi periode (benar–salah)', (g) => {
+  gen('getaran', 'getaran-konsep', 'Faktor yang memengaruhi periode (benar–salah)', 2, (g) => {
     const a = g.int(2, 4);
     const b = g.pick([4, 9, 16] as const);
     const wrongMass = g.sign() > 0;

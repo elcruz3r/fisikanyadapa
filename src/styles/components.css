@@ -1455,7 +1455,8 @@ table.tbl.compact {
 }
 [data-topic] .sec,
 [data-topic] .kc,
-[data-topic] .ex {
+[data-topic] .ex,
+[data-topic] .qcard {
   /* ditambah scroll-padding-top html (140px) = tepat di bawah bilah tab */
   scroll-margin-top: 56px;
 }
@@ -1642,6 +1643,82 @@ table.tbl.compact {
 }
 .ex-links {
   display: contents;
+}
+
+/* ---------- latihan acak ---------- */
+.ak-filters {
+  padding: 0;
+}
+.ak-filters summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 56px;
+  padding: 14px 22px;
+  border-radius: 28px;
+  cursor: pointer;
+}
+.ak-filters summary::-webkit-details-marker {
+  display: none;
+}
+.ak-filters summary > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ak-filters summary .ms {
+  color: var(--c);
+}
+.ak-filters[open] summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.ak-sum {
+  color: var(--onv);
+  font-size: 14px;
+  font-weight: 650;
+}
+.ak-fbody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 22px 20px;
+}
+.ak-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ak-stat {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--onv);
+  font-variant-numeric: tabular-nums;
+}
+.ak-name {
+  font-size: 19px;
+  font-weight: 850;
+}
+.ak-act .grow {
+  flex: 1;
+}
+.ak-sol {
+  border-top: 1px solid var(--olv);
+  padding-top: 16px;
+}
+kbd {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  opacity: 0.8;
 }
 
 @media (max-width: 760px) {
