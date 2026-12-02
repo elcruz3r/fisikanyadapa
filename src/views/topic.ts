@@ -1,46 +1,79 @@
 /**
- * Halaman materi (dipakai ketiga materi): hero + statistik, peta subtopik,
- * konsep inti, tabel rumus, lab interaktif, bank soal, dan kuis.
- * URL: #/rotasi · #/rotasi/soal/<id> · #/rotasi/lab/<id> · #/rotasi/kuis
+ * Halaman materi (dipakai ketiga materi): hero + dua tab.
+ *   Materi  : peta subtopik → konsep → rumus → lab
+ *   Latihan : ringkasan progres → bank soal → kuis (dirender saat pertama dibuka)
+ *
+ * URL (tautan lama tetap jalan):
+ *   #/rotasi                  tab terakhir (bawaan Materi)
+ *   #/rotasi/materi           #/rotasi/konsep · #/rotasi/rumus · #/rotasi/lab/<id>
+ *   #/rotasi/latihan          #/rotasi/soal · #/rotasi/soal/<id> · #/rotasi/kuis
  */
-import { loadTopic } from '../content';
-import { topicById, type TopicId } from '../content/topics';
+import { loadTopic, type TopicBundle } from '../content';
+import { topicById, type TopicId, type TopicMeta } from '../content/topics';
 import { FORMAT_NAME, type LabDef } from '../content/types';
 import { $, $$, esc, onCleanup, toast } from '../core/dom';
 import { icon } from '../core/icons';
 import { shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
-import { href } from '../router';
-import { bestScore } from '../store';
+import { progress } from '../progress';
+import { href, parseHash } from '../router';
 import { mountBank, type BankController } from './bank';
+import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
 
-let bank: BankController | null = null;
-let selectLab: ((id: string, focus?: boolean) => void) | null = null;
+type Tab = 'materi' | 'latihan';
+const TAB_OF: Record<string, Tab> = {
+  materi: 'materi',
+  konsep: 'materi',
+  rumus: 'materi',
+  lab: 'materi',
+  latihan: 'latihan',
+  soal: 'latihan',
+  acak: 'latihan',
+  kuis: 'latihan',
+};
+const SECTION: Record<string, string> = {
+  konsep: '#tp-konsep',
+  rumus: '#tp-rumus',
+  lab: '#tp-lab',
+  soal: '#tp-soal',
+  acak: '#tp-acak',
+  kuis: '#tp-kuis',
+};
 
-function handle(el: HTMLElement, path: string[]): void {
-  const [, kind, id] = path;
-  if (kind === 'soal' && id) {
-    bank?.open(id);
-    return;
-  }
-  if (kind === 'lab' && id) {
-    selectLab?.(id);
-    $('#tp-lab', el)?.scrollIntoView({ block: 'start' });
-    return;
-  }
-  const target = { kuis: '#tp-kuis', konsep: '#tp-konsep', rumus: '#tp-rumus', soal: '#tp-soal' }[kind ?? ''];
-  if (target) $(target, el)?.scrollIntoView({ block: 'start' });
+interface Page {
+  /** Tangani path; kembalikan true bila posisi scroll sudah diatur. */
+  handle(path: string[], fresh: boolean): boolean;
 }
+let page: Page | null = null;
 
-export async function render(el: HTMLElement, path: string[]): Promise<void> {
+export async function render(el: HTMLElement, path: string[]): Promise<boolean> {
   const t = topicById(path[0])!;
   el.innerHTML = `<p class="empty">${icon('autorenew', { cls: 'spin' })}<br>Memuat materi…</p>`;
-  const { content: c, labs, gens } = await loadTopic(t.id as TopicId);
+  const bundle = await loadTopic(t.id as TopicId);
+  page = buildPage(el, t, bundle);
+  onCleanup(() => {
+    page = null;
+    delete el.dataset.topic;
+    delete el.dataset.tab;
+  });
+  return page.handle(path, true);
+}
+
+export function update(el: HTMLElement, path: string[]): boolean {
+  if (el.dataset.topic !== path[0] || !page) return false;
+  if (!page.handle(path, false)) window.scrollTo({ top: 0 });
+  return true;
+}
+
+function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: TopicBundle): Page {
   const subName = Object.fromEntries(c.subs.map((s) => [s.id, s.name]));
   const forms = new Set(c.examples.map((e) => e.form));
-  const best = bestScore.get(t.id);
+  const best = progress.bestScore(t.id);
+  const konsepSubs = new Set(c.konsep.flatMap((k) => k.subs ?? []));
+  const labOf = (sub: string) => labs.find((l) => l.subs?.includes(sub));
+  const count = (sub: string) => c.examples.filter((e) => e.sub === sub).length;
 
   el.dataset.topic = t.id;
   el.innerHTML = `
@@ -49,116 +82,299 @@ export async function render(el: HTMLElement, path: string[]): Promise<void> {
       <div class="eyebrow">Materi ${t.no} · Fase F</div>
       <h1>${esc(t.name)}</h1>
       <p class="sub">${rt(c.intro)}</p>
-      <div class="row">
+      <div class="row hero-stats">
         <div class="stat"><b>${c.examples.length}</b><span>contoh soal</span></div>
         <div class="stat"><b>${c.subs.length}</b><span>subtopik</span></div>
         <div class="stat"><b>${labs.length}</b><span>lab interaktif</span></div>
         <div class="stat"><b>${forms.size}</b><span>format soal</span></div>
         ${best != null ? `<div class="stat"><b>${best}</b><span>skor kuis terbaik</span></div>` : ''}
       </div>
-      <div class="row">
-        <a class="btn fill" href="#tp-konsep" data-jump>${icon('menu_book')}Mulai dari konsep</a>
-        <a class="btn tonal" href="#tp-lab" data-jump>${icon('science')}Buka lab</a>
+      <div class="row hero-cta">
+        <a class="btn fill" href="${href(t.id, 'konsep')}" data-in>${icon('menu_book')}Mulai dari konsep</a>
+        <a class="btn tonal" href="${href(t.id, 'latihan')}" data-in>${icon('edit_note')}Latihan soal</a>
       </div>
     </div>
     <div class="hero-art">${shapeSVG(t.shape)}<div class="hero-ic">${icon(t.icon)}</div></div>
   </section>
 
-  <nav class="jump" aria-label="Bagian halaman">
-    <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
-    <a href="#tp-konsep" data-jump>${icon('lightbulb')}Konsep</a>
-    <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
-    <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
-    <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
-    <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
-  </nav>
+  <div class="tp-bar">
+    <div class="tp-tabs" role="tablist" aria-label="Bagian materi">
+      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
+      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
+      <span class="ind" aria-hidden="true"></span>
+    </div>
+    <nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
+      <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
+      <a href="#tp-konsep" data-jump>${icon('lightbulb')}Konsep</a>
+      <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
+      <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
+    </nav>
+    <nav class="jump" aria-label="Bagian tab Latihan" data-for="latihan" hidden>
+      <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
+      <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
+      <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
+    </nav>
+  </div>
 
-  <section class="sec" id="tp-peta">
-    ${secHead('Peta materi', 'Subtopik', 'Klik subtopik untuk melihat contoh soalnya di bank soal.')}
-    <div class="chips subtopic-map">${c.subs
-      .map(
-        (s) =>
-          `<button class="chip" type="button" data-goto-sub="${s.id}">${s.icon ? icon(s.icon) : ''}${esc(s.name)}<span class="n">${c.examples.filter((e) => e.sub === s.id).length}</span></button>`,
-      )
-      .join('')}</div>
-  </section>
+  <div class="tp-panel" role="tabpanel" id="pn-materi" aria-labelledby="tab-materi">
+    <section class="sec" id="tp-peta">
+      ${secHead('Peta materi', 'Subtopik', 'Baca konsep tiap subtopik, lalu latih dengan soal-soalnya.')}
+      <ul class="submap">${c.subs
+        .map(
+          (s) =>
+            `<li class="subcard"><div class="sc-h">${s.icon ? icon(s.icon) : ''}<b>${esc(s.name)}</b><span class="n">${count(s.id)} soal</span></div><div class="sc-a">${
+              konsepSubs.has(s.id)
+                ? `<button class="btn text sm" type="button" data-konsep-sub="${s.id}">${icon('menu_book')}Baca konsep</button>`
+                : ''
+            }<button class="btn tonal sm" type="button" data-latihan-sub="${s.id}">${icon('edit_note')}Latihan subtopik ini</button></div></li>`,
+        )
+        .join('')}</ul>
+    </section>
 
-  <section class="sec" id="tp-konsep">
-    ${secHead('Konsep inti', 'Pahami dulu idenya', c.konsepNote ?? 'Definisi, rumus utama, analogi translasi ↔ rotasi, contoh nyata, dan miskonsepsi yang sering muncul.')}
-    <div class="grid g2">${c.konsep
-      .map(
-        (k) =>
-          `<article class="card kc"><div class="ic">${icon(k.icon)}</div><h3>${esc(k.title)}</h3>${rt(k.html)}</article>`,
-      )
-      .join('')}</div>
-  </section>
+    <section class="sec" id="tp-konsep">
+      ${secHead('Konsep inti', 'Pahami dulu idenya', c.konsepNote ?? 'Definisi, rumus utama, analogi translasi ↔ rotasi, contoh nyata, dan miskonsepsi yang sering muncul.')}
+      <div class="grid g2">${c.konsep
+        .map((k) => {
+          const sub = k.subs?.[0];
+          return `<article class="card kc"${k.subs ? ` data-subs="${k.subs.join(' ')}"` : ''}><div class="ic">${icon(k.icon)}</div><h3>${esc(k.title)}</h3>${rt(k.html)}${
+            sub
+              ? `<div class="kc-more"><button class="btn text sm" type="button" data-latihan-sub="${sub}">Latihan soal terkait${icon('arrow_forward')}</button></div>`
+              : ''
+          }</article>`;
+        })
+        .join('')}</div>
+    </section>
 
-  <section class="sec" id="tp-rumus">
-    ${secHead('Tabel rumus', 'Semua rumus di satu tempat', 'Besaran, simbol, rumus, satuan SI, dan dimensi.')}
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${c.rumus
-      .map(
-        (r) =>
-          `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
-      )
-      .join('')}</tbody></table></div>
-  </section>
+    <section class="sec" id="tp-rumus">
+      ${secHead('Tabel rumus', 'Semua rumus di satu tempat', 'Besaran, simbol, rumus, satuan SI, dan dimensi.')}
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${c.rumus
+        .map(
+          (r) =>
+            `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
+        )
+        .join('')}</tbody></table></div>
+    </section>
 
-  <section class="sec" id="tp-lab">
-    ${secHead('Lab interaktif', 'Coba sendiri', 'Seret, geser slider, jalankan simulasi. Angka di panel rumus ikut berubah.')}
-    <div class="labtabs" role="tablist" aria-label="Pilih lab">${labs
-      .map(
-        (l, i) =>
-          `<button type="button" role="tab" id="labtab-${l.id}" aria-controls="lab-host" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-lab="${l.id}">${icon(l.icon)}<span>${esc(l.title)}</span></button>`,
-      )
-      .join('')}</div>
-    <p class="lab-desc" id="lab-desc"></p>
-    <div id="lab-host" role="tabpanel" aria-live="off"><p class="empty">${icon('science')}<br>Lab dimuat saat bagian ini terlihat.</p></div>
-  </section>
+    <section class="sec" id="tp-lab">
+      ${secHead('Lab interaktif', 'Coba sendiri', 'Seret, geser slider, jalankan simulasi. Angka di panel rumus ikut berubah.')}
+      <div class="labtabs" role="tablist" aria-label="Pilih lab">${labs
+        .map(
+          (l, i) =>
+            `<button type="button" role="tab" id="labtab-${l.id}" aria-controls="lab-host" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-lab="${l.id}">${icon(l.icon)}<span>${esc(l.title)}</span></button>`,
+        )
+        .join('')}</div>
+      <p class="lab-desc" id="lab-desc"></p>
+      <div id="lab-host" role="tabpanel" aria-live="off"><p class="empty">${icon('science')}<br>Lab dimuat saat bagian ini terlihat.</p></div>
+    </section>
 
-  <section class="sec" id="tp-soal">
-    ${secHead('Bank soal', 'Semua bentuk soal', `${c.examples.length} contoh dengan pembahasan lengkap gaya buku: Diketahui → Ditanya → Gambar → Jawab → Jawaban akhir → Cek cepat. Format: ${[...forms].map((f) => FORMAT_NAME[f]).join(', ')}.`)}
-    <div id="bank"></div>
-  </section>
+    <section class="card tp-next">
+      <div><h3>Siap berlatih?</h3><p>Kerjakan soal bank dengan pembahasan lengkap atau uji dirimu dengan kuis. Progres tersimpan otomatis.</p></div>
+      <a class="btn fill" href="${href(t.id, 'latihan')}" data-in>${icon('edit_note')}Buka tab Latihan</a>
+    </section>
+    <a class="fab" href="${href(t.id, 'latihan')}" data-in hidden>${icon('edit_note')}<span>Latihan</span></a>
+  </div>
 
-  <section class="sec" id="tp-kuis">
-    ${secHead('Kuis', `Uji pemahaman ${esc(t.short.toLowerCase())}`, 'Soal dibuat acak dari generator. Jawaban diperiksa otomatis dengan toleransi ±1%.')}
-    <div id="quiz"></div>
-  </section>`;
+  <div class="tp-panel" role="tabpanel" id="pn-latihan" aria-labelledby="tab-latihan" hidden></div>`;
 
-  // lompat antarbagian tanpa mengubah hash (hash dipakai router)
+  /* ---------- tab ---------- */
+  let tab: Tab | null = null;
+  const scrollOf: Partial<Record<Tab, number>> = {};
+  const bar = $('.tp-bar', el)!;
+  const fab = $<HTMLElement>('.fab', el)!;
+
+  const barTop = () => {
+    // posisi scroll saat bilah tab mulai menempel di bawah top bar
+    const hero = $('.hero', el)!;
+    return Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY - 40);
+  };
+
+  const setTab = (next: Tab, opts: { focus?: boolean; restore?: boolean; user?: boolean } = {}) => {
+    if (next === tab) return;
+    const prev = tab;
+    if (prev) scrollOf[prev] = window.scrollY;
+    tab = next;
+    el.dataset.tab = next;
+    $$<HTMLButtonElement>('[role=tab][data-tab]', bar).forEach((b) => {
+      const on = b.dataset.tab === next;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && opts.focus) b.focus();
+    });
+    $$<HTMLElement>('.jump[data-for]', bar).forEach((n) => (n.hidden = n.dataset.for !== next));
+    for (const id of ['materi', 'latihan'] as const) {
+      const pn = $<HTMLElement>('#pn-' + id, el)!;
+      pn.hidden = id !== next;
+      pn.classList.remove('in-l', 'in-r');
+      if (id === next && prev) {
+        void pn.offsetWidth;
+        pn.classList.add(next === 'latihan' ? 'in-r' : 'in-l');
+      }
+    }
+    if (next === 'latihan') ensureLatihan();
+    progress.update((d) => {
+      d.ui.tab[t.id] = next;
+    });
+    if (opts.user) history.replaceState(null, '', href(t.id, next));
+    if (opts.restore && prev) {
+      const y = scrollOf[next];
+      const top = barTop();
+      window.scrollTo({ top: y != null && y > top ? y : Math.min(window.scrollY, top) });
+    }
+    updateFab();
+  };
+
+  bar.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[role=tab][data-tab]');
+    if (b) setTab(b.dataset.tab as Tab, { restore: true, user: true });
+  });
+  $('.tp-tabs', bar)!.addEventListener('keydown', (e) => {
+    const order: Tab[] = ['materi', 'latihan'];
+    const i = order.indexOf(tab ?? 'materi');
+    const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: 1 }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    setTab(order[(k + 2) % 2], { focus: true, restore: true, user: true });
+  });
+
+  /* ---------- FAB "Latihan" di akhir tab Materi (HP) ---------- */
+  let fabRaf = 0;
+  const updateFab = () => {
+    const lab = $('#tp-lab', el);
+    fab.hidden = !(tab === 'materi' && lab && lab.getBoundingClientRect().top < window.innerHeight * 0.6);
+  };
+  const onScroll = () => {
+    if (fabRaf) return;
+    fabRaf = requestAnimationFrame(() => {
+      fabRaf = 0;
+      updateFab();
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onCleanup(() => {
+    window.removeEventListener('scroll', onScroll);
+    cancelAnimationFrame(fabRaf);
+  });
+
+  /* ---------- tab Latihan (dirender malas) ---------- */
+  let bank: BankController | null = null;
+  const ensureLatihan = () => {
+    if (bank) return;
+    const pn = $('#pn-latihan', el)!;
+    pn.innerHTML = `
+    <section class="sec" id="tp-progres">
+      ${secHead('Progres', 'Sejauh mana kamu?', 'Dihitung dari soal bank yang kamu coba dan jawaban kuis. Data hanya tersimpan di browser ini.')}
+      <div class="card ps" id="ps-box"></div>
+    </section>
+    <section class="sec" id="tp-soal">
+      ${secHead('Bank soal', 'Semua bentuk soal', `${c.examples.length} contoh dengan pembahasan lengkap gaya buku: Diketahui → Ditanya → Gambar → Jawab → Jawaban akhir → Cek cepat. Format: ${[...forms].map((f) => FORMAT_NAME[f]).join(', ')}.`)}
+      <div id="bank"></div>
+    </section>
+    <section class="sec" id="tp-kuis">
+      ${secHead('Kuis', `Uji pemahaman ${esc(t.short.toLowerCase())}`, 'Soal dibuat acak dari generator. Jawaban diperiksa otomatis dengan toleransi ±1%.')}
+      <div id="quiz"></div>
+    </section>`;
+    const psBox = $('#ps-box', pn)!;
+    const paintSummary = () => (psBox.innerHTML = subSummaryHtml(subStats(c, gens, progress.data)));
+    paintSummary();
+    let psRaf = 0;
+    const off = progress.on('change', () => {
+      if (!psRaf)
+        psRaf = requestAnimationFrame(() => {
+          psRaf = 0;
+          paintSummary();
+        });
+    });
+    onCleanup(() => {
+      off();
+      cancelAnimationFrame(psRaf);
+    });
+    bank = mountBank($('#bank', pn)!, c, {
+      hasKonsep: (sub) => konsepSubs.has(sub),
+      labFor: labOf,
+      onKonsep: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
+      onLab: (id) => go(href(t.id, 'lab', id)),
+    });
+    mountQuiz($('#quiz', pn)!, {
+      key: t.id,
+      gens,
+      subNames: subName,
+      onSub: (sub) => go(href(t.id, 'konsep'), () => showKonsep(sub)),
+    });
+  };
+
+  /* ---------- navigasi di dalam halaman ---------- */
+  const scrollToSel = (sel: string) => {
+    $(sel, el)?.scrollIntoView({ block: 'start' });
+  };
+  const showKonsep = (sub: string) => {
+    const card = $$<HTMLElement>('.kc[data-subs]', el).find((k) => k.dataset.subs!.split(' ').includes(sub));
+    if (!card) return scrollToSel('#tp-konsep');
+    card.scrollIntoView({ block: 'start' });
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  };
+  const practiceSub = (sub: string) => {
+    go(href(t.id, 'soal'), () => {
+      bank?.setSub(sub);
+      scrollToSel('#tp-soal');
+    });
+  };
+  /** Pindah ke URL dalam halaman (masuk riwayat, tombol Kembali tetap jalan). */
+  const go = (h: string, after?: () => void) => {
+    if (location.hash !== h) history.pushState(null, '', h);
+    handle(parseHash(h), false);
+    after?.();
+  };
+
   el.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]');
-    if (a) {
+    const target = e.target as Element;
+    const j = target.closest<HTMLAnchorElement>('a[data-jump]');
+    if (j) {
       e.preventDefault();
-      $(a.getAttribute('href')!, el)?.scrollIntoView({ block: 'start' });
+      scrollToSel(j.getAttribute('href')!);
       return;
     }
-    const s = (e.target as Element).closest<HTMLElement>('[data-goto-sub]');
-    if (s) {
-      bank?.setSub(s.dataset.gotoSub!);
-      $('#tp-soal', el)?.scrollIntoView({ block: 'start' });
+    const a = target.closest<HTMLAnchorElement>('a[data-in]');
+    if (a) {
+      e.preventDefault();
+      go(a.getAttribute('href')!);
+      return;
     }
+    const k = target.closest<HTMLElement>('[data-konsep-sub]');
+    if (k) {
+      showKonsep(k.dataset.konsepSub!);
+      return;
+    }
+    const l = target.closest<HTMLElement>('[data-latihan-sub]');
+    if (l) practiceSub(l.dataset.latihanSub!);
   });
 
-  bank = mountBank($('#bank', el)!, c);
-  mountQuiz($('#quiz', el)!, {
-    key: t.id,
-    gens,
-    subNames: subName,
-    onSub: (sub) => {
-      bank?.setSub(sub);
-      $('#tp-soal', el)?.scrollIntoView({ block: 'start' });
-    },
-  });
-  setupLabs(el, t.id, labs);
-  onCleanup(() => {
-    bank = null;
-    selectLab = null;
-  });
-  handle(el, path);
+  const selectLab = setupLabs(el, t.id, labs);
+
+  const handle = (path: string[], fresh: boolean): boolean => {
+    const [, kind, id] = path;
+    const want: Tab = kind ? (TAB_OF[kind] ?? 'materi') : (progress.data.ui.tab[t.id] ?? 'materi');
+    const tabUrl = kind === 'materi' || kind === 'latihan';
+    setTab(want, { restore: !fresh && tabUrl });
+    if (kind === 'soal' && id) {
+      bank?.open(id);
+      return true;
+    }
+    if (kind === 'lab' && id) selectLab(id);
+    const sec = SECTION[kind ?? ''];
+    if (sec) {
+      scrollToSel(sec);
+      return true;
+    }
+    // #/rotasi → ke atas; #/rotasi/materi|latihan dari dalam halaman → posisi diatur setTab
+    return !fresh && tabUrl;
+  };
+
+  return { handle };
 }
 
-function setupLabs(el: HTMLElement, topic: string, labs: LabDef[]): void {
+function setupLabs(el: HTMLElement, topic: string, labs: LabDef[]): (id: string) => void {
   const hostEl = $('#lab-host', el)!;
   const tabs = $('.labtabs', el)!;
   let cur = '';
@@ -185,13 +401,17 @@ function setupLabs(el: HTMLElement, topic: string, labs: LabDef[]): void {
       const box = document.createElement('div');
       hostEl.replaceChildren(box);
       dispose = mod.mount(box);
-      if (remember) history.replaceState(null, '', href(topic, 'lab', id));
+      if (remember) {
+        history.replaceState(null, '', href(topic, 'lab', id));
+        progress.update((d) => {
+          d.ui.lab[topic] = id;
+        });
+      }
     } catch (e) {
       console.error(e);
       toast('Lab gagal dimuat.');
     }
   };
-  selectLab = (id, focus) => void select(id, focus);
   tabs.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-lab]');
     if (b) void select(b.dataset.lab!);
@@ -203,25 +423,24 @@ function setupLabs(el: HTMLElement, topic: string, labs: LabDef[]): void {
     e.preventDefault();
     void select(labs[(i + k + labs.length) % labs.length].id, true);
   });
-  // muat lab pertama saat bagian lab mendekati layar
+  // muat lab (terakhir dipakai, atau yang pertama) saat bagian lab mendekati layar
+  const initial = () => {
+    const last = progress.data.ui.lab[topic];
+    return labs.some((l) => l.id === last) ? last : labs[0].id;
+  };
   if (typeof IntersectionObserver !== 'undefined') {
     const io = new IntersectionObserver(
       (ents) => {
         if (ents.some((x) => x.isIntersecting)) {
           io.disconnect();
-          if (!cur) void select(labs[0].id, false, false);
+          if (!cur) void select(initial(), false, false);
         }
       },
       { rootMargin: '300px 0px' },
     );
     io.observe(hostEl);
     onCleanup(() => io.disconnect());
-  } else void select(labs[0].id, false, false);
+  } else void select(initial(), false, false);
   onCleanup(() => dispose?.());
-}
-
-export function update(el: HTMLElement, path: string[]): boolean {
-  if (el.dataset.topic !== path[0] || !bank) return false;
-  handle(el, path);
-  return true;
+  return (id) => void select(id);
 }

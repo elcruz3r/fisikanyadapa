@@ -25,7 +25,8 @@ export const NAV: NavItem[] = [
 ];
 
 export interface ViewModule {
-  render(el: HTMLElement, path: string[]): void | Promise<void>;
+  /** Kembalikan true bila view sudah mengatur posisi scroll sendiri. */
+  render(el: HTMLElement, path: string[]): void | boolean | Promise<void | boolean>;
   /** Navigasi di dalam halaman yang sama; kembalikan true bila sudah ditangani. */
   update?(el: HTMLElement, path: string[]): boolean;
 }

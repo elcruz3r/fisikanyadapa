@@ -34,6 +34,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'straighten',
     title: 'Tegangan, regangan, dan modulus Young',
+    subs: ['tegangan'],
     html: r`<p>Kawat yang ditarik gaya $F$ mengalami <b>tegangan</b> (gaya per luas penampang) dan <b>regangan</b> (pertambahan panjang relatif).</p>
     <div class="formula">$$\sigma = \frac{F}{A}$$ $$\varepsilon = \frac{\Delta L}{L_0}$$ $$E = \frac{\sigma}{\varepsilon} = \frac{F L_0}{A\,\Delta L}$$</div>
     <ul><li>Satuan $\sigma$ dan $E$: $\un{Pa} = \un{N/m^2}$; regangan tidak bersatuan. $1\un{GPa} = 10^9\un{Pa}$.</li>
@@ -44,12 +45,14 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'table',
     title: 'Tabel sifat bahan',
+    subs: ['tegangan'],
     html: r`<p>Modulus Young menunjukkan <b>kekakuan</b>, tegangan patah menunjukkan <b>kekuatan</b>. Keduanya berbeda: nilon tidak kaku tetapi kuat ditarik.</p>
     ${tabelBahan}`,
   },
   {
     icon: 'show_chart',
     title: 'Grafik tegangan–regangan',
+    subs: ['kurva'],
     html: r`<p>Bila tegangan terus diperbesar, bahan melewati beberapa tahap:</p>
     <ul><li><b>Batas proporsional</b>: sampai titik ini grafik lurus, $\sigma = E\varepsilon$ (kemiringan = $E$).</li>
     <li><b>Batas elastis</b>: sampai titik ini bahan masih kembali ke panjang semula bila beban dilepas.</li>
@@ -61,6 +64,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'expand',
     title: 'Hukum Hooke',
+    subs: ['hooke'],
     html: r`<p>Dalam batas elastis, pertambahan panjang sebanding dengan gaya.</p>
     <div class="formula">$$F = k\,\Delta x$$ $$k = \frac{EA}{L_0}$$</div>
     <ul><li>$k$ = konstanta pegas ($\un{N/m}$), kemiringan grafik $F$–$\Delta x$.</li>
@@ -71,6 +75,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'linear_scale',
     title: 'Susunan pegas',
+    subs: ['susunan'],
     html: r`<div class="formula">$$\frac{1}{k_s} = \frac{1}{k_1} + \frac{1}{k_2} + \dots$$ $$k_p = k_1 + k_2 + \dots$$</div>
     <ul><li><b>Seri</b>: gaya pada tiap pegas sama, pertambahan panjang dijumlahkan. Susunan lebih "lunak".</li>
     <li><b>Paralel</b>: pertambahan panjang sama (batang tetap mendatar), gaya dibagi sebanding $k$. Susunan lebih "kaku".</li>
@@ -81,6 +86,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'elevator',
     title: 'Pegas dalam kondisi khusus',
+    subs: ['khusus'],
     html: r`<ul><li>Pegas vertikal berbeban $m$: seimbang saat $k\,\Delta x = mg$.</li>
     <li>Bidang miring licin: $k\,\Delta x = mg\sin\theta$.</li>
     <li>Di dalam lift berpercepatan $a$ ke atas: $k\,\Delta x = m(g + a)$; ke bawah: $m(g - a)$.</li>
@@ -90,6 +96,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'bolt',
     title: 'Energi potensial pegas',
+    subs: ['energi'],
     html: r`<p>Usaha untuk menarik pegas tersimpan sebagai energi potensial, yaitu luas di bawah grafik $F$–$x$.</p>
     <div class="formula">$$E_p = \tfrac12 k x^2 = \tfrac12 F\,\Delta x$$</div>
     <ul><li>Usaha dari $x_1$ ke $x_2$: $W = \tfrac12 k(x_2^2 - x_1^2)$, <b>bukan</b> $\tfrac12 k(x_2 - x_1)^2$.</li>
@@ -101,6 +108,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'waves',
     title: 'Getaran pegas',
+    subs: ['getaran'],
     html: r`<p>Beban di ujung pegas yang disimpangkan lalu dilepas bergetar harmonik dengan percepatan $a = -\tfrac{k}{m}x$.</p>
     <div class="formula">$$T = 2\pi\sqrt{\frac{m}{k}}$$ $$f = \frac{1}{2\pi}\sqrt{\frac{k}{m}}$$</div>
     <ul><li>Periode tidak bergantung pada amplitudo dan tidak bergantung pada $g$ (pegas vertikal atau mendatar sama).</li>
@@ -111,6 +119,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'science',
     title: 'Pengayaan: geser, bulk, Poisson, termal',
+    subs: ['pengayaan'],
     html: r`<div class="formula">$$G = \frac{F/A}{\Delta x/h}$$ $$B = -\frac{\Delta p}{\Delta V/V}$$ $$\sigma_\text{termal} = E\alpha\,\Delta T$$</div>
     <ul><li><b>Modulus geser</b> $G$: gaya sejajar permukaan menggeser lapisan atas sejauh $\Delta x$ terhadap tebal $h$.</li>
     <li><b>Modulus bulk</b> $B$: tekanan dari segala arah mengubah volume (air $B \approx 2\times10^9\un{Pa}$, pendekatan).</li>
@@ -120,6 +129,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'directions_car',
     title: 'Elastisitas di sekitar kita',
+    subs: ['konteks'],
     html: r`<ul><li><b>Suspensi</b> motor/mobil: pegas + peredam; jok turun $\Delta x = mg/k_\text{total}$ saat diduduki.</li>
     <li><b>Bungee</b> dan <b>tali panjat dinamis</b>: tali elastis memperpanjang waktu pengereman sehingga gaya maksimum lebih kecil.</li>
     <li><b>Kabel jembatan dan lift</b>: diameter dipilih dengan <b>faktor keamanan</b>, tegangan kerja jauh di bawah tegangan patah.</li>

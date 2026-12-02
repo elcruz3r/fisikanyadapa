@@ -193,6 +193,26 @@ import i_rotate_right from '@material-symbols/svg-400/rounded/rotate_right.svg?r
 import i_rotate_rightF from '@material-symbols/svg-400/rounded/rotate_right-fill.svg?raw';
 import i_open_in_new from '@material-symbols/svg-400/rounded/open_in_new.svg?raw';
 import i_open_in_newF from '@material-symbols/svg-400/rounded/open_in_new-fill.svg?raw';
+import i_radio_button_unchecked from '@material-symbols/svg-400/rounded/radio_button_unchecked.svg?raw';
+import i_radio_button_uncheckedF from '@material-symbols/svg-400/rounded/radio_button_unchecked-fill.svg?raw';
+import i_shuffle from '@material-symbols/svg-400/rounded/shuffle.svg?raw';
+import i_shuffleF from '@material-symbols/svg-400/rounded/shuffle-fill.svg?raw';
+import i_bookmark_add from '@material-symbols/svg-400/rounded/bookmark_add.svg?raw';
+import i_bookmark_addF from '@material-symbols/svg-400/rounded/bookmark_add-fill.svg?raw';
+import i_share from '@material-symbols/svg-400/rounded/share.svg?raw';
+import i_shareF from '@material-symbols/svg-400/rounded/share-fill.svg?raw';
+import i_local_fire_department from '@material-symbols/svg-400/rounded/local_fire_department.svg?raw';
+import i_local_fire_departmentF from '@material-symbols/svg-400/rounded/local_fire_department-fill.svg?raw';
+import i_upload from '@material-symbols/svg-400/rounded/upload.svg?raw';
+import i_uploadF from '@material-symbols/svg-400/rounded/upload-fill.svg?raw';
+import i_delete from '@material-symbols/svg-400/rounded/delete.svg?raw';
+import i_deleteF from '@material-symbols/svg-400/rounded/delete-fill.svg?raw';
+import i_history from '@material-symbols/svg-400/rounded/history.svg?raw';
+import i_historyF from '@material-symbols/svg-400/rounded/history-fill.svg?raw';
+import i_arrow_upward from '@material-symbols/svg-400/rounded/arrow_upward.svg?raw';
+import i_arrow_upwardF from '@material-symbols/svg-400/rounded/arrow_upward-fill.svg?raw';
+import i_north_east from '@material-symbols/svg-400/rounded/north_east.svg?raw';
+import i_north_eastF from '@material-symbols/svg-400/rounded/north_east-fill.svg?raw';
 
 export const ICON_SVG = {
   home: [i_home, i_homeF],
@@ -292,6 +312,16 @@ export const ICON_SVG = {
   settings: [i_settings, i_settingsF],
   rotate_right: [i_rotate_right, i_rotate_rightF],
   open_in_new: [i_open_in_new, i_open_in_newF],
+  radio_button_unchecked: [i_radio_button_unchecked, i_radio_button_uncheckedF],
+  shuffle: [i_shuffle, i_shuffleF],
+  bookmark_add: [i_bookmark_add, i_bookmark_addF],
+  share: [i_share, i_shareF],
+  local_fire_department: [i_local_fire_department, i_local_fire_departmentF],
+  upload: [i_upload, i_uploadF],
+  delete: [i_delete, i_deleteF],
+  history: [i_history, i_historyF],
+  arrow_upward: [i_arrow_upward, i_arrow_upwardF],
+  north_east: [i_north_east, i_north_eastF],
 } as const;
 
 export type IconName = keyof typeof ICON_SVG;

@@ -1351,8 +1351,322 @@ table.tbl.compact {
   color: var(--onv);
   margin: 0;
 }
-.subtopic-map .chip {
-  min-height: 48px;
+
+/* ---------- tab Materi · Latihan ---------- */
+.tp-bar {
+  position: sticky;
+  top: 68px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--s2) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.tp-bar .jump {
+  position: static;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.tp-bar .jump[hidden] {
+  display: none;
+}
+.tp-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 0 auto;
+  min-width: 270px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surf);
+}
+.tp-tabs button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--onv);
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.3s var(--emph);
+}
+.tp-tabs button:hover {
+  color: var(--on);
+}
+.tp-tabs button[aria-selected='true'] {
+  color: var(--bg);
+}
+.tp-tabs .ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 18px;
+  background: var(--c);
+  transition: transform 0.5s var(--spring);
+}
+[data-tab='latihan'] .tp-tabs .ind {
+  transform: translateX(100%);
+}
+.tp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.tp-panel[hidden] {
+  display: none;
+}
+.tp-panel.in-r {
+  animation: pn-r 0.45s var(--emph);
+}
+.tp-panel.in-l {
+  animation: pn-l 0.45s var(--emph);
+}
+@keyframes pn-r {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes pn-l {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+[data-topic] .sec,
+[data-topic] .kc,
+[data-topic] .ex {
+  /* ditambah scroll-padding-top html (140px) = tepat di bawah bilah tab */
+  scroll-margin-top: 56px;
+}
+/* hero ringkas di tab Latihan */
+[data-tab='latihan'] .hero {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: clamp(18px, 3vw, 30px);
+}
+[data-tab='latihan'] .hero h1 {
+  font-size: clamp(30px, 4.2vw, 46px);
+}
+[data-tab='latihan'] .hero .sub,
+[data-tab='latihan'] .hero-cta {
+  display: none;
+}
+[data-tab='latihan'] .hero .row {
+  margin-top: 14px;
+}
+[data-tab='latihan'] .hero-art {
+  width: 110px;
+}
+
+/* peta subtopik */
+.submap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 10px;
+}
+.subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 14px 10px 16px;
+  border-radius: 22px;
+  background: var(--surf);
+  box-shadow: var(--shadow);
+}
+.sc-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sc-h .ms {
+  color: var(--c);
+}
+.sc-h b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+}
+.sc-h .n {
+  font-size: 13px;
+  color: var(--onv);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sc-a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.kc-more {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+.kc.flash {
+  animation: flash 1.6s var(--emph);
+}
+@keyframes flash {
+  0%,
+  40% {
+    box-shadow:
+      0 0 0 4px var(--c),
+      var(--shadow);
+  }
+}
+.tp-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--cc);
+  color: var(--con);
+}
+.tp-next h3 {
+  font-size: 22px;
+  font-weight: 850;
+}
+.tp-next p {
+  margin: 4px 0 0;
+  max-width: 60ch;
+}
+.tp-next .btn.fill {
+  background: var(--con);
+  color: var(--cc);
+}
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 12;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--cc);
+  color: var(--con);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.16),
+    0 8px 18px rgba(0, 0, 0, 0.14);
+}
+
+/* ringkasan progres per subtopik */
+.ps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ps-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.ps-head .ms {
+  color: var(--c);
+}
+.ps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px 24px;
+}
+.ps-row {
+  display: grid;
+  gap: 6px;
+}
+.ps-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ps-name b {
+  min-width: 0;
+  font-weight: 800;
+}
+.ps-row .progress {
+  height: 8px;
+}
+.ps-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--onv);
+  font-variant-numeric: tabular-nums;
+}
+.st-1 .ps-st {
+  background: var(--warnc);
+  color: var(--warn);
+}
+.st-2 .ps-st {
+  background: var(--gloc);
+  color: var(--gloon);
+}
+.st-3 .ps-st {
+  background: var(--okc);
+  color: var(--ok);
+}
+.ex-links {
+  display: contents;
+}
+
+@media (max-width: 760px) {
+  .tp-bar {
+    top: 62px;
+    border-radius: 24px;
+  }
+  .tp-tabs {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  [data-tab='latihan'] .hero-art {
+    display: none;
+  }
+  .fab:not([hidden]) {
+    display: flex;
+    animation: rise 0.4s var(--spring);
+  }
+}
+@media print {
+  .tp-bar,
+  .fab,
+  .tp-next {
+    display: none !important;
+  }
 }
 
 /* ---------- bank soal (tambahan) ---------- */

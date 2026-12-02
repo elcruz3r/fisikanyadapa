@@ -41,15 +41,15 @@ async function route(): Promise<void> {
   if (my !== token) return; // sudah pindah halaman lagi
   el.className = 'content ' + v.cls;
   el.innerHTML = '';
-  await mod.render(el, path);
+  const scrolled = await mod.render(el, path);
   if (my !== token) return;
   curMod = mod;
   curKey = key;
   el.classList.remove('view');
   void el.offsetWidth;
   el.classList.add('view');
-  // Halaman soal (#/materi/soal/id) mengatur scroll sendiri.
-  if (path[1] !== 'soal') window.scrollTo({ top: 0 });
+  // Halaman materi dengan tautan dalam (soal, lab, kuis) mengatur scroll sendiri.
+  if (!scrolled) window.scrollTo({ top: 0 });
   if (!first) el.focus({ preventScroll: true });
   first = false;
 }

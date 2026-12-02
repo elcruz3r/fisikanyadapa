@@ -82,6 +82,8 @@ export interface Konsep {
   icon: IconName;
   title: string;
   html: string;
+  /** Subtopik yang dibahas kartu ini (untuk tautan "Latihan soal terkait"). */
+  subs?: string[];
 }
 
 /** Baris tabel rumus: besaran, simbol, rumus, satuan SI, dimensi. */
@@ -111,6 +113,8 @@ export interface LabDef {
   title: string;
   icon: IconName;
   desc: string;
+  /** Subtopik yang bisa dicoba di lab ini (untuk tombol "Buka di lab"). */
+  subs?: string[];
   load: () => Promise<LabModule>;
 }
 

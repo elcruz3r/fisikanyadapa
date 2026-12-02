@@ -52,7 +52,7 @@ function optionsHtml(ex: Example): string {
   return `<ol class="opts" type="A">${ex.opts.map((o) => `<li>${rt(o)}</li>`).join('')}</ol>`;
 }
 
-function headHtml(ex: Example, no: number, subName: string, done: boolean): string {
+function headHtml(ex: Example, no: number, subName: string, done: boolean, links: string): string {
   const hasFig = !!(ex.scene || ex.plot);
   const tryable = !!(ex.numeric || (ex.opts && ['PG', 'PGK', 'BS'].includes(ex.form)));
   return `<article class="ex" id="ex-${ex.id}" data-id="${ex.id}">
@@ -70,6 +70,7 @@ function headHtml(ex: Example, no: number, subName: string, done: boolean): stri
       <button class="btn fill sm" type="button" data-act="open" aria-expanded="false" aria-controls="exb-${ex.id}">${icon('visibility')}<span>Lihat pembahasan</span></button>
       <button class="btn text sm" type="button" data-act="done" aria-pressed="${done}">${icon('task_alt', { filled: done })}<span>${done ? 'Sudah dipelajari' : 'Tandai dipelajari'}</span></button>
       <button class="iconbtn" type="button" data-act="link" aria-label="Salin tautan soal ini" title="Salin tautan">${icon('link')}</button>
+      ${links}
     </div>
     <div class="ex-body noviz" id="exb-${ex.id}" role="region" aria-label="Pembahasan"></div>
   </article>`;
@@ -163,7 +164,29 @@ export interface BankController {
   setSub(sub: string): void;
 }
 
-export function mountBank(host: HTMLElement, content: TopicContent): BankController {
+/** Tautan silang dari kartu soal ke tab Materi (konsep dan lab). */
+export interface BankLinks {
+  hasKonsep?: (sub: string) => boolean;
+  labFor?: (sub: string) => { id: string; title: string } | undefined;
+  onKonsep?: (sub: string) => void;
+  onLab?: (id: string) => void;
+}
+
+function linksHtml(ex: Example, l: BankLinks): string {
+  const out: string[] = [];
+  if (l.hasKonsep?.(ex.sub))
+    out.push(
+      `<button class="btn text sm" type="button" data-act="konsep">${icon('menu_book')}<span>Baca konsepnya</span></button>`,
+    );
+  const lab = l.labFor?.(ex.sub);
+  if (lab)
+    out.push(
+      `<button class="btn text sm" type="button" data-act="lab" data-lab="${lab.id}" title="${esc(lab.title)}">${icon('science')}<span>Buka di lab</span></button>`,
+    );
+  return out.length ? `<span class="ex-links">${out.join('')}</span>` : '';
+}
+
+export function mountBank(host: HTMLElement, content: TopicContent, links: BankLinks = {}): BankController {
   const { examples, subs, topic } = content;
   const subName = Object.fromEntries(subs.map((s) => [s.id, s.name]));
   const byId = new Map(examples.map((e) => [e.id, e]));
@@ -192,7 +215,7 @@ export function mountBank(host: HTMLElement, content: TopicContent): BankControl
     </div>
     <div class="chips subchips" role="group" aria-label="Filter subtopik"></div>
     <div class="bk-prog"><div class="progress" aria-hidden="true"><i></i></div><p id="bk-count" aria-live="polite"></p></div>
-    <div class="exlist">${examples.map((e, i) => headHtml(e, i + 1, subName[e.sub] ?? e.sub, done.has(e.id))).join('')}</div>
+    <div class="exlist">${examples.map((e, i) => headHtml(e, i + 1, subName[e.sub] ?? e.sub, done.has(e.id), linksHtml(e, links))).join('')}</div>
     <p class="empty" id="bk-empty" hidden>${icon('search')}<br>Tidak ada soal yang cocok. Coba kata kunci atau filter lain.</p>`;
 
   const list = $('.exlist', host)!;
@@ -301,6 +324,8 @@ export function mountBank(host: HTMLElement, content: TopicContent): BankControl
       setOpen(card, on);
       if (on) history.replaceState(null, '', href(topic, 'soal', ex.id));
     } else if (act === 'done') setDone(card, studied.toggle(ex.id));
+    else if (act === 'konsep') links.onKonsep?.(ex.sub);
+    else if (act === 'lab') links.onLab?.(t.closest<HTMLElement>('[data-lab]')!.dataset.lab!);
     else if (act === 'link') {
       const url = location.href.split('#')[0] + href(topic, 'soal', ex.id);
       void copyText(url).then((ok) => toast(ok ? 'Tautan soal disalin' : url));

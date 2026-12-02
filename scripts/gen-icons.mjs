@@ -105,6 +105,17 @@ const ICONS = [
   'settings',
   'rotate_right',
   'open_in_new',
+  // latihan & progres (Fase 5B)
+  'radio_button_unchecked',
+  'shuffle',
+  'bookmark_add',
+  'share',
+  'local_fire_department',
+  'upload',
+  'delete',
+  'history',
+  'arrow_upward',
+  'north_east',
 ];
 
 const dir = resolve('node_modules/@material-symbols/svg-400/rounded');

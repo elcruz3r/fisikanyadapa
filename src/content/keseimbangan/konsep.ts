@@ -23,6 +23,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'balance',
     title: 'Syarat keseimbangan benda tegar',
+    subs: ['syarat'],
     html: r`<p>Benda tegar <b>seimbang statis</b> bila tidak bergeser dan tidak berputar. Dua syarat harus dipenuhi sekaligus:</p>
     <div class="formula">$$\begin{gathered}\Sigma F_x = 0 \quad \Sigma F_y = 0 \\ \Sigma\tau = 0\end{gathered}$$</div>
     <ul><li>$\Sigma F = 0$ saja: keseimbangan translasi (benda bisa tetap berputar, misalnya kena kopel).</li>
@@ -34,6 +35,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'emoji_objects',
     title: 'Strategi: pilih poros yang cerdas',
+    subs: ['syarat'],
     html: r`<p>Langkah baku untuk hampir semua soal keseimbangan:</p>
     <ol><li>Gambar diagram gaya bebas (FBD) lengkap: berat di titik berat, normal, gesek, tegangan tali, gaya engsel.</li>
     <li>Pilih poros di titik yang dilalui <b>gaya paling banyak yang belum diketahui</b> (engsel, kaki tangga, penyangga). Gaya-gaya itu tidak menghasilkan torsi.</li>
@@ -45,6 +47,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'change_history',
     title: 'Keseimbangan partikel (tiga gaya)',
+    subs: ['partikel'],
     html: r`<p>Bila semua gaya bertemu di satu titik (simpul tali), cukup $\Sigma F = 0$. Uraikan tiap tegangan menjadi komponen $x$ dan $y$.</p>
     <div class="formula">$$\frac{F_1}{\sin\alpha_1} = \frac{F_2}{\sin\alpha_2} = \frac{F_3}{\sin\alpha_3}$$</div>
     <ul><li><b>Aturan Lami</b>: $\alpha_i$ adalah sudut di hadapan gaya $F_i$ (sudut antara dua gaya lainnya).</li>
@@ -55,6 +58,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'horizontal_rule',
     title: 'Batang, papan, dan jungkat-jungkit',
+    subs: ['batang'],
     html: r`<p>Batang di atas penyangga: gaya normal penyangga dicari dengan torsi terhadap penyangga lainnya.</p>
     <div class="formula">$$N_A + N_B = \Sigma w \quad \Sigma\tau_A = 0$$</div>
     <ul><li>Jungkat-jungkit seimbang bila $m_1 x_1 = m_2 x_2$ (massa papan diabaikan, tumpuan di tengah).</li>
@@ -65,6 +69,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'link',
     title: 'Engsel dan tali',
+    subs: ['engsel'],
     html: r`<p>Engsel bisa memberi gaya ke <b>arah mana pun</b>, jadi tulis sebagai dua komponen $H$ (mendatar) dan $V$ (tegak).</p>
     <div class="formula">$$\begin{gathered}\Sigma\tau_\text{engsel} = 0 \\ T L\sin\theta = w_b\tfrac{L}{2} + w\,x\end{gathered}$$</div>
     <ul><li>Ambil torsi terhadap engsel agar $H$ dan $V$ hilang, lalu cari $H$, $V$ dari $\Sigma F = 0$.</li>
@@ -75,6 +80,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'stairs',
     title: 'Tangga bersandar',
+    subs: ['tangga'],
     html: r`<p>Tangga bersandar di dinding licin dan lantai kasar dikenai: berat $w$, normal lantai $N_1$, gesek lantai $f$, normal dinding $N_2$.</p>
     <div class="formula">$$\begin{gathered}N_1 = w \quad f = N_2 = \frac{w}{2\tan\theta} \\ \mu_\text{min} = \frac{1}{2\tan\theta}\end{gathered}$$</div>
     <ul><li>$\theta$ = sudut tangga terhadap lantai. Tangga lebih tegak → gesek yang dibutuhkan lebih kecil.</li>
@@ -85,6 +91,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'rotate_right',
     title: 'Tergelincir atau terguling?',
+    subs: ['guling'],
     html: r`<p>Kotak homogen (lebar $b$, tinggi $h$) di bidang miring: mana yang terjadi lebih dulu saat sudut dinaikkan?</p>
     <div class="formula">$$\begin{gathered}\text{tergelincir: } \tan\theta = \mu \\ \text{terguling: } \tan\theta = \frac{b}{h}\end{gathered}$$</div>
     <ul><li>Kotak terguling saat garis kerja berat melewati tepi alas (normal berpindah ke tepi).</li>
@@ -95,6 +102,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'construction',
     title: 'Tuas dan pesawat sederhana',
+    subs: ['tuas'],
     html: r`<p>Tuas seimbang bila torsi kuasa = torsi beban.</p>
     <div class="formula">$$F\,l_k = w\,l_b$$ $$KM = \frac{w}{F} = \frac{l_k}{l_b}$$</div>
     <ul><li>Jenis I: titik tumpu di tengah (linggis, gunting, jungkat-jungkit).</li>
@@ -106,6 +114,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'my_location',
     title: 'Titik berat',
+    subs: ['titikberat'],
     html: r`<p>Titik berat adalah titik tangkap resultan gaya berat. Untuk benda gabungan, rata-rata berbobot:</p>
     <div class="formula">$$x_0 = \frac{\sum A_i x_i}{\sum A_i}$$ $$y_0 = \frac{\sum A_i y_i}{\sum A_i}$$</div>
     <ul><li>Bobot: panjang (kawat), luas (bidang), volume (ruang). <b>Lubang</b> dihitung dengan luas negatif.</li>
@@ -117,6 +126,7 @@ export const KONSEP: Konsep[] = [
   {
     icon: 'stacks',
     title: 'Jenis keseimbangan dan kestabilan',
+    subs: ['jenis'],
     html: r`<p>Beri gangguan kecil, lalu amati titik beratnya:</p>
     <ul><li><b>Stabil</b>: titik berat naik → benda kembali (bola di dasar mangkuk).</li>
     <li><b>Labil</b>: titik berat turun → benda makin menjauh (bola di puncak).</li>
