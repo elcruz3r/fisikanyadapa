@@ -20,6 +20,22 @@ export const GENS: Generator[] = [
       value: a,
       unit: r`m/s^2`,
       explain: r`$mg\sin\theta - f_s = ma$ dan $f_sR = kmR^2\dfrac{a}{R}$ memberi $a = \dfrac{g\sin\theta}{1+k} = \dfrac{(10)(${n(ang.sin, 3)})}{1 + ${b.tex}} = ${n(a)}\mss$.`,
+      solution: {
+        known: [
+          [r`Benda`, r`${b.name}, $I = kmR^2$ dengan $k = ${b.tex}$`],
+          [r`Sudut bidang $\theta$`, r`$${ang.deg}^\circ$, $\sin\theta = ${n(ang.sin, 3)}$`],
+          [r`$g$`, r`$10\mss$, menggelinding tanpa slip`],
+        ],
+        asked: [r`Percepatan pusat massa $a$`],
+        steps: [
+          r`Translasi sepanjang bidang: $mg\sin\theta - f_s = ma$. Rotasi terhadap pusat: $f_sR = I\alpha = (kmR^2)\dfrac{a}{R} \Rightarrow f_s = kma$.`,
+          r`Substitusi: $mg\sin\theta = (1 + k)ma \Rightarrow a = \dfrac{g\sin\theta}{1 + k}$`,
+          r`$a = \dfrac{(10\mss)(${n(ang.sin, 3)})}{1 + ${b.tex}} = ${n(a)}\mss$`,
+        ],
+        answer: r`$a = ${n(a)}\mss$`,
+        quick: r`$a$ harus lebih kecil daripada $g\sin\theta = ${n(G * ang.sin)}\mss$ (balok di bidang licin) karena gesekan statis menahan sebagian gerak translasi untuk memutar benda ✓. Massa dan jari-jari tidak berpengaruh.`,
+        mistakes: r`Memakai $a = g\sin\theta$ seperti balok licin, melupakan gaya gesek statis yang membuat benda berputar.`,
+      },
       params: { k: b.k, sin: ang.sin },
     };
   }),
@@ -36,6 +52,23 @@ export const GENS: Generator[] = [
       q: r`Sebuah ${b.name} bermassa $${m}\un{kg}$ menggelinding tanpa slip menuruni bidang miring bersudut $${ang.deg}^\circ$${ang.note}. Besar gaya gesek statis pada benda adalah … ($g = 10\mss$)`,
       ...o,
       explain: r`Dari $mg\sin\theta - f_s = ma$ dan $f_s = kma$: $f_s = \dfrac{k}{1+k}mg\sin\theta = \dfrac{${b.tex}}{1 + ${b.tex}}(${n(W, 3)}) = ${n(f, 3)}\un{N}$, arahnya ke atas bidang.`,
+      solution: {
+        known: [
+          [r`Benda`, r`${b.name}, $m = ${m}\un{kg}$, $k = ${b.tex}$`],
+          [r`Sudut bidang $\theta$`, r`$${ang.deg}^\circ$, $\sin\theta = ${n(ang.sin, 3)}$`],
+          [r`$g$`, r`$10\mss$, menggelinding tanpa slip`],
+        ],
+        asked: [r`Besar gaya gesek statis $f_s$`],
+        steps: [
+          r`Gesek statis inilah yang memberi torsi: $f_sR = kmR^2\dfrac{a}{R} \Rightarrow f_s = kma$.`,
+          r`Dengan $a = \dfrac{g\sin\theta}{1 + k}$ diperoleh $f_s = \dfrac{k}{1 + k}\,mg\sin\theta$.`,
+          r`$mg\sin\theta = (${m}\un{kg})(10\mss)(${n(ang.sin, 3)}) = ${n(W, 3)}\un{N}$`,
+          r`$f_s = \dfrac{${b.tex}}{1 + ${b.tex}}(${n(W, 3)}\un{N}) = ${n(f, 3)}\un{N}$, arah ke atas bidang`,
+        ],
+        answer: r`$f_s = ${n(f, 3)}\un{N}$ (ke atas bidang)`,
+        quick: r`$f_s : mg\sin\theta = k : (1 + k) = ${n(b.k / (1 + b.k), 3)}$, kurang dari 1, jadi $f_s$ lebih kecil daripada komponen berat ✓.`,
+        mistakes: r`Memakai $f = \mu mg\cos\theta$. Saat menggelinding tanpa slip, gesek statis hanya sebesar yang diperlukan dan ditentukan oleh $\Sigma F$ dan $\Sigma\tau$, bukan oleh $\mu$.`,
+      },
       params: { m, k: b.k, sin: ang.sin, cos: ang.cos },
     };
   }),
@@ -50,6 +83,25 @@ export const GENS: Generator[] = [
       q: r`Sebuah ${b.name} diletakkan di bidang miring bersudut $${ang.deg}^\circ$${ang.note}. Berapa koefisien gesek statis minimum agar benda menggelinding tanpa slip?`,
       value: mu,
       explain: r`$f_s = \dfrac{k}{1+k}mg\sin\theta \le \mu_s mg\cos\theta \Rightarrow \mu_s \ge \dfrac{k}{1+k}\tan\theta = \dfrac{${b.tex}}{1 + ${b.tex}}(${n(tan, 3)}) = ${n(mu, 3)}$.`,
+      solution: {
+        known: [
+          [r`Benda`, r`${b.name}, $k = ${b.tex}$`],
+          [
+            r`Sudut bidang $\theta$`,
+            r`$${ang.deg}^\circ$, $\sin\theta = ${n(ang.sin, 3)}$, $\cos\theta = ${n(ang.cos, 3)}$`,
+          ],
+        ],
+        asked: [r`Koefisien gesek statis minimum $\mu_s$`],
+        steps: [
+          r`Gesek statis yang diperlukan agar menggelinding: $f_s = \dfrac{k}{1 + k}\,mg\sin\theta$. Gesek statis paling besar yang bisa disediakan: $\mu_sN = \mu_smg\cos\theta$.`,
+          r`Tidak slip bila $f_s \le \mu_smg\cos\theta \Rightarrow \mu_s \ge \dfrac{k}{1 + k}\tan\theta$`,
+          r`$\tan ${ang.deg}^\circ = \dfrac{${n(ang.sin, 3)}}{${n(ang.cos, 3)}} = ${n(tan, 3)}$`,
+          r`$\mu_{s,\min} = \dfrac{${b.tex}}{1 + ${b.tex}}(${n(tan, 3)}) = ${n(mu, 3)}$`,
+        ],
+        answer: r`$\mu_{s,\min} = ${n(mu, 3)}$`,
+        quick: r`Koefisien gesek tak bersatuan ✓. Nilainya lebih kecil daripada $\tan\theta = ${n(tan, 3)}$ (syarat balok tetap diam), karena benda yang menggelinding hanya butuh sebagian gesekan ✓.`,
+        mistakes: r`Menyamakan dengan syarat balok diam, $\mu_s = \tan\theta$. Benda yang menggelinding tetap dipercepat, jadi hanya butuh $f_s = kma$.`,
+      },
       params: { k: b.k, sin: ang.sin, cos: ang.cos },
     };
   }),
@@ -66,6 +118,23 @@ export const GENS: Generator[] = [
       value: t,
       unit: 's',
       explain: r`$a = \dfrac{g\sin\theta}{1+k} = ${n(a)}\mss$, lalu $L = \tfrac12 at^2 \Rightarrow t = \sqrt{\dfrac{2L}{a}} = \sqrt{\dfrac{2(${n(L)})}{${n(a)}}} = ${n(t)}\un{s}$.`,
+      solution: {
+        known: [
+          [r`Benda`, r`${b.name}, $k = ${b.tex}$, mula-mula diam`],
+          [r`Panjang lintasan $L$`, r`$${n(L)}\un{m}$`],
+          [r`Sudut $\theta$`, r`$${ang.deg}^\circ$, $\sin\theta = ${n(ang.sin, 3)}$`],
+          [r`$g$`, r`$10\mss$`],
+        ],
+        asked: [r`Waktu tempuh $t$ sampai dasar`],
+        steps: [
+          r`Percepatan menggelinding tanpa slip: $a = \dfrac{g\sin\theta}{1 + k} = \dfrac{(10)(${n(ang.sin, 3)})}{1 + ${b.tex}} = ${n(a)}\mss$`,
+          r`Dari diam dengan percepatan tetap: $L = \tfrac12 at^2 \Rightarrow t = \sqrt{\dfrac{2L}{a}}$`,
+          r`$t = \sqrt{\dfrac{2(${n(L)}\un{m})}{${n(a)}\mss}} = ${n(t)}\un{s}$`,
+        ],
+        answer: r`$t = ${n(t)}\un{s}$`,
+        quick: r`Balok di bidang licin akan tiba dalam $\sqrt{\dfrac{2L}{g\sin\theta}} = ${n(Math.sqrt((2 * L) / (G * ang.sin)))}\un{s}$; benda yang menggelinding harus lebih lambat ✓.`,
+        mistakes: r`Memakai $a = g\sin\theta$ tanpa faktor $\dfrac{1}{1 + k}$, atau memakai $L$ sebagai tinggi bidang.`,
+      },
       params: { k: b.k, sin: ang.sin, L },
     };
   }),
@@ -84,6 +153,33 @@ export const GENS: Generator[] = [
       explain: top
         ? r`Misalkan gesekan $f$ ke depan: $F + f = ma$ dan $(F - f)R = kmR^2\dfrac{a}{R}$. Jumlahkan: $2F = (1+k)ma \Rightarrow a = \dfrac{2F}{(1+k)m} = ${n(a)}\mss$.`
         : r`$F - f = ma$ dan $fR = kmR^2\dfrac{a}{R}$. Jumlahkan: $F = (1+k)ma \Rightarrow a = \dfrac{F}{(1+k)m} = ${n(a)}\mss$; gesekan ke belakang.`,
+      solution: {
+        known: [
+          [r`Benda`, r`${b.name}, $m = ${m}\un{kg}$, $I = kmR^2$ dengan $k = ${b.tex}$`],
+          [r`Gaya mendatar $F$`, r`$${n(F)}\un{N}$, bekerja ${top ? 'di titik puncak' : 'di poros (pusat)'}`],
+          [r`Syarat`, r`menggelinding tanpa slip, $\alpha = a/R$`],
+        ],
+        asked: [r`Percepatan pusat benda $a$`],
+        steps: top
+          ? [
+              r`Misalkan gesek statis $f$ di titik kontak mengarah ke depan (tanda hasil akan memastikan arahnya).`,
+              r`Translasi: $F + f = ma$. Rotasi terhadap pusat (lengan $F$ dan $f$ sama-sama $R$): $(F - f)R = kmR^2\dfrac{a}{R} \Rightarrow F - f = kma$.`,
+              r`Jumlahkan: $2F = (1 + k)ma \Rightarrow a = \dfrac{2F}{(1 + k)m} = \dfrac{2(${n(F)}\un{N})}{(1 + ${b.tex})(${m}\un{kg})} = ${n(a)}\mss$`,
+              r`Gesekan: $f = ma - F = ${n(m * a - F > 1e-9 ? m * a - F : 0)}\un{N}$${m * a - F > 1e-9 ? ' (positif, jadi memang ke depan)' : ' (cincin tidak memerlukan gesekan)'}.`,
+            ]
+          : [
+              r`Gaya di poros tidak bertorsi terhadap pusat, jadi yang memutar benda adalah gesek statis $f$ di titik kontak, arahnya ke belakang.`,
+              r`Translasi: $F - f = ma$. Rotasi terhadap pusat: $fR = kmR^2\dfrac{a}{R} \Rightarrow f = kma$.`,
+              r`Jumlahkan: $F = (1 + k)ma \Rightarrow a = \dfrac{F}{(1 + k)m} = \dfrac{${n(F)}\un{N}}{(1 + ${b.tex})(${m}\un{kg})} = ${n(a)}\mss$`,
+            ],
+        answer: r`$a = ${n(a)}\mss$`,
+        quick: top
+          ? r`Gaya di puncak punya lengan $2R$ terhadap titik kontak, sehingga $a$ tidak kurang dari $F/m = ${n(F / m)}\mss$ ✓.`
+          : r`Bila benda meluncur tanpa berputar, $a = F/m = ${n(F / m)}\mss$. Sebagian gaya dipakai memutar benda, jadi $a$ lebih kecil ✓.`,
+        mistakes: top
+          ? r`Mengira gesekan selalu melawan arah gerak. Untuk gaya di puncak, gesek statis justru ke depan (atau nol untuk cincin).`
+          : r`Melupakan gaya gesek sehingga mendapat $a = F/m$; padahal gesekanlah yang memutar benda.`,
+      },
       params: { m, F, k: b.k, top },
     };
   }),
@@ -105,7 +201,7 @@ export const GENS: Generator[] = [
         r`Titik paling depan roda (setinggi pusat) bergerak dengan kelajuan $${n(sFront)}\ms$.`,
       ],
       ans: [sW === w, sTop === 2 * v, true, sFront === v * Math.SQRT2],
-      explain: r`$\omega = v/R = ${n(w)}\rads$. Kecepatan titik = $v$ pusat + $\omega R$ menyinggung: puncak $2v = ${n(2 * v)}\ms$, titik kontak $0$, titik depan $\sqrt{v^2 + (\omega R)^2} = v\sqrt2 \approx ${n(v * Math.SQRT2)}\ms$.`,
+      explain: r`(1) Tanpa slip: $\omega = \dfrac{v}{R} = \dfrac{${n(v)}}{${n(R)}} = ${n(w)}\rads$, jadi pernyataan 1 ${sW === w ? 'benar' : 'salah'}. Kecepatan tiap titik = $v$ pusat (mendatar) + $\omega R = v$ (menyinggung lingkaran). (2) Di puncak keduanya searah: $v + \omega R = 2v = ${n(2 * v)}\ms$, jadi pernyataan 2 ${sTop === 2 * v ? 'benar' : 'salah'}. (3) Di titik kontak keduanya berlawanan: $v - \omega R = 0$, sehingga titik itu sesaat diam: benar. (4) Di titik depan, $v$ mendatar dan $\omega R$ tegak ke bawah, jadi kelajuannya $\sqrt{v^2 + v^2} = v\sqrt2 \approx ${n(v * Math.SQRT2)}\ms$; pernyataan 4 ${sFront === v * Math.SQRT2 ? 'benar' : 'salah'}.`,
       params: { v, R, sW, sTop, sFront },
     };
   }),
@@ -120,7 +216,7 @@ export const GENS: Generator[] = [
       q: r`Lima benda dilepas bersamaan dari puncak lintasan miring identik (panjang $${L}\un{m}$, sudut $${ang.deg}^\circ$). Semua benda bulat menggelinding tanpa slip. Urutkan dari yang <b>pertama</b> tiba di dasar.`,
       items: order.map((i) => RACERS[i].name),
       ans,
-      explain: r`$t = \sqrt{\dfrac{2L(1+k)}{g\sin\theta}}$: makin kecil $k$, makin cepat. Urutan $k$: balok licin $0$, bola pejal $\tfrac25$, silinder pejal $\tfrac12$, bola berongga $\tfrac23$, cincin $1$.`,
+      explain: r`Dari $a = \dfrac{g\sin\theta}{1 + k}$ dan $L = \tfrac12 at^2$ diperoleh $t = \sqrt{\dfrac{2L(1 + k)}{g\sin\theta}}$. Massa dan jari-jari tidak muncul, jadi hanya bentuk (nilai $k$) yang menentukan: makin kecil $k$, makin sedikit energi yang tersimpan sebagai rotasi, makin cepat tiba. Waktu tempuh: ${[4, 2, 1, 3, 0].map((i) => r`${RACERS[i].name} ($k = ${n(RACERS[i].k, 3)}$) $${n(time(i), 3)}\un{s}$`).join('; ')}.`,
       params: { L, sin: ang.sin, p0: order[0], p1: order[1], p2: order[2], p3: order[3], p4: order[4] },
     };
   }),
@@ -144,7 +240,7 @@ export const GENS: Generator[] = [
       q: r`Bidang miring bersudut $${ang.deg}^\circ$${ang.note} memiliki koefisien gesek statis $\mu_s = ${n(mu)}$. Benda-benda berikut dilepas dari diam. Pilih <b>semua</b> benda yang dapat menggelinding <b>tanpa slip</b>.`,
       opts: BODIES.map((b) => b.name),
       ans,
-      explain: r`Syarat: $\mu_s \ge \dfrac{k}{1+k}\tan\theta$. Nilai minimum: ${BODIES.map((b, i) => `${b.name} $${n(req[i], 3)}$`).join(', ')}.`,
+      explain: r`Benda tidak slip bila gesek statis yang diperlukan, $f_s = \dfrac{k}{1 + k}mg\sin\theta$, tidak melebihi gesek statis maksimum $\mu_s mg\cos\theta$, yaitu $\mu_s \ge \dfrac{k}{1 + k}\tan\theta$. Nilai $\mu_s$ minimum: ${BODIES.map((b, i) => `${b.name} $${n(req[i], 3)}$`).join(', ')}. Makin besar $k$, makin banyak gesekan yang diperlukan. Dengan $\mu_s = ${n(mu)}$, yang tidak slip: ${ans.length ? ans.map((i) => BODIES[i].name).join(', ') : 'tidak ada'}.`,
       params: { mu, sin: ang.sin, cos: ang.cos },
     };
   }),
