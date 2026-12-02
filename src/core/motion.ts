@@ -31,6 +31,8 @@ export const SPRING = {
   absorb: { stiffness: 380, damping: 39, mass: 1 },
   /** morph panel bawaan (dropdown/sheet tanpa Motion), ζ ≈ 0,87 */
   morph: { stiffness: 260, damping: 28, mass: 1 },
+  /** top bar HP besar ↔ ringkas di-snap (revisi #4 §3f), ζ ≈ 0,76 (sedikit memantul) */
+  bar: { stiffness: 420, damping: 31, mass: 1 },
 } as const satisfies Record<string, SpringParams>;
 
 export type SpringName = keyof typeof SPRING;

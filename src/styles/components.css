@@ -3601,47 +3601,103 @@ body.t-cari #searchBtn {
     gap: 4px;
     font-size: 13px;
   }
+}
 
-  /* ---- ringkas ---- */
-  .appbar.mini .ab-nav {
+/* HP besar ↔ ringkas (revisi UI #4 §3, §3f): grid di atas TIDAK berubah; bentuk diturunkan
+   dari progres gulir p (shell.ts → --p, fase --pt teks, --pw lebar, --pr baris 3 naik;
+   barlayout.ts). Hanya opacity, lebar kapsul/link di dalam bar yang terisolasi, dan
+   transform baris 3 yang berubah per frame; tinggi bar & --appbar-h tetap.
+   Ringkas: segmented = kapsul 2 ikon 44 px (kiri); link bagian = lingkaran ikon 44 px,
+   yang aktif = lensa melebar jadi pil ikon + teks (≤ 110 px, pillLayout → --jw/--ta). */
+@media (max-width: 839.98px) {
+  .appbar {
+    --p: 0;
+    --pt: 0;
+    --pw: 0;
+    --pr: 0;
+    grid-template-rows: repeat(3, var(--ab-ctl));
+    contain: layout style;
+  }
+  .ab-title {
+    height: calc(var(--ab-ctl) - 4px * var(--p));
+  }
+  .appbar .crumb,
+  .appbar .crumb b {
+    font-size: calc(15px - 1px * var(--p));
+  }
+  /* ringkas: tint kaca sedikit lebih pekat supaya teks di atas konten tetap terbaca */
+  .appbar > .glass,
+  .appbar .ab-center > .glass,
+  .appbar .ab-cap > .glass {
+    --lg-alpha: calc(var(--lg-a) + 10% * var(--p));
+  }
+  /* segmented: lebar penuh → kapsul dua ikon (2 × 44 + padding) */
+  .ab-nav {
     justify-self: start;
+    width: calc(100% - (100% - 92px) * var(--pw));
   }
-  .appbar.mini .ab-nav .ab-tabs,
-  .appbar.mini .tp-tabs {
-    width: auto;
+  .appbar .tp-tabs button {
+    gap: calc(6px * (1 - var(--pw)));
   }
-  .appbar.mini .tp-tabs {
-    grid-template-columns: 40px 40px;
+  /* teks disembunyikan secara visual; nama tetap lewat aria-label (+ tooltip tekan lama) */
+  .appbar .tp-tabs button > span:not(.ms) {
+    max-width: calc(96px * (1 - var(--pw)));
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: calc(1 - var(--pt));
   }
-  .appbar.mini .tp-tabs button {
-    padding: 0;
-    gap: 0;
-  }
-  /* teks disembunyikan secara visual; nama tetap lewat aria-label */
-  .appbar.mini .tp-tabs button > span:not(.ms) {
-    display: none;
-  }
-  .appbar.mini .ab-jump {
-    grid-area: 2 / 1 / 3 / -1;
+  /* link bagian: lebar penuh → ikon (aktif = pil), rata kanan, naik ke baris 2 */
+  .ab-jump {
     justify-self: end;
-    max-width: calc(100% - 84px - 8px);
+    width: calc(100% - (100% - var(--jw, 100%)) * var(--pw));
+    transform: translateY(calc(-1 * (var(--ab-ctl) + 8px) * var(--pr)));
+  }
+  .appbar .jump a {
+    flex-grow: calc(1 - var(--pw));
+    padding: 0 calc(8px + 4px * var(--pw));
+    gap: calc(4px * (1 - var(--pw)));
+  }
+  .appbar .jump a > .jl {
+    max-width: calc(var(--tw, 200px) * (1 - var(--pw)));
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: calc(1 - var(--pt));
+  }
+  .appbar .jump a[aria-current] {
+    gap: 4px;
+  }
+  .appbar .jump a[aria-current] > .jl {
+    max-width: calc(var(--tw, 200px) + (var(--ta, 0px) - var(--tw, 200px)) * var(--pw));
+    opacity: 1;
   }
   .appbar.mini .jump {
-    width: auto;
-    overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .appbar.mini .jump a {
-    flex: none;
-    justify-content: flex-start;
-    min-width: 40px;
-    padding: 0 10px;
-    gap: 0;
+  /* diam (p = 0/1): bagian aktif berganti → pil lama menyusut bersamaan pil baru melebar */
+  .appbar.pinned .ab-jump,
+  .appbar.pinned .jump a,
+  .appbar.pinned .jump a > .jl {
+    transition:
+      width var(--lg-d-lens) var(--lg-ease-lens),
+      max-width var(--lg-d-lens) var(--lg-ease-lens),
+      gap var(--lg-d-lens) var(--lg-ease-lens),
+      opacity 0.18s var(--emph);
   }
-  .appbar.mini .jump a > .jl {
-    display: none;
-  }
+}
+/* tooltip kaca tekan lama pada segmented ikon (topic.ts) */
+.ab-tip {
+  position: fixed;
+  z-index: 30;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on);
+  pointer-events: none;
+  white-space: nowrap;
+  translate: -50% 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-title,

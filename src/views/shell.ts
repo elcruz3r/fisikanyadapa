@@ -1,9 +1,11 @@
 /** Shell aplikasi: nav rail / bottom bar kapsul, top bar kaca mengambang, tombol tema. */
 import { $, $$ } from '../core/dom';
-import { COMPACT_LEAVE, nextCompact, type ScrollDir } from '../core/compact';
-import { adapt, refract } from '../core/glass';
+import { barPhases, barStep, snapTarget } from '../core/barlayout';
+import { nextCompact, type ScrollDir } from '../core/compact';
+import { adapt, glassState, refract } from '../core/glass';
 import { icon } from '../core/icons';
 import { lens } from '../core/lens';
+import { loadMotion, SPRING } from '../core/motion';
 import { shapeSVG } from '../core/shapes';
 import { href } from '../router';
 import { store } from '../store';
@@ -152,11 +154,17 @@ export const BOTTOM = '(max-width: 760px)';
 /**
  * Top bar & bottom bar mengambang (position: fixed) di atas konten, sehingga isi terlihat
  * lewat kaca saat menggulir. Variabel CSS:
- * - --appbar-h: tepi bawah top bar saat ini (semua offset gulir memakainya);
+ * - --appbar-h: tepi bawah top bar mode besar (semua offset gulir memakainya). TIDAK
+ *   berubah saat menggulir (revisi #4 §3f): konten lewat di balik kaca, halaman tidak goyang;
  * - --appbar-h0 / --bottombar-h: ukuran saat melebar, untuk padding konten.
- * Di HP, menggulir ke bawah membuat kedua bar menyusut (.mini): judul mengecil, baris
- * lompat bagian menyatu ke kapsul segmented, label bottom bar disembunyikan. Menggulir
- * ke atas atau fokus keyboard di bar melebarkannya lagi.
+ *
+ * HP (revisi #4 §3, §3f): bentuk top bar = satu progres p ∈ [0, 1] (0 besar, 1 ringkas),
+ * ditulis ke --p dan fasenya --pt/--pw/--pr (barlayout.ts) yang dipakai CSS untuk
+ * opacity/lebar/transform pulau-pulau. Di rentang gulir 40 → 140 px p mengikuti jari; saat
+ * gulir berhenti di tengah, p di-snap dengan pegas SPRING.bar. Di luar rentang status
+ * ditentukan histeresis nextCompact() (gulir ke atas = besar) dan dicapai dengan pegas yang
+ * sama. Lompatan terprogram tidak diinterpolasi. Reduced-motion: ganti keadaan + cross-fade
+ * 120 ms. Fokus keyboard di bar = besar.
  */
 function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   const root = document.documentElement;
@@ -178,6 +186,53 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
     // lensa di bar menghitung ulang posisinya (isi bar berubah ukuran)
     document.dispatchEvent(new Event('lg:bar'));
   };
+
+  /* ---- progres p ---- */
+  let p = 0;
+  let flight: { stop(): void } | null = null;
+  let flightTo: 0 | 1 | null = null;
+  const setP = (v: number) => {
+    p = v;
+    const ph = barPhases(Math.min(1, Math.max(0, v)));
+    bar.style.setProperty('--p', v.toFixed(4));
+    bar.style.setProperty('--pt', ph.t.toFixed(4));
+    bar.style.setProperty('--pw', ph.w.toFixed(4));
+    bar.style.setProperty('--pr', ph.r.toFixed(4));
+    // keadaan diam (0/1): perubahan pil aktif boleh bertransisi CSS
+    bar.classList.toggle('pinned', v === 0 || v === 1);
+    setMini(v >= 0.5);
+  };
+  const stopFlight = () => {
+    flight?.stop();
+    flight = null;
+    flightTo = null;
+  };
+  const springTo = (to: 0 | 1) => {
+    if (flightTo === to) return;
+    stopFlight();
+    if (p === to) return;
+    if (glassState().still) {
+      setP(to);
+      bar.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
+      return;
+    }
+    flightTo = to;
+    const from = p;
+    void loadMotion().then((m) => {
+      if (flightTo !== to) return;
+      flight = m.animate(from, to, {
+        type: 'spring',
+        ...SPRING.bar,
+        onUpdate: setP,
+        onComplete: () => {
+          flight = null;
+          flightTo = null;
+          setP(to);
+        },
+      });
+    });
+  };
+
   // pengamatan pertama ResizeObserver memberi ukuran awal tanpa memaksa layout
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(measure);
@@ -186,54 +241,92 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
   } else measure();
   addEventListener('resize', measure, { passive: true });
   const reset = () => {
-    setMini(false);
+    stopFlight();
+    setP(0);
     measure();
   };
   wide.addEventListener?.('change', reset);
   bottom.addEventListener?.('change', reset);
 
-  // gulir terprogram (lompat bagian): bentuk bar dibekukan supaya scroll-padding yang dihitung
-  // di awal (--appbar-h) tetap benar saat gulir halus selesai
+  /* ---- gulir ---- */
+  // gulir terprogram (lompat bagian): bentuk bar dibekukan selama gulir, lalu langsung
+  // dipegaskan ke keadaan akhir (tanpa interpolasi)
   let hold = 0;
-  document.addEventListener('lg:hold', () => (hold = performance.now() + 1200));
-  addEventListener('scrollend', () => (hold = 0), { passive: true });
   let lastY = window.scrollY;
-  /** satu-satunya jalan mengubah status ringkas: dari posisi gulir (src/core/compact.ts) */
-  const apply = (dir: ScrollDir) => {
+  let ruleY = lastY;
+  let rule = false;
+  let lastDir: ScrollDir = 'none';
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  const kbFocusIn = () => {
+    const a = document.activeElement;
+    return !!a && (bar.contains(a) || rail.contains(a)) && a.matches(':focus-visible');
+  };
+  /** histeresis revisi #3 (nextCompact): arah dihitung per ≥ 8 px */
+  const ruleAt = (y: number, force = false): boolean => {
+    const dy = y - ruleY;
+    if (force || Math.abs(dy) >= 8 || y < 60) {
+      rule = nextCompact(rule, y, force ? 'none' : dy > 0 ? 'down' : dy < 0 ? 'up' : 'none');
+      ruleY = y;
+    }
+    return rule && !kbFocusIn();
+  };
+  /** hitung ulang dari posisi saja lalu pegaskan (ganti tab/rute, lompatan selesai) */
+  const settle = () => {
     const y = window.scrollY;
-    lastY = y;
-    // desktop lebar tidak pernah ringkas; jangan menyusut saat fokus keyboard ada di bar
-    if (wide.matches) return setMini(false);
-    const next = nextCompact(mini, y, dir);
-    if (next && !mini && kbFocusIn()) return;
-    setMini(next);
+    lastY = ruleY = y;
+    if (wide.matches) return reset();
+    springTo(ruleAt(y, true) ? 1 : 0);
+  };
+  const snap = () => {
+    if (wide.matches || flight || performance.now() < hold) return;
+    if (p > 0 && p < 1) springTo(snapTarget(p, lastDir));
   };
   window.addEventListener(
     'scroll',
     () => {
       const y = window.scrollY;
-      const dy = y - lastY;
+      if (wide.matches) return;
       if (performance.now() < hold) {
-        lastY = y;
+        lastY = ruleY = y;
         return;
       }
-      if (y < COMPACT_LEAVE) return apply('none');
-      if (Math.abs(dy) < 8) return;
-      apply(dy > 0 ? 'down' : 'up');
+      if (y !== lastY) lastDir = y > lastY ? 'down' : 'up';
+      const want = ruleAt(y);
+      if (glassState().still) {
+        lastY = y;
+        return springTo(want ? 1 : 0);
+      }
+      const s = barStep(p, y, lastY, want);
+      lastY = y;
+      if (s.spring !== undefined) springTo(s.spring);
+      else if (s.p !== p) {
+        stopFlight();
+        setP(s.p);
+      }
+      clearTimeout(idle);
+      idle = setTimeout(snap, 120);
     },
     { passive: true },
   );
-  // setelah ganti tab / rute / pulihkan gulir: hitung ulang dari posisi saja (bukan arah)
-  document.addEventListener('lg:sync', () => apply('none'));
-  const kbFocusIn = () => {
-    const a = document.activeElement;
-    return !!a && (bar.contains(a) || rail.contains(a)) && a.matches(':focus-visible');
-  };
+  addEventListener(
+    'scrollend',
+    () => {
+      if (hold) {
+        hold = 0;
+        return settle();
+      }
+      snap();
+    },
+    { passive: true },
+  );
+  document.addEventListener('lg:hold', () => (hold = performance.now() + 1200));
+  document.addEventListener('lg:sync', settle);
   const onFocus = (e: FocusEvent) => {
-    if ((e.target as Element).matches(':focus-visible')) setMini(false);
+    if ((e.target as Element).matches(':focus-visible')) springTo(0);
   };
   bar.addEventListener('focusin', onFocus);
   rail.addEventListener('focusin', onFocus);
+  setP(0);
 }
 
 /** Panggil tepat sebelum gulir terprogram ke suatu bagian: top bar tidak berubah bentuk. */

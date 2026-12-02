@@ -15,6 +15,8 @@ import { FORMAT_NAME, type LabDef } from '../content/types';
 import { $, $$, coalesce, esc, onCleanup, toast } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
 import { lens } from '../core/lens';
+import { pillLayout } from '../core/barlayout';
+import { HOLD } from '../core/gesture';
 import { shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { secHead } from '../core/ui';
@@ -192,6 +194,36 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     }),
   ];
   const fab = $<HTMLElement>('.fab', el)!;
+  void document.fonts?.ready.then(() => pills());
+
+  /* tekan lama pada segmented ikon (ringkas HP): tooltip kaca berisi nama tab di bawah jari */
+  const tabsEl = $<HTMLElement>('.tp-tabs', bar)!;
+  let tip: HTMLElement | null = null;
+  let tipT = 0;
+  const tipOff = () => {
+    clearTimeout(tipT);
+    tip?.remove();
+    tip = null;
+  };
+  const tipAt = (b: HTMLElement | null) => {
+    if (!b) return;
+    tip ??= Object.assign(document.createElement('div'), { className: 'ab-tip glass lg-thick' });
+    tip.setAttribute('aria-hidden', 'true');
+    tip.textContent = b.getAttribute('aria-label') ?? '';
+    const r = b.getBoundingClientRect();
+    Object.assign(tip.style, { left: `${r.left + r.width / 2}px`, top: `${r.bottom + 8}px` });
+    if (!tip.isConnected) document.body.append(tip);
+  };
+  tabsEl.addEventListener('pointerdown', (e) => {
+    if (!bar.classList.contains('mini') || e.pointerType === 'mouse') return;
+    const b = (e.target as Element).closest<HTMLElement>('[role=tab]');
+    tipT = window.setTimeout(() => tipAt(tabsEl.querySelector<HTMLElement>('[role=tab].lg-over') ?? b), HOLD);
+  });
+  tabsEl.addEventListener('pointermove', () => {
+    if (tip) tipAt(tabsEl.querySelector<HTMLElement>('[role=tab].lg-over'));
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) tabsEl.addEventListener(ev, tipOff);
+  onCleanup(tipOff);
 
   /** Tinggi top bar (lihat shell.ts). */
   const appbarH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appbar-h')) || 0;
@@ -250,6 +282,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     requestAnimationFrame(() => {
       updateFab();
       watchSpy();
+      pills();
     });
   };
 
@@ -297,10 +330,34 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   const navOf = (k: Tab | null) => (k ? $<HTMLElement>(`.jump[data-for="${k}"]`, bar) : null);
   const linksOf = (nav: HTMLElement) => $$<HTMLAnchorElement>('a[data-jump]', nav);
   const setCur = (nav: HTMLElement, cur: HTMLAnchorElement | null) => {
+    if (cur === nav.querySelector('a[aria-current]')) return;
     for (const a of linksOf(nav)) {
       if (a === cur) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
+    pills();
+  };
+  /**
+   * Mode ringkas HP (revisi #4 §3b): lebar teks tiap link (--tw), teks yang muat di pil aktif
+   * (--ta), dan lebar kapsul ringkas (--jw) dari pillLayout(); CSS menginterpolasi dengan --pw.
+   */
+  const pills = () => {
+    const nav = navOf(tab);
+    if (!nav || !nav.offsetWidth) return;
+    const links = linksOf(nav);
+    const items = links.map((a) => ({ tw: a.querySelector<HTMLElement>('.jl')?.scrollWidth ?? 0 }));
+    const cs = getComputedStyle(bar);
+    const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const l = pillLayout(
+      items,
+      links.findIndex((a) => a.hasAttribute('aria-current')),
+      inner - 92 - 8,
+    );
+    links.forEach((a, i) => {
+      a.style.setProperty('--tw', `${items[i].tw}px`);
+      a.style.setProperty('--ta', `${l.text[i]}px`);
+    });
+    jumpSlot.style.setProperty('--jw', `${l.total}px`);
   };
   /**
    * Lompatan gulir sedang berjalan: lensa langsung ke link tujuan, scroll-spy diabaikan
@@ -386,7 +443,11 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     });
   };
   // pita mengikuti tinggi top bar (normal ↔ ringkas) & ukuran jendela
-  const respy = () => requestAnimationFrame(watchSpy);
+  const respy = () =>
+    requestAnimationFrame(() => {
+      watchSpy();
+      pills();
+    });
   document.addEventListener('lg:bar', respy);
   window.addEventListener('resize', respy, { passive: true });
   const moreRo =
