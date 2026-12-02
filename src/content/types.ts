@@ -120,11 +120,29 @@ export interface LabDef {
 
 /* ---------- kuis ---------- */
 
+/** Pembahasan lengkap gaya buku untuk soal generator (komponen sama dengan bank soal). */
+export interface GenSolution {
+  known: [string, string][];
+  asked: string[];
+  steps: string[];
+  /** Jawaban akhir; angka di sini dicek test terhadap `value`/`optVals[ans]`. */
+  answer: string;
+  /** Angka jawaban akhir bila tidak bisa dibaca dari `answer` (mis. ditulis sebagai pecahan). */
+  answerValue?: number;
+  quick?: string;
+  mistakes?: string;
+  tips?: string;
+  /** Gambar pembahasan (opsional). */
+  scene?: SceneSpec;
+}
+
 interface QuizBase {
   /** Soal (HTML dengan `$…$`). */
   q: string;
   /** Pembahasan singkat (HTML dengan `$…$`). */
   explain: string;
+  /** Pembahasan lengkap; wajib untuk soal berhitung (isian angka dan PG berhitung). */
+  solution?: GenSolution;
 }
 
 export type QuizItem = QuizBase &

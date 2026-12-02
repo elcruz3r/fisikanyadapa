@@ -14,6 +14,7 @@ import { checkAnswer } from '../quiz/checker';
 import { pickGen, type AcakMode } from '../quiz/pick';
 import { randomSeed, rng } from '../quiz/rng';
 import { href } from '../router';
+import { mountSolutionFig, pembahasanHtml } from './pembahasan';
 import { answerUi, correctText, lockAnswer, readResponse, wireAnswer } from './quizitem';
 
 type Kind = QuizItem['kind'];
@@ -32,8 +33,6 @@ export interface AcakOpts {
   subs: { id: string; name: string }[];
   /** Tombol "Baca konsep" setelah menjawab. */
   onKonsep?: (sub: string) => void;
-  /** Isi pembahasan lengkap (dipakai bila soal punya `solution`). */
-  solutionHtml?: (item: GenItem) => string | null;
 }
 
 export interface AcakController {
@@ -186,7 +185,7 @@ export function mountAcak(host: HTMLElement, o: AcakOpts): AcakController {
     $('.ak-stat', card)!.textContent = statText();
     $('[data-ak="check"]', card)?.remove();
     $('[data-ak="skip"]', card)?.remove();
-    const sol = o.solutionHtml?.(item) ?? null;
+    const sol = item.solution ? pembahasanHtml(item.solution, item.solution.scene ? 'scene' : undefined) : null;
     $('.qz-fb', card)!.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">
         <div><h4>${icon(ok ? 'celebration' : 'error', { filled: true })}${ok ? 'Benar!' : 'Belum tepat'}</h4><p>Jawaban benar: ${correctText(item)}</p></div>
         <div class="qz-exp">${rt(item.explain)}</div>
@@ -196,6 +195,7 @@ export function mountAcak(host: HTMLElement, o: AcakOpts): AcakController {
         <button class="btn fill" type="button" data-ak="next">${icon('arrow_forward')}Soal baru <kbd>N</kbd></button>
         ${o.onKonsep ? `<button class="btn text" type="button" data-ak="konsep">${icon('menu_book')}Baca konsep ${esc(subName[gen.sub] ?? '')}</button>` : ''}
       </div>`;
+    if (item.solution) mountSolutionFig(card, item.solution.scene);
     $<HTMLElement>('[data-ak="next"]', card)!.focus();
   }
 

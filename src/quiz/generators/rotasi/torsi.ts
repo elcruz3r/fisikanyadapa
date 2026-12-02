@@ -14,6 +14,20 @@ export const GENS: Generator[] = [
       value: tau,
       unit: r`N\,m`,
       explain: r`$\tau = rF = (${n(rr)}\un{m})(${n(F)}\un{N}) = ${n(tau)}\Nm$. Ubah cm ke m dulu.`,
+      solution: {
+        known: [
+          [r`Gaya $F$`, r`$${n(F)}\un{N}$, tegak lurus kunci`],
+          [r`Lengan $r$`, r`$${n(rr * 100)}\un{cm} = ${n(rr)}\un{m}$`],
+        ],
+        asked: [r`Torsi $\tau$ terhadap mur`],
+        steps: [
+          r`Gaya tegak lurus lengan, jadi $\sin 90^\circ = 1$ dan lengan momen sama dengan panjang kunci.`,
+          r`$\tau = rF\sin\theta = (${n(rr)}\un{m})(${n(F)}\un{N})(1) = ${n(tau)}\Nm$`,
+        ],
+        answer: r`$\tau = ${n(tau)}\Nm$`,
+        quick: r`Satuan $\un{m}\cdot\un{N} = \Nm$ ✓. Lengan kurang dari 1 m, jadi angka $\tau$ lebih kecil dari angka $F$.`,
+        mistakes: r`Memakai $r = ${n(rr * 100)}$ (cm) langsung sehingga hasilnya 100 kali terlalu besar.`,
+      },
       params: { r: rr, F },
     };
   }),
@@ -28,6 +42,22 @@ export const GENS: Generator[] = [
       q: r`Gaya $F = ${n(F)}\un{N}$ bekerja di ujung batang sepanjang $${n(rr)}\un{m}$ yang berporos di ujung lain. Gaya membentuk sudut $${a.deg}^\circ$ terhadap batang${a.note}. Besar torsinya adalah …`,
       ...o,
       explain: r`$\tau = rF\sin\theta = (${n(rr)})(${n(F)})\sin ${a.deg}^\circ = ${n(tau, 3)}\Nm$. Sudut diukur antara batang dan gaya, jadi pakai sinus.`,
+      solution: {
+        known: [
+          [r`Gaya $F$`, r`$${n(F)}\un{N}$`],
+          [r`Panjang batang $r$`, r`$${n(rr)}\un{m}$`],
+          [r`Sudut gaya–batang $\theta$`, r`$${a.deg}^\circ$, $\sin\theta = ${n(a.sin, 3)}$`],
+        ],
+        asked: [r`Besar torsi $\tau$ terhadap poros`],
+        steps: [
+          r`Hanya komponen gaya yang tegak lurus batang yang memutar: $F_\perp = F\sin\theta$.`,
+          r`$\tau = rF\sin\theta = (${n(rr)}\un{m})(${n(F)}\un{N})(${n(a.sin, 3)})$`,
+          r`$\tau = ${n(tau, 3)}\Nm$`,
+        ],
+        answer: r`$\tau = ${n(tau, 3)}\Nm$`,
+        quick: r`Torsi harus lebih kecil dari $rF = ${n(rr * F)}\Nm$ (nilai saat gaya tegak lurus) ✓.`,
+        mistakes: r`Memakai $\cos\theta$ karena tertukar: $\theta$ di sini sudut antara gaya dan batang, jadi komponen yang tegak lurus batang adalah $F\sin\theta$.`,
+      },
       params: { r: rr, F, sin: a.sin },
     };
   }),
@@ -47,6 +77,23 @@ export const GENS: Generator[] = [
       unit: r`N\,m`,
       tol: 0.01,
       explain: r`$\Sigma\tau = (${s1 > 0 ? '+' : '-'})(${x1})(${n(F1)}) + (${s2 > 0 ? '+' : '-'})(${L})(${n(F2)}) = ${n(tau)}\Nm$. Gaya ke atas di kanan poros memutar berlawanan arah jarum jam.`,
+      solution: {
+        known: [
+          [r`$F_1$`, r`$${n(F1)}\un{N}$ ${dir(s1)}, $r_1 = ${x1}\un{m}$`],
+          [r`$F_2$`, r`$${n(F2)}\un{N}$ ${dir(s2)}, $r_2 = ${L}\un{m}$`],
+          [r`Perjanjian tanda`, r`berlawanan jarum jam $(+)$`],
+        ],
+        asked: [r`Torsi resultan $\Sigma\tau$ terhadap poros`],
+        steps: [
+          r`Kedua gaya berada di kanan poros. Gaya ke atas memutar berlawanan jarum jam $(+)$, gaya ke bawah searah jarum jam $(-)$.`,
+          r`$\tau_1 = ${s1 > 0 ? '+' : '-'}(${x1}\un{m})(${n(F1)}\un{N}) = ${n(s1 * x1 * F1)}\Nm$`,
+          r`$\tau_2 = ${s2 > 0 ? '+' : '-'}(${L}\un{m})(${n(F2)}\un{N}) = ${n(s2 * L * F2)}\Nm$`,
+          r`$\Sigma\tau = \tau_1 + \tau_2 = ${n(tau)}\Nm$`,
+        ],
+        answer: r`$\Sigma\tau = ${n(tau)}\Nm$ (${tau > 0 ? 'berlawanan arah jarum jam' : tau < 0 ? 'searah jarum jam' : 'batang tidak berputar'})`,
+        quick: r`Besar $\Sigma\tau$ tidak mungkin melebihi $|\tau_1| + |\tau_2| = ${n(x1 * F1 + L * F2)}\Nm$ ✓.`,
+        mistakes: r`Menjumlahkan besar torsi tanpa memperhatikan arah putar, atau memakai jarak antargaya alih-alih jarak ke poros.`,
+      },
       params: { L, x1, F1, F2, s1, s2 },
     };
   }),
@@ -61,6 +108,26 @@ export const GENS: Generator[] = [
       value: F2,
       unit: 'N',
       explain: r`$F_1r_1 = F_2r_2 \Rightarrow F_2 = \dfrac{(${n(F1)})(${n(r1)})}{${n(r2)}} = ${n(F2, 3)}\un{N}$.`,
+      solution: {
+        known: [
+          [r`$F_1$`, r`$${n(F1)}\un{N}$ ke bawah, $r_1 = ${n(r1)}\un{m}$ di kiri poros`],
+          [r`$r_2$`, r`$${n(r2)}\un{m}$ di kanan poros`],
+        ],
+        asked: [r`Gaya $F_2$ agar $\Sigma\tau = 0$`],
+        steps: [
+          r`$F_1$ di kiri memutar berlawanan jarum jam, $F_2$ di kanan memutar searah jarum jam. Agar seimbang, kedua torsi sama besar.`,
+          r`$\Sigma\tau = 0 \Rightarrow F_1 r_1 = F_2 r_2$`,
+          r`$F_2 = \dfrac{F_1 r_1}{r_2} = \dfrac{(${n(F1)}\un{N})(${n(r1)}\un{m})}{${n(r2)}\un{m}} = ${n(F2, 3)}\un{N}$`,
+        ],
+        answer: r`$F_2 = ${n(F2, 3)}\un{N}$`,
+        quick:
+          r2 > r1
+            ? r`Lengan kanan lebih panjang, jadi $F_2 < F_1$ ✓.`
+            : r2 < r1
+              ? r`Lengan kanan lebih pendek, jadi $F_2 > F_1$ ✓.`
+              : r`Lengan sama panjang, jadi $F_2 = F_1$ ✓.`,
+        mistakes: r`Membalik perbandingan menjadi $F_2 = F_1 r_2 / r_1$. Ingat: lengan lebih panjang butuh gaya lebih kecil.`,
+      },
       params: { F1, r1, r2 },
     };
   }),
@@ -78,7 +145,7 @@ export const GENS: Generator[] = [
         r`Bila gaya digeser ke poros, torsinya nol.`,
       ],
       ans: [ccw, ccw, true],
-      explain: r`Gaya ${up ? 'ke atas' : 'ke bawah'} di ${right ? 'kanan' : 'kiri'} poros memutar ${ccw ? 'berlawanan' : 'searah'} jarum jam, sehingga $\vb{\tau}$ ${ccw ? 'keluar' : 'masuk'} bidang (kaidah tangan kanan). Gaya di poros punya lengan momen nol.`,
+      explain: r`(1) Gaya ${up ? 'ke atas' : 'ke bawah'} di ujung ${right ? 'kanan' : 'kiri'} poros memutar batang ${ccw ? 'berlawanan' : 'searah'} jarum jam, jadi pernyataan 1 ${ccw ? 'benar' : 'salah'}. (2) Kaidah tangan kanan: jari melingkar mengikuti arah putar dan ibu jari menunjuk arah $\vb{\tau}$, yaitu ${ccw ? 'keluar' : 'masuk'} bidang gambar, jadi pernyataan 2 ${ccw ? 'benar' : 'salah'}. (3) Gaya tepat di poros punya lengan momen $d = 0$, sehingga $\tau = Fd = 0$: benar.`,
       params: { up: up ? 1 : 0, right: right ? 1 : 0 },
     };
   }),

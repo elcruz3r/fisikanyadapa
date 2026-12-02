@@ -16,6 +16,7 @@ import { rng } from '../quiz/rng';
 import { progress } from '../progress';
 import { studied } from '../store';
 import { href } from '../router';
+import { pembahasanHtml } from './pembahasan';
 
 const LETTER = 'ABCDEFGHIJ';
 
@@ -77,31 +78,7 @@ function headHtml(ex: Example, no: number, subName: string, done: boolean, links
 }
 
 function bodyHtml(ex: Example, fbdReveal: boolean): string {
-  const hasFig = fbdReveal;
-  const parts: string[] = ['<div class="sol">'];
-  if (ex.known.length)
-    parts.push(
-      `<h5>Diketahui</h5><dl class="known">${ex.known.map(([k, v]) => `<dt>${rt(k)}</dt><dd>${rt(v)}</dd>`).join('')}</dl>`,
-    );
-  if (ex.asked.length)
-    parts.push(`<h5>Ditanya</h5><ul class="asked">${ex.asked.map((a) => `<li>${rt(a)}</li>`).join('')}</ul>`);
-  if (hasFig)
-    parts.push(
-      `<h5>Gambar</h5><p class="note">${icon('bolt')}<span>Gaya-gaya dan penanda jawaban kini ditampilkan pada gambar soal. Sembunyikan/tampilkan dengan tombol petir, perbesar dengan tombol lup.</span></p>`,
-    );
-  parts.push(
-    `<h5>Jawab</h5><div class="steps">${ex.steps.map((s) => `<div class="s"><div>${rt(s)}</div></div>`).join('')}</div>`,
-  );
-  parts.push(
-    `<div class="ans">${icon('check_circle', { filled: true })}<div><b>Jawaban akhir.</b> ${rt(ex.answer)}</div></div>`,
-  );
-  if (ex.quick)
-    parts.push(`<div class="note ok">${icon('fact_check')}<div><b>Cek cepat.</b> ${rt(ex.quick)}</div></div>`);
-  if (ex.mistakes)
-    parts.push(`<div class="note warn">${icon('warning')}<div><b>Kesalahan umum.</b> ${rt(ex.mistakes)}</div></div>`);
-  if (ex.tips) parts.push(`<div class="note">${icon('lightbulb')}<div><b>Trik cepat.</b> ${rt(ex.tips)}</div></div>`);
-  parts.push('</div>');
-  return parts.join('');
+  return pembahasanHtml(ex, fbdReveal ? 'reveal' : undefined);
 }
 
 /* ---------- mode "Coba dulu" ---------- */
