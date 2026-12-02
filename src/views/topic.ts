@@ -12,7 +12,7 @@
 import { loadTopic, type TopicBundle } from '../content';
 import { topicById, type TopicId, type TopicMeta } from '../content/topics';
 import { FORMAT_NAME, type LabDef } from '../content/types';
-import { $, $$, coalesce, esc, onCleanup, toast } from '../core/dom';
+import { $, $$, coalesce, esc, onCleanup, reducedMotion, toast } from '../core/dom';
 import { icon, type IconName } from '../core/icons';
 import { lens } from '../core/lens';
 import { pillLayout } from '../core/barlayout';
@@ -30,6 +30,7 @@ import { mountQuiz } from './quizrun';
 import { holdChrome, syncChrome } from './shell';
 import { swapJump } from './jumpnav';
 import { symBtn, wireSym, withSymPanel } from './simbol';
+import { turunanList, wireTurunan } from './turunan';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -37,6 +38,7 @@ const TAB_OF: Record<string, Tab> = {
   konsep: 'materi',
   rumus: 'materi',
   lab: 'materi',
+  turunan: 'materi',
   latihan: 'latihan',
   soal: 'latihan',
   acak: 'latihan',
@@ -193,6 +195,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     }),
   ];
   wireSym(el, t.id);
+  const openTurunan = wireTurunan(el, (id) => c.turunan.find((d) => d.id === id));
   const fab = $<HTMLElement>('.fab', el)!;
   void document.fonts?.ready.then(() => pills());
 
@@ -556,6 +559,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
           `<article class="kc kc-in"><div class="ic">${icon(k.icon)}</div><h4>${esc(k.title)}</h4>${withSymPanel(rt(k.html), k.syms, t.id)}</article>`,
       )
       .join('')}</div>
+      ${turunanList(c.turunan.filter((d) => d.sub === sub))}
       ${
         rows.length
           ? `<div class="acc-rumus"><h4>${icon('function')}Rumus terkait</h4><div class="tbl-wrap"><table class="tbl tbl-mini"><thead><tr><th scope="col">Besaran</th><th scope="col">Rumus</th><th scope="col">Satuan</th></tr></thead><tbody>${rows
@@ -695,6 +699,23 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     }
     if (kind === 'konsep' && id) {
       showKonsep(id);
+      return true;
+    }
+    if (kind === 'turunan' && id) {
+      const d = c.turunan.find((x) => x.id === id);
+      if (!d) {
+        toast('Penurunan rumus pada tautan ini tidak ditemukan.');
+        return false;
+      }
+      showKonsep(d.sub);
+      const item = openTurunan(id);
+      // gulir setelah akordeon selesai membuka (transisi 0,35 s): sebelum itu halaman belum
+      // cukup tinggi untuk menaruh panel di atas
+      if (item) {
+        const to = () => item.scrollIntoView({ block: 'start' });
+        to();
+        setTimeout(to, reducedMotion() ? 0 : 420);
+      }
       return true;
     }
     if (kind === 'lab' && id) selectLab(id);

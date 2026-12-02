@@ -349,3 +349,193 @@ table.tbl tr.sym-row td {
     display: none;
   }
 }
+
+/* ---------- penurunan rumus (revisi #5 §B2) ---------- */
+.acc-tr {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.acc-tr > h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.tr-item {
+  border-radius: 20px;
+  background: var(--surf);
+  box-shadow: var(--shadow);
+}
+.tr-h {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tr-k {
+  grid-column: 1;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: 0.4px;
+  color: var(--c, var(--home));
+}
+.tr-t {
+  grid-column: 1;
+  font-weight: 700;
+}
+.tr-chev {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  transition: rotate 0.2s var(--emph);
+}
+.tr-item.open .tr-chev {
+  rotate: 180deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tr-h:hover {
+    background: var(--s1);
+  }
+}
+.tr {
+  padding: 0 16px 16px;
+}
+.tr-pre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+}
+.tr-pre ul {
+  display: contents;
+  list-style: none;
+}
+.tr-pre li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cc);
+  color: var(--con);
+  font-size: 13.5px;
+}
+.tr-lbl {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--onv);
+}
+.tr-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tr;
+  display: grid;
+  gap: 10px;
+}
+.tr-steps > li {
+  counter-increment: tr;
+  position: relative;
+  padding-left: 40px;
+}
+.tr-steps > li::before {
+  content: counter(tr);
+  position: absolute;
+  left: 0;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--c, var(--home));
+  color: var(--surf);
+  font-size: 14px;
+  font-weight: 800;
+}
+.tr-eq {
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.tr-eq .katex-display {
+  margin: 0;
+  text-align: left;
+}
+.tr-eq .katex-display > .katex {
+  text-align: left;
+}
+.tr-steps p {
+  margin: 2px 0 0;
+  color: var(--onv);
+  font-size: 14.5px;
+}
+.tr-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tr-ctl[hidden],
+.tr-end[hidden],
+.tr-steps > li[hidden] {
+  display: none;
+}
+.tr-end {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tr-intinya {
+  background: var(--cc);
+  color: var(--con);
+}
+.tr-intinya .ms {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.tr-intinya p {
+  margin: 2px 0 0;
+}
+.tr-dim {
+  margin: 0;
+  font-size: 14.5px;
+}
+.tr-calc {
+  border-radius: 16px;
+  background: var(--s1);
+  padding: 0 14px;
+}
+.tr-calc summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.tr-calc summary .ms {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.tr-calc[open] {
+  padding-bottom: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-chev {
+    transition: none;
+  }
+}

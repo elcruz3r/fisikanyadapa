@@ -104,9 +104,41 @@ export interface TopicContent {
   rumusSub: Record<string, string>;
   /** Simbol tiap baris tabel rumus, berkunci kolom besaran (revisi #5 §B1). */
   rumusSyms: Record<string, string[]>;
+  /** Penurunan rumus kunci (src/content/<materi>/turunan.ts). */
+  turunan: Turunan[];
   examples: Example[];
   /** Soal bank → id generator dengan bentuk serupa (tombol "Coba soal mirip"). */
   mirip?: Record<string, string>;
+}
+
+/* ---------- penurunan rumus (revisi #5 §B2) ---------- */
+
+/** Satu langkah penurunan: rumus (TeX, tanpa $) + alasan satu kalimat. */
+export interface Langkah {
+  tex: string;
+  ket: string;
+}
+
+export interface Turunan {
+  /** `rotasi-gelinding-a`, dipakai di URL #/<materi>/turunan/<id>. */
+  id: string;
+  /** Subtopik (accordion tempat panel tampil). */
+  sub: string;
+  /** Baris tabel rumus yang dihasilkan (kolom besaran); rumus akhirnya dicek test. */
+  besaran: string;
+  /** TeX hasil akhir; harus sama (setelah dinormalisasi) dengan rumus di baris tabel. */
+  rumus: string;
+  judul: string;
+  /** Bekal yang dipakai (teks, boleh berisi `$…$`). */
+  prasyarat: string[];
+  gambar?: SceneSpec;
+  langkah: Langkah[];
+  /** "Artinya…" dalam bahasa sehari-hari (HTML, `$…$`). */
+  intuisi: string;
+  /** Versi kalkulus (pengayaan), opsional. */
+  kalkulus?: Langkah[];
+  /** Cek satuan/dimensi hasil akhir (HTML, `$…$`). */
+  cekDimensi: string;
 }
 
 /* ---------- lab ---------- */
