@@ -27,6 +27,8 @@ export const SPRING = {
   lift: { stiffness: 700, damping: 29, mass: 1 },
   /** menu tumbuh dari tombol & diserap kembali, ζ ≈ 0,77 (overshoot ±3 %) */
   menu: { stiffness: 380, damping: 30, mass: 1 },
+  /** gumpalan menu diserap tombol saat ditutup: teredam kritis (tanpa pantulan), ζ ≈ 1 */
+  absorb: { stiffness: 380, damping: 39, mass: 1 },
   /** morph panel bawaan (dropdown/sheet tanpa Motion), ζ ≈ 0,87 */
   morph: { stiffness: 260, damping: 28, mass: 1 },
 } as const satisfies Record<string, SpringParams>;

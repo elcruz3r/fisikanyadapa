@@ -2382,12 +2382,59 @@ kbd {
   min-height: 0;
 }
 .dd-menu [role='listbox'] {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   outline: none;
+  /* menu kaca tanpa scrollbar terlihat (revisi UI #3 §7): tepi yang masih bisa digulir
+     memudar (.fade-t / .fade-b dari dropdown.ts) */
+  scrollbar-width: none;
+  /* daftar pendek: seret jari di dalam menu untuk memilih (tanpa gulir) */
+  touch-action: none;
+}
+.dd-menu [role='listbox']::-webkit-scrollbar {
+  display: none;
+}
+.dd-menu [role='listbox'].scrolls {
+  touch-action: pan-y;
+}
+.dd-menu [role='listbox'].fade-t {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px);
+  mask-image: linear-gradient(to bottom, transparent, #000 22px);
+}
+.dd-menu [role='listbox'].fade-b {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 22px);
+  mask-image: linear-gradient(to top, transparent, #000 22px);
+}
+.dd-menu [role='listbox'].fade-t.fade-b {
+  -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+/* lensa kecil penyorot: meluncur ke item yang ditunjuk pointer / dipilih keyboard */
+.dd-lens {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  border-radius: 20px;
+  background: var(--lg-hl);
+  box-shadow:
+    inset 0 1px 0 var(--lg-hi),
+    0 0 0 0.5px var(--lg-rim-lo),
+    0 2px 8px rgb(0 0 0 / 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--lg-d-lens) var(--lg-ease-lens),
+    height var(--lg-d-lens) var(--lg-ease-lens),
+    opacity 0.2s var(--emph);
+}
+.dd-lens.on {
+  opacity: 1;
 }
 .dd-menu [role='option'] {
   display: flex;
@@ -2398,11 +2445,6 @@ kbd {
   border-radius: 20px;
   cursor: pointer;
   font-weight: 650;
-}
-/* sorotan kapsul kaca (.lg-item::before) di bawah item yang disorot */
-.dd-menu [role='option'].act::before {
-  opacity: 1;
-  transform: none;
 }
 .dd-menu [role='listbox']:focus-visible [role='option'].act {
   outline: 2px solid var(--c);

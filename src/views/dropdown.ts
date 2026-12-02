@@ -94,6 +94,34 @@ export function dropdown(o: DropdownOpts): Dropdown {
       .join('');
 
   const list = () => menu?.querySelector<HTMLElement>('[role="listbox"]') ?? null;
+  /** lensa kecil penyorot item: meluncur (pegas lensa) ke item yang ditunjuk / aktif */
+  const lensOf = (ul: HTMLElement) => {
+    let l = ul.querySelector<HTMLElement>(':scope > .dd-lens');
+    if (!l) {
+      l = document.createElement('li');
+      l.className = 'dd-lens';
+      l.setAttribute('role', 'none');
+      l.setAttribute('aria-hidden', 'true');
+      ul.prepend(l);
+    }
+    return l;
+  };
+  const moveLens = (ul: HTMLElement, li: HTMLElement) => {
+    const l = lensOf(ul);
+    const first = !l.classList.contains('on');
+    if (first) l.style.transition = 'opacity 0.2s';
+    l.style.transform = `translateY(${li.offsetTop}px)`;
+    l.style.height = `${li.offsetHeight}px`;
+    l.classList.add('on');
+    if (first) requestAnimationFrame(() => (l.style.transition = ''));
+  };
+  /** tanpa scrollbar terlihat: gradien pudar di tepi yang masih bisa digulir */
+  const edges = (ul: HTMLElement) => {
+    const more = ul.scrollHeight - ul.clientHeight > 2;
+    ul.classList.toggle('scrolls', more);
+    ul.classList.toggle('fade-t', more && ul.scrollTop > 2);
+    ul.classList.toggle('fade-b', more && ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2);
+  };
   const highlight = (i: number, scroll = true) => {
     const ul = list();
     if (!ul || !options.length) return;
@@ -103,6 +131,7 @@ export function dropdown(o: DropdownOpts): Dropdown {
     li.classList.add('act');
     ul.setAttribute('aria-activedescendant', li.id);
     if (scroll) li.scrollIntoView({ block: 'nearest' });
+    moveLens(ul, li);
   };
 
   const place = () => {
@@ -154,10 +183,33 @@ export function dropdown(o: DropdownOpts): Dropdown {
       const li = (e.target as Element).closest<HTMLElement>('[role="option"]');
       if (li) pick(Number(li.dataset.i));
     });
-    ul.addEventListener('pointermove', (e) => {
-      const li = (e.target as Element).closest<HTMLElement>('[role="option"]');
-      if (li && Number(li.dataset.i) !== active) highlight(Number(li.dataset.i), false);
+    // lensa mengikuti pointer; menekan lalu menyeret di dalam menu memilih saat dilepas
+    let press: { id: number; y: number; moved: boolean } | null = null;
+    const under = (e: PointerEvent) =>
+      (press ? document.elementFromPoint(e.clientX, e.clientY) : (e.target as Element))?.closest<HTMLElement>(
+        '[role="option"]',
+      );
+    ul.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) press = { id: e.pointerId, y: e.clientY, moved: false };
     });
+    ul.addEventListener('pointermove', (e) => {
+      if (press?.id === e.pointerId && Math.abs(e.clientY - press.y) > 6) press.moved = true;
+      const li = under(e);
+      if (li && ul.contains(li) && Number(li.dataset.i) !== active) highlight(Number(li.dataset.i), false);
+    });
+    ul.addEventListener('pointerup', (e) => {
+      if (press?.id !== e.pointerId) return;
+      const moved = press.moved;
+      press = null;
+      if (!moved) return; // ketukan biasa: ditangani click
+      const li = under(e) ?? document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[role="option"]');
+      if (li && ul.contains(li)) {
+        e.preventDefault();
+        pick(Number(li.dataset.i));
+      }
+    });
+    ul.addEventListener('pointercancel', () => (press = null));
+    ul.addEventListener('scroll', () => edges(ul), { passive: true });
     btn.setAttribute('aria-expanded', 'true');
     place();
     const sel = Math.max(
@@ -166,7 +218,14 @@ export function dropdown(o: DropdownOpts): Dropdown {
     );
     highlight(at === 'first' ? 0 : at === 'last' ? options.length - 1 : sel);
     ul.focus({ preventScroll: true });
-    void morphIn(menu, src(), menu.querySelector<HTMLElement>('.dd-in')!).then(place);
+    edges(ul);
+    const m = menu;
+    void morphIn(m, src(), m.querySelector<HTMLElement>('.dd-in')!, [
+      ...m.querySelectorAll<HTMLElement>('.dd-sh, [role="option"]'),
+    ]).then(() => {
+      place();
+      if (menu === m) edges(ul);
+    });
     document.addEventListener('pointerdown', onDoc, true);
     window.addEventListener('resize', onWin);
     window.addEventListener('scroll', onWin, true);
@@ -251,7 +310,10 @@ export function dropdown(o: DropdownOpts): Dropdown {
       value = v;
       paintBtn();
       const ul = list();
-      if (ul) ul.innerHTML = listHtml();
+      if (ul) {
+        ul.innerHTML = listHtml();
+        highlight(active, false);
+      }
     },
     setOptions(opts) {
       options = opts;

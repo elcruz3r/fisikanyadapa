@@ -1,16 +1,19 @@
 /**
- * Morph kaca: tombol "meleleh" menjadi panel menu/sheet dan kembali lagi
- * (docs/referensi/liquid-glass/lg-01..03). FLIP manual dengan Web Animations API:
- * satu elemen kaca dianimasikan dari kotak tombol ke kotak panel (translate, width,
- * height, border-radius) memakai pegas SPRINGS.morph. Isi panel masuk dari
- * blur(8px) + transparan + scale(.9) menjadi tajam; saat ditutup isi memburam dulu,
- * lalu panel menyusut menjadi gumpalan yang masuk ke tombol. Tombol asal disembunyikan
- * selama panel terbuka. Reduced motion (glassState().still) cukup fade cepat.
+ * Morph kaca cair: tombol "meleleh" menjadi panel menu/sheet dan kembali lagi
+ * (docs/referensi/liquid-glass/lg-01..03, revisi UI #3 §7). FLIP manual dengan Web
+ * Animations API: satu elemen kaca dianimasikan dari kotak tombol ke kotak panel
+ * (translate, width, height, border-radius lingkaran → 28 px) memakai pegas SPRING.menu
+ * (overshoot ±3 %). Buka: tombol terangkat ±10 % lalu melebur ke panel; item masuk satu
+ * per satu (jeda 20 ms) dari blur(10px) + transparan + scale(.92). Tutup: isi memburam
+ * dulu (80 ms), panel menjadi gumpalan lonjong yang diserap tombol, tombol memantul
+ * 1,06 → 1. Selama animasi panel memotong isinya (overflow: clip). Reduced motion
+ * (glassState().still) cukup fade cepat.
  *
  * Panel boleh berjangkar apa pun (top/left, bottom, inset sheet): posisi awal diukur
  * dengan memberi panel ukuran tombol sesaat, sehingga translate selalu tepat.
  */
-import { glassState, spring, SPRINGS } from './glass';
+import { glassState, spring } from './glass';
+import { SPRING } from './motion';
 
 interface Box {
   left: number;
@@ -19,8 +22,6 @@ interface Box {
   height: number;
 }
 
-/** pegas tutup: teredam kritis (tanpa pantulan) supaya gumpalan masuk mulus ke tombol */
-const CLOSE: [number, number] = [380, 39];
 const FADE_MS = 140;
 
 /** panel yang sedang "memakai" tombol asal; tombol muncul lagi hanya bila panel ini selesai */
@@ -58,18 +59,37 @@ function frameAt(panel: HTMLElement, b: Box): Keyframe {
   };
 }
 
+/** tombol asal terangkat ±10 % lalu menghilang ke dalam panel */
 function hideSrc(src: HTMLElement): void {
   if (hidden.has(src) || !canAnimate(src)) return;
-  hidden.set(src, src.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' }));
+  const k = glassState().still
+    ? [{ opacity: 1 }, { opacity: 0 }]
+    : [
+        { opacity: 1, scale: 1 },
+        { opacity: 1, scale: 1.1, offset: 0.45 },
+        { opacity: 0, scale: 1.1 },
+      ];
+  hidden.set(src, src.animate(k, { duration: glassState().still ? 110 : 170, easing: 'ease-out', fill: 'forwards' }));
 }
 
+/** tombol muncul lagi setelah menyerap gumpalan: memantul 1,06 → 1 */
 function showSrc(src: HTMLElement): void {
   const a = hidden.get(src);
   if (!a) return;
   hidden.delete(src);
   a.cancel();
-  if (!glassState().still) src.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+  if (glassState().still) return;
+  src.animate(
+    [
+      { opacity: 0, scale: 0.94 },
+      { opacity: 1, scale: 1.06, offset: 0.4 },
+      { opacity: 1, scale: 1 },
+    ],
+    { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' },
+  );
 }
+
+const menuSpring = () => spring(SPRING.menu.stiffness, SPRING.menu.damping, SPRING.menu.mass);
 
 /** Isi panel dipatok ke ukuran akhirnya supaya tidak mengalir ulang saat kotak panel berubah. */
 function pin(inner: HTMLElement): () => void {
@@ -91,7 +111,12 @@ const settle = (a: Animation) =>
  * Buka: `panel` sudah ditempatkan di posisi akhirnya (di DOM, terlihat). `inner` adalah
  * pembungkus isi panel. Selesai saat animasi selesai (atau langsung bila tanpa animasi).
  */
-export function morphIn(panel: HTMLElement, src: HTMLElement, inner: HTMLElement): Promise<void> {
+export function morphIn(
+  panel: HTMLElement,
+  src: HTMLElement,
+  inner: HTMLElement,
+  items: HTMLElement[] = [],
+): Promise<void> {
   owner.set(src, panel);
   if (!canAnimate(panel)) return Promise.resolve();
   const b = src.getBoundingClientRect();
@@ -103,7 +128,7 @@ export function morphIn(panel: HTMLElement, src: HTMLElement, inner: HTMLElement
   const unpin = pin(inner);
   const p = panel.getBoundingClientRect();
   panel.classList.add('lg-morph');
-  const sp = spring(...SPRINGS.morph);
+  const sp = menuSpring();
   const endR = getComputedStyle(panel).borderRadius;
   const ir = inner.getBoundingClientRect();
   inner.style.transformOrigin = `${b.left + b.width / 2 - ir.left}px ${b.top + b.height / 2 - ir.top}px`;
@@ -115,14 +140,27 @@ export function morphIn(panel: HTMLElement, src: HTMLElement, inner: HTMLElement
     ],
     { duration: sp.duration, easing: sp.easing },
   );
-  inner.animate(
-    [
-      { filter: 'blur(8px)', opacity: 0, transform: 'scale(.9)' },
-      { filter: 'blur(8px)', opacity: 0, transform: 'scale(.9)', offset: 0.12 },
-      { filter: 'blur(0px)', opacity: 1, transform: 'none' },
-    ],
-    { duration: Math.round(sp.duration * 0.75), easing: 'cubic-bezier(.2, 0, 0, 1)' },
-  );
+  if (items.length) {
+    // item masuk bertahap dari blur(10px) + transparan + scale(.92); hanya yang terlihat
+    items.slice(0, 14).forEach((it, i) =>
+      it.animate(
+        [
+          { filter: 'blur(10px)', opacity: 0, transform: 'scale(.92)' },
+          { filter: 'blur(0px)', opacity: 1, transform: 'none' },
+        ],
+        { duration: 320, delay: 50 + i * 20, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'backwards' },
+      ),
+    );
+  } else {
+    inner.animate(
+      [
+        { filter: 'blur(10px)', opacity: 0, transform: 'scale(.92)' },
+        { filter: 'blur(10px)', opacity: 0, transform: 'scale(.92)', offset: 0.12 },
+        { filter: 'blur(0px)', opacity: 1, transform: 'none' },
+      ],
+      { duration: Math.round(sp.duration * 0.75), easing: 'cubic-bezier(.2, 0, 0, 1)' },
+    );
+  }
   return settle(a).then(() => {
     if (!panel.isConnected || closing.has(panel)) return;
     panel.classList.remove('lg-morph');
@@ -152,28 +190,36 @@ export function morphOut(panel: HTMLElement, src: HTMLElement, inner: HTMLElemen
   // lanjut dari keadaan saat ini bila animasi buka belum selesai
   const now = panel.getBoundingClientRect();
   const r = getComputedStyle(panel).borderRadius;
-  panel.getAnimations().forEach((a) => a.cancel());
-  inner.getAnimations().forEach((a) => a.cancel());
+  panel.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   if (glassState().still || !b || !visible(b)) {
     const a = panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
     return settle(a).then(done);
   }
   panel.classList.add('lg-morph');
   pin(inner);
-  const sp = spring(...CLOSE);
+  const sp = spring(SPRING.absorb.stiffness, SPRING.absorb.damping, SPRING.absorb.mass);
+  // 1) isi memburam dulu (80 ms)
   inner.animate(
     [
       { filter: 'blur(0px)', opacity: 1, transform: 'none' },
-      { filter: 'blur(8px)', opacity: 0, transform: 'scale(.92)' },
+      { filter: 'blur(8px)', opacity: 0, transform: 'scale(.96)' },
     ],
-    { duration: 200, easing: 'cubic-bezier(.3, 0, 1, 1)', fill: 'forwards' },
+    { duration: 80, easing: 'cubic-bezier(.3, 0, 1, 1)', fill: 'forwards' },
   );
+  // 2) panel menyusut menjadi gumpalan lonjong (radius 50 %) yang diserap tombol
+  const k = 0.55;
+  const mw = b.width + (now.width - b.width) * 0.38;
+  const mh = b.height + (now.height - b.height) * 0.26;
+  const cx = now.left + now.width / 2 + (b.left + b.width / 2 - now.left - now.width / 2) * k;
+  const cy = now.top + now.height / 2 + (b.top + b.height / 2 - now.top - now.height / 2) * k;
+  const blob = { left: cx - mw / 2, top: cy - mh / 2, width: mw, height: mh };
   const a = panel.animate(
     [
       { ...frameAt(panel, now), borderRadius: r },
+      { ...frameAt(panel, blob), borderRadius: '50%', offset: k },
       { ...frameAt(panel, b), borderRadius: radiusOf(src, b) },
     ],
-    { duration: sp.duration, easing: sp.easing, delay: 60, fill: 'forwards' },
+    { duration: sp.duration, easing: sp.easing, delay: 70, fill: 'forwards' },
   );
   return settle(a).then(() => {
     done();

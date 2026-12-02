@@ -275,7 +275,7 @@
 
 /* morph tombol → panel (src/core/morph.ts): kotak panel dianimasikan, isinya dipatok */
 .lg-morph {
-  overflow: hidden !important;
+  overflow: clip !important;
   min-width: 0 !important;
   min-height: 0 !important;
   max-height: none !important;

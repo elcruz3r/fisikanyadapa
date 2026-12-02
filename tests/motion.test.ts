@@ -8,11 +8,19 @@ describe('SPRING', () => {
     expect(SPRING.lens).toEqual({ stiffness: 520, damping: 32, mass: 1 });
   });
 
-  it('semua pegas teredam kurang (memantul sedikit) tapi tidak liar', () => {
-    for (const s of Object.values(SPRING)) {
+  it('semua pegas memantul sedikit tapi tidak liar; penyerapan menu teredam kritis', () => {
+    for (const [k, s] of Object.entries(SPRING)) {
       expect(zeta(s)).toBeGreaterThan(0.45);
-      expect(zeta(s)).toBeLessThan(1);
+      expect(zeta(s)).toBeLessThan(k === 'absorb' ? 1.01 : 1);
     }
+    expect(zeta(SPRING.absorb)).toBeGreaterThan(0.99);
+  });
+
+  it('menu: overshoot ±3 % (ζ ≈ 0,75–0,8)', () => {
+    const z = zeta(SPRING.menu);
+    const over = Math.exp((-z * Math.PI) / Math.sqrt(1 - z * z));
+    expect(over).toBeGreaterThan(0.01);
+    expect(over).toBeLessThan(0.04);
   });
 
   it('pegas CSS (glass.ts) diturunkan dari motion.ts', () => {
