@@ -74,6 +74,13 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 - Bottom bar HP: diam = gepeng 48 px ikon saja; interaksi = 64 px ikon+label; lensa selalu di dalam kapsul.
 - Lensa tidak pernah dipotong overflow leluhur; batas posisi lewat clamp geometri. Yang di-clip hanya isi di dalam lensa.
 
+## Aturan (revisi #5)
+- Lensa: satu modul src/core/lens.ts; item dicari berdasarkan id (data-lens-item), tidak pernah indeks;
+  clamp pada kotak visual setelah scale; klon isi selebar track, dirender di frame yang sama; asli di-mask.
+  Perubahan lensa wajib lolos tests/e2e/lens.e2e.mjs (`npm run test:e2e`, CDP) + dicek lewat screenshot.
+- Setiap rumus/konsep punya `syms` (kamus src/content/simbol.ts, override per materi bila arti beda).
+- Rumus kunci punya penurunan (src/content/<materi>/turunan.ts) dengan cek dimensi + cek numerik di test.
+
 ## Alur kerja & git
 
 - Setelah tiap unit kerja: `npm run lint && npm test && npm run build`.

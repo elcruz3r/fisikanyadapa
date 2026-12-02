@@ -4,6 +4,29 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Revisi #5 — lensa benar 100 %, arti simbol, penurunan rumus
+
+- **Lensa: akar masalah dihapus** (bukan ditambal).
+  - Skala lensa dulu memakai properti CSS `scale` terpisah yang diterapkan di luar `transform`, sehingga offset translate ikut terskala x·(s − 1). Akibatnya lensa terangkat di item kanan meleset satu slot keluar kapsul (gambar 01/02). Sekarang memakai satu `transform: translate(x, y) scale(a, b)` dan clamp pada kotak visual setelah scale.
+  - Item aktif dicari berdasarkan id (`data-lens-item`), tidak pernah indeks. Rute tanpa item di bar (Glosarium, Tabel, Progres di bottom bar HP) menyembunyikan lensa.
+  - Isi dobel (gambar 03) punya empat sebab: salinan dibuat sekali padahal bar melebar 48 → 64 px, salinan ditebalkan sehingga teks lebih lebar, offset salinan diambil dari posisi lensa yang belum diperkuat, dan item asli di bawah lensa tidak disembunyikan. Sekarang salinan selebar track dihitung ulang tiap frame dengan `cloneTransform` dan gaya teksnya identik dengan asli. Item asli di bawah lensa dilubangi mask, dan dilubangi utuh bila tertutup ≥ 90 %, supaya ekor label yang meluber tidak tampak.
+  - Seret bisa dimulai walau belum ada item aktif, misalnya pulau link bagian di puncak halaman.
+- **E2E lensa** (`npm run test:e2e`, Chrome sungguhan lewat CDP; Playwright tidak dipasang).
+  - Cakupan: 5 viewport × terang/gelap × 12 rute, ditambah seret sentuh pertama → terakhir → lewat ujung.
+  - Hasil: 178 kasus lolos, mencakup inset ≥ 3 px, pusat lensa di item ber-id, karet ≤ 12 px, 0 setelah dilepas, salinan < 0,5 px, dan mask.
+  - Screenshot di `docs/referensi/revisi-5/hasil/` (tidak di-commit).
+- **Arti simbol.**
+  - Kamus tunggal `src/content/simbol.ts` dengan override per materi: `k` dan `E` diartikan sesuai materinya.
+  - `syms` eksplisit di setiap konsep dan baris tabel rumus.
+  - Panel "Arti simbol" di bawah kotak rumus, tertutup secara bawaan; status bukanya diingat di progres (skema v3 + migrasi).
+  - Tombol ⓘ per baris di Rumus terkait, tabel rumus lengkap, dan Ringkasan Rumus.
+  - Legenda simbol di pembahasan bank soal.
+- **Penurunan rumus.**
+  - 32 penurunan: Rotasi 15, Keseimbangan 9, Elastisitas 8. Isinya: bekal → langkah bernomor → Intinya → cek dimensi, dengan "Pengayaan (pakai kalkulus)" untuk 8 rumus.
+  - Di HP penurunan tampil satu langkah per ketukan, dengan tombol "Tampilkan semua". Tautan langsung: `#/<materi>/turunan/<id>`.
+  - Tabel rumus mendapat 6 baris baru yang dirujuk penurunan.
+  - Setiap penurunan dicek oleh test: rumus akhir = baris tabel, dan cek numerik independen (simulasi, RK4, integrasi/sampling) dengan galat < 1 %.
+
 ### Revisi UI #4 — top bar HP rapi, mode ringkas ikon/pil, gestur lensa
 
 - **Lensa tidak terpotong.** Track tidak lagi memakai `overflow: clip`. Lensa diam = kotak item yang menyusut 3 px (bottom bar 4 px), selalu di dalam kapsul lewat clamp geometri (`lensRect(..., inset)`). Lensa terangkat naik di atas kapsul (`z-index`) dan boleh menonjol vertikal; yang di-clip hanya isi lensa. Lensa menu dropdown juga menyusut 3 px dan bayangannya tidak terpotong. Diuji dengan rect tiruan untuk item pertama dan terakhir.

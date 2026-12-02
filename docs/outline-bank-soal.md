@@ -490,3 +490,48 @@ Dihitung otomatis dari daftar di atas (jumlah bentuk soal per level dan format).
 Subtopik: Dinamika Rotasi 8, Keseimbangan 9, Elastisitas 9.
 
 Aturan yang sudah dicek: id unik, nomor urut kontinu per subtopik, setiap materi ≥ 60 bentuk soal, memakai keempat level dan kedua belas format.
+
+## G. Penurunan rumus (revisi #5)
+
+Rumus kunci yang punya penurunan langkah demi langkah (`src/content/<materi>/turunan.ts`, tautan `#/<materi>/turunan/<id>`). Dicentang = rumus akhir cocok dengan tabel rumus, cek dimensi ada, dan cek numerik independen lolos di `tests/turunan.test.ts`. `+K` = ada versi kalkulus (pengayaan).
+
+### Dinamika Rotasi
+
+- [x] `rotasi-v-omega-r` Kecepatan linear · subtopik `kinematika`
+- [x] `rotasi-at-alpha-r` Percepatan tangensial · subtopik `kinematika`
+- [x] `rotasi-as-omega2r` Percepatan sentripetal · subtopik `kinematika` · +K
+- [x] `rotasi-sumbu-sejajar` Teorema sumbu sejajar · subtopik `inersia`
+- [x] `rotasi-batang-ujung` Momen inersia batang (sumbu di ujung) · subtopik `inersia` · +K
+- [x] `rotasi-newton-rotasi` Hukum II Newton rotasi · subtopik `newton`
+- [x] `rotasi-atwood` Katrol bermassa (Atwood) · subtopik `newton`
+- [x] `rotasi-gelinding-a` Percepatan menggelinding · subtopik `gelinding`
+- [x] `rotasi-gelinding-fs` Gaya gesek menggelinding · subtopik `gelinding`
+- [x] `rotasi-gelinding-mu` Syarat menggelinding tanpa slip · subtopik `gelinding`
+- [x] `rotasi-ek-rot` Energi kinetik rotasi · subtopik `energi`
+- [x] `rotasi-v-dasar` Kelajuan di dasar bidang miring · subtopik `energi`
+- [x] `rotasi-usaha` Usaha rotasi · subtopik `energi`
+- [x] `rotasi-daya` Daya rotasi · subtopik `energi`
+- [x] `rotasi-kekekalan-l` Kekekalan momentum sudut · subtopik `momentum`
+
+### Keseimbangan
+
+- [x] `kes-syarat` Syarat keseimbangan rotasi · subtopik `syarat`
+- [x] `kes-lami` Aturan Lami · subtopik `partikel`
+- [x] `kes-tangga-mu` Tangga (dinding licin) · subtopik `tangga`
+- [x] `kes-gelincir` Mulai tergelincir · subtopik `guling`
+- [x] `kes-guling` Mulai terguling (kotak homogen) · subtopik `guling`
+- [x] `kes-segitiga` Bidang segitiga · subtopik `titikberat` · +K
+- [x] `kes-setengah-lingkaran` Bidang setengah lingkaran · subtopik `titikberat` · +K
+- [x] `kes-busur` Busur setengah lingkaran · subtopik `titikberat` · +K
+- [x] `kes-lubang` Bidang berlubang (pengurangan) · subtopik `titikberat`
+
+### Elastisitas
+
+- [x] `ela-delta-l` Pertambahan panjang kawat · subtopik `tegangan`
+- [x] `ela-k-kawat` Konstanta kawat · subtopik `hooke`
+- [x] `ela-seri` Pegas seri · subtopik `susunan`
+- [x] `ela-paralel` Pegas paralel · subtopik `susunan`
+- [x] `ela-potong` Pegas dipotong n bagian · subtopik `susunan`
+- [x] `ela-ep` Energi potensial pegas · subtopik `energi` · +K
+- [x] `ela-u` Energi per volume · subtopik `energi`
+- [x] `ela-periode` Periode getaran pegas · subtopik `getaran` · +K
