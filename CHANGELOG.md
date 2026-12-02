@@ -4,6 +4,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Fase 4 — Keseimbangan Benda Tegar
+
+- Halaman materi `#/keseimbangan`: pengantar, 9 subtopik, 10 kartu konsep (termasuk strategi memilih poros), 19 rumus.
+- Bank soal 98 contoh (syarat 6, partikel 9, batang 12, engsel 12, tangga 9, guling 7, tuas 9, titik berat 24, jenis 10) dengan pembahasan, gambar, dan grafik.
+- 5 lab: jungkat-jungkit & batang (bar Στ, batang berotasi bila tak seimbang), batang berengsel + tali (H, V, R, tali putus), tangga (dinding licin/kasar, aman vs tergelincir), pencari titik berat (susun bentuk, lubang, mode gantung dengan benang bandul), tergelincir vs terguling (bidang miring dan dorong mendatar). Semua preset mereproduksi angka contoh soal.
+- 50 generator kuis (≥ 4 per subtopik) dengan cek independen 500 benih.
+- Perbaikan: tiap lab dipasang di elemen baru sehingga listener lab lama tidak ikut berjalan saat berganti lab; rumus panjang di kartu konsep dipecah agar tidak menggulir ke samping; catatan berisi rumus inline tidak lagi terpecah jadi kolom; label preset panjang membungkus di layar 360 px.
+
 ### Fase 3 — Dinamika Rotasi
 
 - Halaman materi `#/rotasi`: pengantar, peta subtopik, 8 kartu konsep, 21 rumus, lab, bank soal, dan kuis.

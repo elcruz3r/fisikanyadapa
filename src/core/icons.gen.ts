@@ -27,6 +27,24 @@ import i_school from '@material-symbols/svg-400/rounded/school.svg?raw';
 import i_schoolF from '@material-symbols/svg-400/rounded/school-fill.svg?raw';
 import i_construction from '@material-symbols/svg-400/rounded/construction.svg?raw';
 import i_constructionF from '@material-symbols/svg-400/rounded/construction-fill.svg?raw';
+import i_change_history from '@material-symbols/svg-400/rounded/change_history.svg?raw';
+import i_change_historyF from '@material-symbols/svg-400/rounded/change_history-fill.svg?raw';
+import i_horizontal_rule from '@material-symbols/svg-400/rounded/horizontal_rule.svg?raw';
+import i_horizontal_ruleF from '@material-symbols/svg-400/rounded/horizontal_rule-fill.svg?raw';
+import i_stairs from '@material-symbols/svg-400/rounded/stairs.svg?raw';
+import i_stairsF from '@material-symbols/svg-400/rounded/stairs-fill.svg?raw';
+import i_my_location from '@material-symbols/svg-400/rounded/my_location.svg?raw';
+import i_my_locationF from '@material-symbols/svg-400/rounded/my_location-fill.svg?raw';
+import i_stacks from '@material-symbols/svg-400/rounded/stacks.svg?raw';
+import i_stacksF from '@material-symbols/svg-400/rounded/stacks-fill.svg?raw';
+import i_hardware from '@material-symbols/svg-400/rounded/hardware.svg?raw';
+import i_hardwareF from '@material-symbols/svg-400/rounded/hardware-fill.svg?raw';
+import i_fitness_center from '@material-symbols/svg-400/rounded/fitness_center.svg?raw';
+import i_fitness_centerF from '@material-symbols/svg-400/rounded/fitness_center-fill.svg?raw';
+import i_open_with from '@material-symbols/svg-400/rounded/open_with.svg?raw';
+import i_open_withF from '@material-symbols/svg-400/rounded/open_with-fill.svg?raw';
+import i_pan_tool from '@material-symbols/svg-400/rounded/pan_tool.svg?raw';
+import i_pan_toolF from '@material-symbols/svg-400/rounded/pan_tool-fill.svg?raw';
 import i_dark_mode from '@material-symbols/svg-400/rounded/dark_mode.svg?raw';
 import i_dark_modeF from '@material-symbols/svg-400/rounded/dark_mode-fill.svg?raw';
 import i_light_mode from '@material-symbols/svg-400/rounded/light_mode.svg?raw';
@@ -179,6 +197,15 @@ export const ICON_SVG = {
   list_alt: [i_list_alt, i_list_altF],
   school: [i_school, i_schoolF],
   construction: [i_construction, i_constructionF],
+  change_history: [i_change_history, i_change_historyF],
+  horizontal_rule: [i_horizontal_rule, i_horizontal_ruleF],
+  stairs: [i_stairs, i_stairsF],
+  my_location: [i_my_location, i_my_locationF],
+  stacks: [i_stacks, i_stacksF],
+  hardware: [i_hardware, i_hardwareF],
+  fitness_center: [i_fitness_center, i_fitness_centerF],
+  open_with: [i_open_with, i_open_withF],
+  pan_tool: [i_pan_tool, i_pan_toolF],
   dark_mode: [i_dark_mode, i_dark_modeF],
   light_mode: [i_light_mode, i_light_modeF],
   search: [i_search, i_searchF],

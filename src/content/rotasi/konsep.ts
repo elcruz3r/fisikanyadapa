@@ -31,7 +31,7 @@ export const KONSEP: Konsep[] = [
     icon: 'weight',
     title: 'Momen inersia',
     html: r`<p>Momen inersia $I$ adalah "kelembaman rotasi": makin besar $I$, makin sulit benda dipercepat putarannya. $I$ bergantung pada massa, <b>cara massa tersebar</b>, dan <b>letak sumbu</b>.</p>
-    <div class="formula">$$I = \sum m_i r_i^2 \qquad I = kMR^2$$</div>
+    <div class="formula">$$I = \sum m_i r_i^2$$ $$I = kMR^2$$</div>
     <ul><li>Cincin tipis $k = 1$, silinder pejal $k = \tfrac12$, bola pejal $k = \tfrac25$, bola berongga $k = \tfrac23$.</li>
     <li>Batang: $\tfrac{1}{12}ML^2$ (sumbu di pusat), $\tfrac13 ML^2$ (sumbu di ujung).</li>
     <li><b>Teorema sumbu sejajar</b>: $I = I_\text{pm} + Md^2$, dengan $I_\text{pm}$ terhadap sumbu melalui pusat massa.</li>
@@ -42,7 +42,7 @@ export const KONSEP: Konsep[] = [
     icon: 'speed',
     title: 'Kinematika rotasi',
     html: r`<p>Gerak melingkar dipelajari dengan besaran sudut. Rumusnya persis "kembaran" gerak lurus.</p>
-    <div class="formula">$$\omega = \omega_0 + \alpha t \qquad \theta = \omega_0 t + \tfrac12\alpha t^2 \qquad \omega^2 = \omega_0^2 + 2\alpha\theta$$</div>
+    <div class="formula">$$\omega = \omega_0 + \alpha t$$ $$\theta = \omega_0 t + \tfrac12\alpha t^2$$ $$\omega^2 = \omega_0^2 + 2\alpha\theta$$</div>
     <ul><li>Hubungan linear–sudut: $v = \omega R$, $a_t = \alpha R$, $a_s = \omega^2 R$, $a = \sqrt{a_t^2 + a_s^2}$.</li>
     <li>Konversi: $1\un{putaran} = 2\pi\un{rad}$, $1\un{rpm} = \tfrac{2\pi}{60}\rads$.</li>
     <li>Roda dihubungkan rantai/bersinggungan: $v$ sama. Roda seporos: $\omega$ sama.</li></ul>
@@ -62,7 +62,7 @@ export const KONSEP: Konsep[] = [
     icon: 'autorenew',
     title: 'Menggelinding',
     html: r`<p>Menggelinding tanpa slip = translasi pusat massa + rotasi, dengan titik kontak sesaat diam.</p>
-    <div class="formula">$$v = \omega R \qquad a = \frac{g\sin\theta}{1+k} \qquad f_s = \frac{k}{1+k}\,mg\sin\theta$$</div>
+    <div class="formula">$$v = \omega R$$ $$a = \frac{g\sin\theta}{1+k}$$ $$f_s = \frac{k}{1+k}\,mg\sin\theta$$</div>
     <ul><li>Titik puncak bergerak $2v$, titik kontak $0$.</li>
     <li>Agar tidak slip: $\mu_s \ge \dfrac{k\tan\theta}{1+k}$.</li>
     <li>Balapan di bidang miring: makin kecil $k$, makin cepat. Bola pejal &gt; silinder pejal &gt; bola berongga &gt; cincin; balok licin paling cepat.</li></ul>
@@ -72,7 +72,7 @@ export const KONSEP: Konsep[] = [
     icon: 'bolt',
     title: 'Energi dan usaha rotasi',
     html: r`<p>Benda yang berputar menyimpan energi kinetik rotasi. Benda menggelinding punya dua-duanya.</p>
-    <div class="formula">$$EK_\text{rot} = \tfrac12 I\omega^2 \qquad EK_\text{total} = \tfrac12 mv^2(1+k)$$</div>
+    <div class="formula">$$EK_\text{rot} = \tfrac12 I\omega^2$$ $$EK_\text{total} = \tfrac12 mv^2(1+k)$$</div>
     <ul><li>Usaha dan daya: $W = \tau\Delta\theta$, $P = \tau\omega$; teorema usaha–energi: $W = \Delta EK_\text{rot}$.</li>
     <li>Di dasar bidang miring setinggi $h$: $v = \sqrt{\dfrac{2gh}{1+k}}$, tidak bergantung massa dan jari-jari.</li>
     <li>Perbandingan $EK_\text{trans} : EK_\text{rot} = 1 : k$.</li></ul>
@@ -82,7 +82,7 @@ export const KONSEP: Konsep[] = [
     icon: 'sports_gymnastics',
     title: 'Momentum sudut',
     html: r`<p>Momentum sudut adalah "jumlah putaran" yang dibawa benda.</p>
-    <div class="formula">$$L = I\omega = mvr_\perp \qquad \tau\,\Delta t = \Delta L$$</div>
+    <div class="formula">$$L = I\omega = mvr_\perp$$ $$\tau\,\Delta t = \Delta L$$</div>
     <ul><li>Bila torsi luar nol, $L$ kekal: $I_1\omega_1 = I_2\omega_2$.</li>
     <li>Penari menarik lengan: $I$ kecil, $\omega$ besar. Energi kinetik <b>bertambah</b> karena penari melakukan usaha.</li>
     <li>Tumbukan rotasi tak lenting (piringan digabung, benda jatuh ke piringan): $L$ kekal, tetapi energi kinetik berkurang.</li></ul>

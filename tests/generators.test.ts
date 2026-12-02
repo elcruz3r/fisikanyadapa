@@ -9,10 +9,11 @@ import { tex } from '../src/core/tex';
 import { isClose } from '../src/core/units';
 import { checkAnswer } from '../src/quiz/checker';
 import { GENS as ROT } from '../src/quiz/generators/rotasi/index';
+import { GENS as KES } from '../src/quiz/generators/keseimbangan/index';
 import type { Indep } from './indep/types';
 import { rng } from '../src/quiz/rng';
 
-const mods = import.meta.glob<{ INDEP: Record<string, Indep> }>('./indep/rotasi-*.ts', { eager: true });
+const mods = import.meta.glob<{ INDEP: Record<string, Indep> }>('./indep/*-*.ts', { eager: true });
 const INDEP: Record<string, Indep> = Object.assign({}, ...Object.values(mods).map((m) => m.INDEP));
 
 const texParts = (s: string) => [...s.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map((m) => m[1] ?? m[2]);
@@ -78,3 +79,4 @@ function run(all: Generator[], topic: string) {
 }
 
 run(ROT, 'rotasi');
+run(KES, 'keseimbangan');

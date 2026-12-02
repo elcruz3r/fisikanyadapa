@@ -937,6 +937,10 @@ input.txt:focus {
   color: var(--onv);
   font-size: 14.5px;
 }
+/* Catatan tanpa ikon (teks + rumus inline) mengalir biasa, bukan kolom flex. */
+.note:not(:has(> .ms)) {
+  display: block;
+}
 .note .ms {
   color: var(--c);
   flex: none;
@@ -1649,4 +1653,32 @@ ol.qz-review li.no > .ms {
 .race-row b {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* lab keseimbangan: titikberat/guling */
+.tb-tbl {
+  border-radius: 16px;
+  box-shadow: none;
+  border: 1px solid var(--s3);
+}
+.tb-tbl table.tbl th,
+.tb-tbl table.tbl td {
+  padding: 6px 10px;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.tb-tbl table.tbl tr:last-child td {
+  font-weight: 750;
+  background: var(--s1);
+}
+
+/* lab keseimbangan: jungkat/engsel/tangga */
+/* label preset yang panjang boleh membungkus baris (layar 360 px) */
+.preset .btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  padding-block: 8px;
 }

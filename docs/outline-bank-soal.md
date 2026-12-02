@@ -175,128 +175,128 @@ Format baris: `id` Bentuk soal · **Level** · Format · Visual · [Sumber]
 
 ### B1. Syarat keseimbangan (`syarat`)
 
-- [ ] `keseimbangan-syarat-01` ΣF = 0 dan Στ = 0: keseimbangan translasi vs rotasi · **D** · BS
-- [ ] `keseimbangan-syarat-02` Benda dengan ΣF = 0 tetapi Στ ≠ 0 (kopel) · **D** · KO · gambar
-- [ ] `keseimbangan-syarat-03` Pemilihan poros cerdas: selesaikan dengan dua poros berbeda, hasilnya sama · **M** · UR · gambar
-- [ ] `keseimbangan-syarat-04` Menjodohkan keadaan benda dengan jenis keseimbangannya (statis, translasi saja, rotasi saja) · **D** · JD
-- [ ] `keseimbangan-syarat-05` Tiga gaya tak sejajar pada benda seimbang harus konkuren · **L** · PB · gambar
-- [ ] `keseimbangan-syarat-06` Pernyataan yang benar tentang benda dalam keseimbangan · **M** · PGK
+- [x] `keseimbangan-syarat-01` ΣF = 0 dan Στ = 0: keseimbangan translasi vs rotasi · **D** · BS
+- [x] `keseimbangan-syarat-02` Benda dengan ΣF = 0 tetapi Στ ≠ 0 (kopel) · **D** · KO · gambar
+- [x] `keseimbangan-syarat-03` Pemilihan poros cerdas: selesaikan dengan dua poros berbeda, hasilnya sama · **M** · UR · gambar
+- [x] `keseimbangan-syarat-04` Menjodohkan keadaan benda dengan jenis keseimbangannya (statis, translasi saja, rotasi saja) · **D** · JD
+- [x] `keseimbangan-syarat-05` Tiga gaya tak sejajar pada benda seimbang harus konkuren · **L** · PB · gambar
+- [x] `keseimbangan-syarat-06` Pernyataan yang benar tentang benda dalam keseimbangan · **M** · PGK
 
 ### B2. Keseimbangan partikel (`partikel`)
 
-- [ ] `keseimbangan-partikel-01` Benda digantung dua tali simetris · **D** · IS · gambar
-- [ ] `keseimbangan-partikel-02` Dua tali dengan sudut berbeda (uraian komponen) · **M** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-partikel-03` Aturan Lami (sinus) untuk tiga tali · **M** · UR · gambar
-- [ ] `keseimbangan-partikel-04` Satu tali horizontal dan satu tali miring · **D** · IS · gambar
-- [ ] `keseimbangan-partikel-05` Lampu di tengah kabel yang hampir lurus: mengapa tegangannya sangat besar · **L** · SC · gambar
-- [ ] `keseimbangan-partikel-06` Balok di bidang miring licin ditahan tali sejajar/horizontal · **M** · IS · gambar
-- [ ] `keseimbangan-partikel-07` Tiga beban dan dua katrol licin: sudut keseimbangan · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-partikel-08` Urutkan tegangan tali untuk berbagai sudut gantung · **D** · RK · gambar
-- [ ] `keseimbangan-partikel-09` Data percobaan meja gaya/neraca pegas dua tali → uji resultan nol · **L** · DP · gambar
+- [x] `keseimbangan-partikel-01` Benda digantung dua tali simetris · **D** · IS · gambar
+- [x] `keseimbangan-partikel-02` Dua tali dengan sudut berbeda (uraian komponen) · **M** · UR · gambar · [SNBT]
+- [x] `keseimbangan-partikel-03` Aturan Lami (sinus) untuk tiga tali · **M** · UR · gambar
+- [x] `keseimbangan-partikel-04` Satu tali horizontal dan satu tali miring · **D** · IS · gambar
+- [x] `keseimbangan-partikel-05` Lampu di tengah kabel yang hampir lurus: mengapa tegangannya sangat besar · **L** · SC · gambar
+- [x] `keseimbangan-partikel-06` Balok di bidang miring licin ditahan tali sejajar/horizontal · **M** · IS · gambar
+- [x] `keseimbangan-partikel-07` Tiga beban dan dua katrol licin: sudut keseimbangan · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-partikel-08` Urutkan tegangan tali untuk berbagai sudut gantung · **D** · RK · gambar
+- [x] `keseimbangan-partikel-09` Data percobaan meja gaya/neraca pegas dua tali → uji resultan nol · **L** · DP · gambar
 
 ### B3. Batang dan papan (`batang`)
 
-- [ ] `keseimbangan-batang-01` Batang homogen di dua penyangga: gaya normal tiap penyangga · **D** · IS · gambar
-- [ ] `keseimbangan-batang-02` Batang di dua penyangga dengan beban tambahan · **M** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-batang-03` Jungkat-jungkit massa diabaikan: posisi anak agar seimbang · **D** · IS · gambar
-- [ ] `keseimbangan-batang-04` Jungkat-jungkit bermassa dengan tumpuan tidak di tengah · **M** · UR · gambar
-- [ ] `keseimbangan-batang-05` Papan/jembatan dengan orang berjalan: kapan mulai terangkat · **L** · UR · gambar
-- [ ] `keseimbangan-batang-06` Papan menonjol keluar meja: seberapa jauh orang dapat berjalan · **L** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-batang-07` Massa batang diabaikan vs diperhitungkan: bandingkan hasilnya · **M** · KO · gambar
-- [ ] `keseimbangan-batang-08` Dua orang memikul beban dengan pikulan · **D** · SC · gambar
-- [ ] `keseimbangan-batang-09` Grafik gaya normal tiap penyangga terhadap posisi orang · **M** · GR · grafik
-- [ ] `keseimbangan-batang-10` Letak tumpuan agar batang tak homogen seimbang · **M** · PG · gambar
-- [ ] `keseimbangan-batang-11` Batang digantung dua tali vertikal: tegangan tiap tali · **D** · IS · gambar
-- [ ] `keseimbangan-batang-12` Batang di atas tiga penyangga: mengapa tidak bisa diselesaikan (statis tak tentu) · **L** · KO · gambar
+- [x] `keseimbangan-batang-01` Batang homogen di dua penyangga: gaya normal tiap penyangga · **D** · IS · gambar
+- [x] `keseimbangan-batang-02` Batang di dua penyangga dengan beban tambahan · **M** · UR · gambar · [SNBT]
+- [x] `keseimbangan-batang-03` Jungkat-jungkit massa diabaikan: posisi anak agar seimbang · **D** · IS · gambar
+- [x] `keseimbangan-batang-04` Jungkat-jungkit bermassa dengan tumpuan tidak di tengah · **M** · UR · gambar
+- [x] `keseimbangan-batang-05` Papan/jembatan dengan orang berjalan: kapan mulai terangkat · **L** · UR · gambar
+- [x] `keseimbangan-batang-06` Papan menonjol keluar meja: seberapa jauh orang dapat berjalan · **L** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-batang-07` Massa batang diabaikan vs diperhitungkan: bandingkan hasilnya · **M** · KO · gambar
+- [x] `keseimbangan-batang-08` Dua orang memikul beban dengan pikulan · **D** · SC · gambar
+- [x] `keseimbangan-batang-09` Grafik gaya normal tiap penyangga terhadap posisi orang · **M** · GR · grafik
+- [x] `keseimbangan-batang-10` Letak tumpuan agar batang tak homogen seimbang · **M** · PG · gambar
+- [x] `keseimbangan-batang-11` Batang digantung dua tali vertikal: tegangan tiap tali · **D** · IS · gambar
+- [x] `keseimbangan-batang-12` Batang di atas tiga penyangga: mengapa tidak bisa diselesaikan (statis tak tentu) · **L** · KO · gambar
 
 ### B4. Engsel dan tali (`engsel`)
 
-- [ ] `keseimbangan-engsel-01` Batang horizontal berengsel di dinding ditahan tali miring: tegangan tali · **M** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-engsel-02` Komponen dan resultan gaya engsel · **M** · UR · gambar
-- [ ] `keseimbangan-engsel-03` Batang miring berengsel ditahan tali horizontal · **L** · UR · gambar
-- [ ] `keseimbangan-engsel-04` Batang berengsel bermassa + beban di ujung · **M** · IS · gambar
-- [ ] `keseimbangan-engsel-05` Papan reklame digantung pada batang berengsel · **M** · SC · gambar
-- [ ] `keseimbangan-engsel-06` Crane/derek: tegangan kabel dan gaya pada poros · **L** · SC · gambar
-- [ ] `keseimbangan-engsel-07` Lengan bawah manusia: gaya otot bisep · **M** · SC · gambar · [AKM]
-- [ ] `keseimbangan-engsel-08` Pintu dengan dua engsel: gaya horizontal pada tiap engsel · **L** · UR · gambar
-- [ ] `keseimbangan-engsel-09` Posisi beban terjauh sebelum tali putus (T maksimum) · **L** · IS · gambar
-- [ ] `keseimbangan-engsel-10` Batang berengsel di lantai bersandar pada silinder licin: gaya kontak dan gaya engsel · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-engsel-11` Arah gaya engsel tidak harus sepanjang batang: pernyataan yang benar · **L** · PGK · gambar
-- [ ] `keseimbangan-engsel-12` Data neraca pegas pada model lengan, posisi beban divariasikan → grafik T–x · **L** · DP · grafik
+- [x] `keseimbangan-engsel-01` Batang horizontal berengsel di dinding ditahan tali miring: tegangan tali · **M** · UR · gambar · [SNBT]
+- [x] `keseimbangan-engsel-02` Komponen dan resultan gaya engsel · **M** · UR · gambar
+- [x] `keseimbangan-engsel-03` Batang miring berengsel ditahan tali horizontal · **L** · UR · gambar
+- [x] `keseimbangan-engsel-04` Batang berengsel bermassa + beban di ujung · **M** · IS · gambar
+- [x] `keseimbangan-engsel-05` Papan reklame digantung pada batang berengsel · **M** · SC · gambar
+- [x] `keseimbangan-engsel-06` Crane/derek: tegangan kabel dan gaya pada poros · **L** · SC · gambar
+- [x] `keseimbangan-engsel-07` Lengan bawah manusia: gaya otot bisep · **M** · SC · gambar · [AKM]
+- [x] `keseimbangan-engsel-08` Pintu dengan dua engsel: gaya horizontal pada tiap engsel · **L** · UR · gambar
+- [x] `keseimbangan-engsel-09` Posisi beban terjauh sebelum tali putus (T maksimum) · **L** · IS · gambar
+- [x] `keseimbangan-engsel-10` Batang berengsel di lantai bersandar pada silinder licin: gaya kontak dan gaya engsel · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-engsel-11` Arah gaya engsel tidak harus sepanjang batang: pernyataan yang benar · **L** · PGK · gambar
+- [x] `keseimbangan-engsel-12` Data neraca pegas pada model lengan, posisi beban divariasikan → grafik T–x · **L** · DP · grafik
 
 ### B5. Tangga (`tangga`)
 
-- [ ] `keseimbangan-tangga-01` Tangga di dinding licin dan lantai kasar: semua gaya pada tangga · **M** · UR · gambar
-- [ ] `keseimbangan-tangga-02` Koefisien gesek lantai minimum, μ = 1/(2 tan θ) · **L** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-tangga-03` Sudut minimum tangga terhadap lantai · **L** · IS · gambar
-- [ ] `keseimbangan-tangga-04` Orang menaiki tangga: posisi maksimum sebelum tergelincir · **L** · UR · gambar
-- [ ] `keseimbangan-tangga-05` Dinding dan lantai sama-sama kasar · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-tangga-06` Mengapa tangga lebih mudah tergelincir saat orang berada di atas · **M** · KO
-- [ ] `keseimbangan-tangga-07` Tangga lipat (huruf A) dengan tali penghubung: tegangan tali · **H** · UR · gambar
-- [ ] `keseimbangan-tangga-08` Pernyataan tentang diagram gaya tangga · **D** · BS · gambar
-- [ ] `keseimbangan-tangga-09` Grafik gaya gesek lantai yang dibutuhkan terhadap posisi orang di tangga · **M** · GR · grafik
+- [x] `keseimbangan-tangga-01` Tangga di dinding licin dan lantai kasar: semua gaya pada tangga · **M** · UR · gambar
+- [x] `keseimbangan-tangga-02` Koefisien gesek lantai minimum, μ = 1/(2 tan θ) · **L** · UR · gambar · [SNBT]
+- [x] `keseimbangan-tangga-03` Sudut minimum tangga terhadap lantai · **L** · IS · gambar
+- [x] `keseimbangan-tangga-04` Orang menaiki tangga: posisi maksimum sebelum tergelincir · **L** · UR · gambar
+- [x] `keseimbangan-tangga-05` Dinding dan lantai sama-sama kasar · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-tangga-06` Mengapa tangga lebih mudah tergelincir saat orang berada di atas · **M** · KO
+- [x] `keseimbangan-tangga-07` Tangga lipat (huruf A) dengan tali penghubung: tegangan tali · **H** · UR · gambar
+- [x] `keseimbangan-tangga-08` Pernyataan tentang diagram gaya tangga · **D** · BS · gambar
+- [x] `keseimbangan-tangga-09` Grafik gaya gesek lantai yang dibutuhkan terhadap posisi orang di tangga · **M** · GR · grafik
 
 ### B6. Tergelincir vs terguling (`guling`)
 
-- [ ] `keseimbangan-guling-01` Kotak didorong horizontal: tinggi titik dorong maksimum agar tidak terguling · **M** · UR · gambar
-- [ ] `keseimbangan-guling-02` Kotak di bidang miring: terguling (tan θ = b/h, kotak homogen lebar b tinggi h) atau tergelincir (tan θ = μ) lebih dulu · **L** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-guling-03` Gaya minimum untuk mulai menggulingkan kotak (dorong di tepi atas) · **M** · IS · gambar
-- [ ] `keseimbangan-guling-04` Roda didorong menaiki anak tangga: gaya horizontal minimum di poros · **L** · UR · gambar
-- [ ] `keseimbangan-guling-05` Gaya minimum dengan arah bebas untuk menaikkan roda ke anak tangga · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-guling-06` Mengapa truk bermuatan tinggi mudah terguling di tikungan · **M** · KO · gambar
-- [ ] `keseimbangan-guling-07` Urutkan kotak (rasio h/b dan μ berbeda) yang paling dulu terguling · **M** · RK · gambar
+- [x] `keseimbangan-guling-01` Kotak didorong horizontal: tinggi titik dorong maksimum agar tidak terguling · **M** · UR · gambar
+- [x] `keseimbangan-guling-02` Kotak di bidang miring: terguling (tan θ = b/h, kotak homogen lebar b tinggi h) atau tergelincir (tan θ = μ) lebih dulu · **L** · UR · gambar · [SNBT]
+- [x] `keseimbangan-guling-03` Gaya minimum untuk mulai menggulingkan kotak (dorong di tepi atas) · **M** · IS · gambar
+- [x] `keseimbangan-guling-04` Roda didorong menaiki anak tangga: gaya horizontal minimum di poros · **L** · UR · gambar
+- [x] `keseimbangan-guling-05` Gaya minimum dengan arah bebas untuk menaikkan roda ke anak tangga · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-guling-06` Mengapa truk bermuatan tinggi mudah terguling di tikungan · **M** · KO · gambar
+- [x] `keseimbangan-guling-07` Urutkan kotak (rasio h/b dan μ berbeda) yang paling dulu terguling · **M** · RK · gambar
 
 ### B7. Tuas dan pesawat sederhana (`tuas`)
 
-- [ ] `keseimbangan-tuas-01` Tuas jenis I (linggis): gaya kuasa · **D** · IS · gambar
-- [ ] `keseimbangan-tuas-02` Tuas jenis II (gerobak dorong) · **D** · IS · gambar
-- [ ] `keseimbangan-tuas-03` Tuas jenis III (pinset, lengan): mengapa keuntungan mekanisnya < 1 · **D** · KO · gambar
-- [ ] `keseimbangan-tuas-04` Menjodohkan alat sehari-hari dengan jenis tuasnya · **D** · JD
-- [ ] `keseimbangan-tuas-05` Keuntungan mekanis tuas dan katrol (tetap, bebas) · **M** · PG · gambar
-- [ ] `keseimbangan-tuas-06` Timbangan dacin/neraca lengan tak sama · **M** · SC · gambar
-- [ ] `keseimbangan-tuas-07` Gunting: memotong di dekat vs jauh dari engsel · **M** · KO · gambar
-- [ ] `keseimbangan-tuas-08` Katrol majemuk (takal): gaya untuk mengangkat beban · **M** · IS · gambar
-- [ ] `keseimbangan-tuas-09` Neraca lengan tak sama ditimbang dua kali: massa sebenarnya √(m₁m₂) · **H** · PB · gambar
+- [x] `keseimbangan-tuas-01` Tuas jenis I (linggis): gaya kuasa · **D** · IS · gambar
+- [x] `keseimbangan-tuas-02` Tuas jenis II (gerobak dorong) · **D** · IS · gambar
+- [x] `keseimbangan-tuas-03` Tuas jenis III (pinset, lengan): mengapa keuntungan mekanisnya < 1 · **D** · KO · gambar
+- [x] `keseimbangan-tuas-04` Menjodohkan alat sehari-hari dengan jenis tuasnya · **D** · JD
+- [x] `keseimbangan-tuas-05` Keuntungan mekanis tuas dan katrol (tetap, bebas) · **M** · PG · gambar
+- [x] `keseimbangan-tuas-06` Timbangan dacin/neraca lengan tak sama · **M** · SC · gambar
+- [x] `keseimbangan-tuas-07` Gunting: memotong di dekat vs jauh dari engsel · **M** · KO · gambar
+- [x] `keseimbangan-tuas-08` Katrol majemuk (takal): gaya untuk mengangkat beban · **M** · IS · gambar
+- [x] `keseimbangan-tuas-09` Neraca lengan tak sama ditimbang dua kali: massa sebenarnya √(m₁m₂) · **H** · PB · gambar
 
 ### B8. Titik berat (`titikberat`)
 
-- [ ] `keseimbangan-titikberat-01` Sistem partikel pada bidang · **D** · IS · gambar
-- [ ] `keseimbangan-titikberat-02` Kawat lurus gabungan (bentuk L) · **D** · IS · gambar
-- [ ] `keseimbangan-titikberat-03` Kawat busur setengah lingkaran, 2R/π · **M** · IS · gambar
-- [ ] `keseimbangan-titikberat-04` Rangka huruf dari kawat (U, T, atau H) · **M** · UR · gambar
-- [ ] `keseimbangan-titikberat-05` Bidang persegi panjang dan segitiga (h/3) · **D** · PG · gambar
-- [ ] `keseimbangan-titikberat-06` Bidang setengah lingkaran, 4R/(3π) · **M** · IS · gambar
-- [ ] `keseimbangan-titikberat-07` Juring lingkaran (pengayaan), 2R sin α / (3α) dengan α setengah sudut pusat · **L** · IS · gambar
-- [ ] `keseimbangan-titikberat-08` Bidang gabungan bentuk L · **M** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-titikberat-09` Bidang gabungan bentuk T · **M** · UR · gambar
-- [ ] `keseimbangan-titikberat-10` Bidang gabungan bentuk H atau U · **M** · UR · gambar
-- [ ] `keseimbangan-titikberat-11` Bidang berlubang: persegi dengan lubang lingkaran/persegi · **L** · UR · gambar · [SNBT]
-- [ ] `keseimbangan-titikberat-12` Persegi + segitiga (bentuk rumah) · **M** · IS · gambar
-- [ ] `keseimbangan-titikberat-13` Persegi + setengah lingkaran · **L** · UR · gambar
-- [ ] `keseimbangan-titikberat-14` Kerucut pejal, h/4 dari alas · **M** · IS · gambar
-- [ ] `keseimbangan-titikberat-15` Selimut kerucut, h/3 dari alas · **M** · PG · gambar
-- [ ] `keseimbangan-titikberat-16` Menjodohkan bangun ruang (setengah bola pejal 3R/8, kulit R/2, limas, kerucut) dengan letak titik beratnya · **M** · JD · gambar
-- [ ] `keseimbangan-titikberat-17` Limas pejal, h/4 dari alas · **D** · IS · gambar
-- [ ] `keseimbangan-titikberat-18` Silinder pejal + kerucut pejal · **L** · UR · gambar
-- [ ] `keseimbangan-titikberat-19` Silinder pejal + setengah bola pejal · **L** · UR · gambar
-- [ ] `keseimbangan-titikberat-20` Menentukan dimensi agar titik berat tepat di sambungan · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-titikberat-21` Titik berat dari percobaan menggantung (garis tegak/benang bandul) · **M** · DP · gambar
-- [ ] `keseimbangan-titikberat-22` Pembuktian titik berat segitiga di h/3 (perpotongan garis berat) · **L** · PB · gambar
-- [ ] `keseimbangan-titikberat-23` Urutkan tinggi titik berat beberapa bangun ruang setinggi sama · **M** · RK · gambar
-- [ ] `keseimbangan-titikberat-24` Titik berat bisa berada di luar benda (cincin, bumerang, huruf L) · **D** · KO · gambar
+- [x] `keseimbangan-titikberat-01` Sistem partikel pada bidang · **D** · IS · gambar
+- [x] `keseimbangan-titikberat-02` Kawat lurus gabungan (bentuk L) · **D** · IS · gambar
+- [x] `keseimbangan-titikberat-03` Kawat busur setengah lingkaran, 2R/π · **M** · IS · gambar
+- [x] `keseimbangan-titikberat-04` Rangka huruf dari kawat (U, T, atau H) · **M** · UR · gambar
+- [x] `keseimbangan-titikberat-05` Bidang persegi panjang dan segitiga (h/3) · **D** · PG · gambar
+- [x] `keseimbangan-titikberat-06` Bidang setengah lingkaran, 4R/(3π) · **M** · IS · gambar
+- [x] `keseimbangan-titikberat-07` Juring lingkaran (pengayaan), 2R sin α / (3α) dengan α setengah sudut pusat · **L** · IS · gambar
+- [x] `keseimbangan-titikberat-08` Bidang gabungan bentuk L · **M** · UR · gambar · [SNBT]
+- [x] `keseimbangan-titikberat-09` Bidang gabungan bentuk T · **M** · UR · gambar
+- [x] `keseimbangan-titikberat-10` Bidang gabungan bentuk H atau U · **M** · UR · gambar
+- [x] `keseimbangan-titikberat-11` Bidang berlubang: persegi dengan lubang lingkaran/persegi · **L** · UR · gambar · [SNBT]
+- [x] `keseimbangan-titikberat-12` Persegi + segitiga (bentuk rumah) · **M** · IS · gambar
+- [x] `keseimbangan-titikberat-13` Persegi + setengah lingkaran · **L** · UR · gambar
+- [x] `keseimbangan-titikberat-14` Kerucut pejal, h/4 dari alas · **M** · IS · gambar
+- [x] `keseimbangan-titikberat-15` Selimut kerucut, h/3 dari alas · **M** · PG · gambar
+- [x] `keseimbangan-titikberat-16` Menjodohkan bangun ruang (setengah bola pejal 3R/8, kulit R/2, limas, kerucut) dengan letak titik beratnya · **M** · JD · gambar
+- [x] `keseimbangan-titikberat-17` Limas pejal, h/4 dari alas · **D** · IS · gambar
+- [x] `keseimbangan-titikberat-18` Silinder pejal + kerucut pejal · **L** · UR · gambar
+- [x] `keseimbangan-titikberat-19` Silinder pejal + setengah bola pejal · **L** · UR · gambar
+- [x] `keseimbangan-titikberat-20` Menentukan dimensi agar titik berat tepat di sambungan · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-titikberat-21` Titik berat dari percobaan menggantung (garis tegak/benang bandul) · **M** · DP · gambar
+- [x] `keseimbangan-titikberat-22` Pembuktian titik berat segitiga di h/3 (perpotongan garis berat) · **L** · PB · gambar
+- [x] `keseimbangan-titikberat-23` Urutkan tinggi titik berat beberapa bangun ruang setinggi sama · **M** · RK · gambar
+- [x] `keseimbangan-titikberat-24` Titik berat bisa berada di luar benda (cincin, bumerang, huruf L) · **D** · KO · gambar
 
 ### B9. Jenis keseimbangan dan stabilitas (`jenis`)
 
-- [ ] `keseimbangan-jenis-01` Menjodohkan keadaan (bola di mangkuk, di puncak, di lantai) dengan stabil/labil/netral · **D** · JD · gambar
-- [ ] `keseimbangan-jenis-02` Benda tidak terguling selama proyeksi titik berat di dalam alas · **M** · KO · gambar
-- [ ] `keseimbangan-jenis-03` Sudut kemiringan maksimum sebelum benda terguling, tan θ = (b/2)/h (h = tinggi titik berat) · **M** · IS · gambar
-- [ ] `keseimbangan-jenis-04` Setengah bola + kerucut: syarat stabil h < √3 R · **L** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-jenis-05` Setengah bola + silinder: syarat stabil h < R/√2 · **L** · UR · gambar
-- [ ] `keseimbangan-jenis-06` Tumpukan balok menjorok (pengayaan): jorokan maksimum L/2, L/4, L/6, … · **H** · UR · gambar · [OSN-K]
-- [ ] `keseimbangan-jenis-07` Menara Pisa dan boneka "tak bisa jatuh" · **M** · KO · gambar
-- [ ] `keseimbangan-jenis-08` Pernyataan tentang jenis keseimbangan dan perubahan energi potensial · **M** · BS
-- [ ] `keseimbangan-jenis-09` Urutkan kestabilan beberapa benda/kendaraan · **M** · RK · gambar
-- [ ] `keseimbangan-jenis-10` Stabilitas bus tingkat/kapal: pernyataan yang benar · **M** · PGK · gambar · [AKM]
+- [x] `keseimbangan-jenis-01` Menjodohkan keadaan (bola di mangkuk, di puncak, di lantai) dengan stabil/labil/netral · **D** · JD · gambar
+- [x] `keseimbangan-jenis-02` Benda tidak terguling selama proyeksi titik berat di dalam alas · **M** · KO · gambar
+- [x] `keseimbangan-jenis-03` Sudut kemiringan maksimum sebelum benda terguling, tan θ = (b/2)/h (h = tinggi titik berat) · **M** · IS · gambar
+- [x] `keseimbangan-jenis-04` Setengah bola + kerucut: syarat stabil h < √3 R · **L** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-jenis-05` Setengah bola + silinder: syarat stabil h < R/√2 · **L** · UR · gambar
+- [x] `keseimbangan-jenis-06` Tumpukan balok menjorok (pengayaan): jorokan maksimum L/2, L/4, L/6, … · **H** · UR · gambar · [OSN-K]
+- [x] `keseimbangan-jenis-07` Menara Pisa dan boneka "tak bisa jatuh" · **M** · KO · gambar
+- [x] `keseimbangan-jenis-08` Pernyataan tentang jenis keseimbangan dan perubahan energi potensial · **M** · BS
+- [x] `keseimbangan-jenis-09` Urutkan kestabilan beberapa benda/kendaraan · **M** · RK · gambar
+- [x] `keseimbangan-jenis-10` Stabilitas bus tingkat/kapal: pernyataan yang benar · **M** · PGK · gambar · [AKM]
 
 ---
 

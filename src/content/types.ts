@@ -91,6 +91,8 @@ export interface TopicContent {
   topic: TopicId;
   /** Ringkasan pendek di hero. */
   intro: string;
+  /** Subjudul bagian konsep (opsional). */
+  konsepNote?: string;
   subs: Subtopic[];
   konsep: Konsep[];
   rumus: RumusRow[];

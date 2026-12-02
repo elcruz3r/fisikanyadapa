@@ -84,7 +84,7 @@ export async function render(el: HTMLElement, path: string[]): Promise<void> {
   </section>
 
   <section class="sec" id="tp-konsep">
-    ${secHead('Konsep inti', 'Pahami dulu idenya', 'Definisi, rumus utama, analogi translasi ↔ rotasi, contoh nyata, dan miskonsepsi yang sering muncul.')}
+    ${secHead('Konsep inti', 'Pahami dulu idenya', c.konsepNote ?? 'Definisi, rumus utama, analogi translasi ↔ rotasi, contoh nyata, dan miskonsepsi yang sering muncul.')}
     <div class="grid g2">${c.konsep
       .map(
         (k) =>
@@ -181,8 +181,10 @@ function setupLabs(el: HTMLElement, topic: string, labs: LabDef[]): void {
       const mod = await lab.load();
       if (my !== reqToken) return;
       dispose?.();
-      hostEl.innerHTML = '';
-      dispose = mod.mount(hostEl);
+      // Elemen baru per lab: listener yang dipasang lab lama ikut terbuang.
+      const box = document.createElement('div');
+      hostEl.replaceChildren(box);
+      dispose = mod.mount(box);
       if (remember) history.replaceState(null, '', href(topic, 'lab', id));
     } catch (e) {
       console.error(e);

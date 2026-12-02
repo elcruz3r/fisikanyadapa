@@ -38,6 +38,7 @@ export const TOPICS: TopicMeta[] = [
     no: '02',
     name: 'Keseimbangan Benda Tegar',
     short: 'Seimbang',
+    ready: true,
     alias: 'ΣF = 0, Στ = 0, titik berat',
     icon: 'balance',
     shape: 'clover4',
