@@ -29,6 +29,7 @@ import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
 import { holdChrome, syncChrome } from './shell';
 import { swapJump } from './jumpnav';
+import { symBtn, wireSym, withSymPanel } from './simbol';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -191,6 +192,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       lean: true,
     }),
   ];
+  wireSym(el, t.id);
   const fab = $<HTMLElement>('.fab', el)!;
   void document.fonts?.ready.then(() => pills());
 
@@ -542,7 +544,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       return `<a class="acc-lab" href="${href('rumus')}">${icon('print')}Ringkasan rumus ketiga materi, siap cetak${icon('arrow_forward')}</a><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${c.rumus
         .map(
           (r) =>
-            `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
+            `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}${symBtn(x, c.rumusSyms[x])}</th>` : `<td>${rt(x)}</td>`)).join('')}</tr>`,
         )
         .join('')}</tbody></table></div>`;
     const ks = c.konsep.filter((k) => k.sub === sub);
@@ -551,13 +553,16 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     return `<div class="acc-ks">${ks
       .map(
         (k) =>
-          `<article class="kc kc-in"><div class="ic">${icon(k.icon)}</div><h4>${esc(k.title)}</h4>${rt(k.html)}</article>`,
+          `<article class="kc kc-in"><div class="ic">${icon(k.icon)}</div><h4>${esc(k.title)}</h4>${withSymPanel(rt(k.html), k.syms, t.id)}</article>`,
       )
       .join('')}</div>
       ${
         rows.length
           ? `<div class="acc-rumus"><h4>${icon('function')}Rumus terkait</h4><div class="tbl-wrap"><table class="tbl tbl-mini"><thead><tr><th scope="col">Besaran</th><th scope="col">Rumus</th><th scope="col">Satuan</th></tr></thead><tbody>${rows
-              .map((r) => `<tr><th scope="row">${rt(r[0])}</th><td>${rt(r[2])}</td><td>${rt(r[3])}</td></tr>`)
+              .map(
+                (r) =>
+                  `<tr><th scope="row">${rt(r[0])}${symBtn(r[0], c.rumusSyms[r[0]])}</th><td>${rt(r[2])}</td><td>${rt(r[3])}</td></tr>`,
+              )
               .join('')}</tbody></table></div></div>`
           : ''
       }

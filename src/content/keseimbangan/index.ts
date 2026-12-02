@@ -1,6 +1,6 @@
 import type { TopicContent } from '../types';
 import { MIRIP } from './mirip';
-import { INTRO, KONSEP, KONSEP_NOTE, RUMUS, RUMUS_SUB, SUBS } from './konsep';
+import { INTRO, KONSEP, KONSEP_NOTE, RUMUS, RUMUS_SUB, RUMUS_SYMS, SUBS } from './konsep';
 import { SOAL as syarat } from './soal/syarat';
 import { SOAL as partikel } from './soal/partikel';
 import { SOAL as batang } from './soal/batang';
@@ -19,6 +19,7 @@ export const content: TopicContent = {
   konsep: KONSEP,
   rumus: RUMUS,
   rumusSub: RUMUS_SUB,
+  rumusSyms: RUMUS_SYMS,
   mirip: MIRIP,
   examples: [...syarat, ...partikel, ...batang, ...engsel, ...tangga, ...guling, ...tuas, ...titikberat, ...jenis],
 };

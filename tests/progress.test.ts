@@ -319,15 +319,16 @@ describe('progres: ekspor, impor, gabung, hapus', () => {
     };
     s.setItem(KEY, JSON.stringify(v1));
     const d = createProgress(s).data;
-    expect(d.v).toBe(2);
+    expect(d.v).toBe(3);
     expect(d.ui.open).toEqual({});
+    expect(d.ui.sym).toBe(false);
     expect(d.studied).toEqual(['rotasi-torsi-01']);
     expect(d.attempts['rotasi-torsi-02'].ok).toBe(1);
     expect(d.ui.tab.rotasi).toBe('latihan');
     expect(d.best.rotasi).toBe(80);
     // impor file ekspor v1 juga diterima
     const r = parseExport(JSON.stringify({ app: 'lab-fisika', progress: v1 }));
-    expect(r.ok && r.data.v).toBe(2);
+    expect(r.ok && r.data.v).toBe(3);
   });
 
   it('ui.open v2 tersimpan dan dibersihkan', () => {
@@ -336,6 +337,17 @@ describe('progres: ekspor, impor, gabung, hapus', () => {
       ui: { open: { rotasi: ['torsi', 'torsi', 3, 'inersia'], keseimbangan: 'rusak' } },
     })!;
     expect(d.ui.open).toEqual({ rotasi: ['torsi', 'inersia'] });
+  });
+
+  it('migrasi v2 → v3: ui.sym bawaan tertutup, nilai tersimpan dipertahankan, data lain utuh', () => {
+    const v2 = { v: 2, studied: ['rotasi-torsi-01'], ui: { open: { rotasi: ['torsi'] } } };
+    const d = normalize(v2)!;
+    expect(d.v).toBe(3);
+    expect(d.ui.sym).toBe(false);
+    expect(d.ui.open).toEqual({ rotasi: ['torsi'] });
+    expect(d.studied).toEqual(['rotasi-torsi-01']);
+    expect(normalize({ v: 3, ui: { sym: true } })!.ui.sym).toBe(true);
+    expect(normalize({ v: 3, ui: { sym: 'ya' } })!.ui.sym).toBe(false);
   });
 
   it('hapus semua juga membersihkan kunci lama', () => {

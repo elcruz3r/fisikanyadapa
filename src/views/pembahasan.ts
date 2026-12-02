@@ -7,6 +7,8 @@ import type { SceneSpec } from '../core/scene';
 import { icon } from '../core/icons';
 import { mountScene } from '../core/scene/mount';
 import { rt } from '../core/tex';
+import { symPanel } from './simbol';
+import type { TopicId } from '../content/topics';
 
 export interface Pembahasan {
   known: [string, string][];
@@ -23,7 +25,11 @@ export interface Pembahasan {
  *  - 'reveal' : gaya-gaya muncul pada gambar soal (bank, FBD adalah bagian jawaban)
  *  - 'scene'  : wadah `.sol-fig` untuk gambar pembahasan (dipasang lewat mountSolutionFig)
  */
-export function pembahasanHtml(p: Pembahasan, gambar?: 'reveal' | 'scene'): string {
+export function pembahasanHtml(
+  p: Pembahasan,
+  gambar?: 'reveal' | 'scene',
+  legend?: { keys: string[]; topic?: TopicId },
+): string {
   const parts: string[] = ['<div class="sol">'];
   if (p.known.length)
     parts.push(
@@ -39,6 +45,8 @@ export function pembahasanHtml(p: Pembahasan, gambar?: 'reveal' | 'scene'): stri
   parts.push(
     `<h5>Jawab</h5><div class="steps">${p.steps.map((s) => `<div class="s"><div>${rt(s)}</div></div>`).join('')}</div>`,
   );
+  // legenda simbol di langkah Jawab yang belum dijelaskan di Diketahui
+  if (legend?.keys.length) parts.push(symPanel(legend.keys, legend.topic));
   parts.push(
     `<div class="ans">${icon('check_circle', { filled: true })}<div><b>Jawaban akhir.</b> ${rt(p.answer)}</div></div>`,
   );

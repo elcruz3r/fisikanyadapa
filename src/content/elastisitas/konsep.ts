@@ -35,6 +35,7 @@ export const KONSEP: Konsep[] = [
     icon: 'straighten',
     title: 'Tegangan, regangan, dan modulus Young',
     sub: 'tegangan',
+    syms: ['sigma', 'F', 'A', 'epsilon', 'DL', 'L0', 'E'],
     html: r`<p>Kawat yang ditarik gaya $F$ mengalami <b>tegangan</b> (gaya per luas penampang) dan <b>regangan</b> (pertambahan panjang relatif).</p>
     <div class="formula">$$\sigma = \frac{F}{A}$$ $$\varepsilon = \frac{\Delta L}{L_0}$$ $$E = \frac{\sigma}{\varepsilon} = \frac{F L_0}{A\,\Delta L}$$</div>
     <ul><li>Satuan $\sigma$ dan $E$: $\un{Pa} = \un{N/m^2}$; regangan tidak bersatuan. $1\un{GPa} = 10^9\un{Pa}$.</li>
@@ -65,6 +66,7 @@ export const KONSEP: Konsep[] = [
     icon: 'expand',
     title: 'Hukum Hooke',
     sub: 'hooke',
+    syms: ['F', 'k', 'Dx', 'E', 'A', 'L0'],
     html: r`<p>Dalam batas elastis, pertambahan panjang sebanding dengan gaya.</p>
     <div class="formula">$$F = k\,\Delta x$$ $$k = \frac{EA}{L_0}$$</div>
     <ul><li>$k$ = konstanta pegas ($\un{N/m}$), kemiringan grafik $F$–$\Delta x$.</li>
@@ -76,6 +78,7 @@ export const KONSEP: Konsep[] = [
     icon: 'linear_scale',
     title: 'Susunan pegas',
     sub: 'susunan',
+    syms: ['k_s', 'k_p', 'k_i'],
     html: r`<div class="formula">$$\frac{1}{k_s} = \frac{1}{k_1} + \frac{1}{k_2} + \dots$$ $$k_p = k_1 + k_2 + \dots$$</div>
     <ul><li><b>Seri</b>: gaya pada tiap pegas sama, pertambahan panjang dijumlahkan. Susunan lebih "lunak".</li>
     <li><b>Paralel</b>: pertambahan panjang sama (batang tetap mendatar), gaya dibagi sebanding $k$. Susunan lebih "kaku".</li>
@@ -97,6 +100,7 @@ export const KONSEP: Konsep[] = [
     icon: 'bolt',
     title: 'Energi potensial pegas',
     sub: 'energi',
+    syms: ['E_p', 'k', 'x_pegas', 'F', 'Dx'],
     html: r`<p>Usaha untuk menarik pegas tersimpan sebagai energi potensial, yaitu luas di bawah grafik $F$–$x$.</p>
     <div class="formula">$$E_p = \tfrac12 k x^2 = \tfrac12 F\,\Delta x$$</div>
     <ul><li>Usaha dari $x_1$ ke $x_2$: $W = \tfrac12 k(x_2^2 - x_1^2)$, <b>bukan</b> $\tfrac12 k(x_2 - x_1)^2$.</li>
@@ -109,6 +113,7 @@ export const KONSEP: Konsep[] = [
     icon: 'waves',
     title: 'Getaran pegas',
     sub: 'getaran',
+    syms: ['T_periode', 'f_getar', 'm', 'k'],
     html: r`<p>Beban di ujung pegas yang disimpangkan lalu dilepas bergetar harmonik dengan percepatan $a = -\tfrac{k}{m}x$.</p>
     <div class="formula">$$T = 2\pi\sqrt{\frac{m}{k}}$$ $$f = \frac{1}{2\pi}\sqrt{\frac{k}{m}}$$</div>
     <ul><li>Periode tidak bergantung pada amplitudo dan tidak bergantung pada $g$ (pegas vertikal atau mendatar sama).</li>
@@ -120,6 +125,7 @@ export const KONSEP: Konsep[] = [
     icon: 'science',
     title: 'Pengayaan: geser, bulk, Poisson, termal',
     sub: 'pengayaan',
+    syms: ['G', 'F', 'A', 'Dx_geser', 'h_tebal', 'B', 'Dp', 'DV_V', 'sigma', 'E', 'alpha_muai', 'DT'],
     html: r`<div class="formula">$$G = \frac{F/A}{\Delta x/h}$$ $$B = -\frac{\Delta p}{\Delta V/V}$$ $$\sigma_\text{termal} = E\alpha\,\Delta T$$</div>
     <ul><li><b>Modulus geser</b> $G$: gaya sejajar permukaan menggeser lapisan atas sejauh $\Delta x$ terhadap tebal $h$.</li>
     <li><b>Modulus bulk</b> $B$: tekanan dari segala arah mengubah volume (air $B \approx 2\times10^9\un{Pa}$, pendekatan).</li>
@@ -187,4 +193,26 @@ export const RUMUS_SUB: Record<string, string> = {
   'Modulus bulk': 'pengayaan',
   'Rasio Poisson': 'pengayaan',
   'Tegangan termal': 'pengayaan',
+};
+
+/** Simbol tiap baris tabel rumus (kunci = kolom besaran; kamus src/content/simbol.ts). */
+export const RUMUS_SYMS: Record<string, string[]> = {
+  Tegangan: ['sigma', 'F', 'A'],
+  Regangan: ['epsilon', 'DL', 'L0'],
+  'Modulus Young': ['E', 'sigma', 'epsilon', 'F', 'L0', 'A', 'DL'],
+  'Pertambahan panjang kawat': ['DL', 'F', 'L0', 'A', 'E'],
+  'Hukum Hooke': ['F', 'k', 'Dx'],
+  'Konstanta kawat': ['k', 'E', 'A', 'L0'],
+  'Pegas seri': ['k_s', 'k_i'],
+  'Pegas paralel': ['k_p', 'k_i'],
+  'Pegas dipotong n bagian': ['k_aksen', 'n', 'k'],
+  'Energi potensial pegas': ['E_p', 'k', 'x_pegas', 'F', 'Dx'],
+  'Usaha pegas x₁ → x₂': ['W', 'k', 'x12'],
+  'Energi per volume': ['u', 'sigma', 'epsilon'],
+  'Periode getaran pegas': ['T_periode', 'm', 'k'],
+  'Frekuensi getaran pegas': ['f_getar', 'k', 'm'],
+  'Modulus geser': ['G', 'F', 'A', 'Dx_geser', 'h_tebal'],
+  'Modulus bulk': ['B', 'Dp', 'DV_V'],
+  'Rasio Poisson': ['nu', 'Dd_d', 'DL', 'L'],
+  'Tegangan termal': ['sigma', 'E', 'alpha_muai', 'DT'],
 };

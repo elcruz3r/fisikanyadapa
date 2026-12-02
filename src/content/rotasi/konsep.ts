@@ -20,6 +20,7 @@ export const KONSEP: Konsep[] = [
     icon: 'construction',
     title: 'Momen gaya (torsi)',
     sub: 'torsi',
+    syms: ['tau', 'r', 'F', 'theta_rF', 'd_lengan'],
     html: r`<p>Torsi mengukur kemampuan gaya memutar benda terhadap poros. Yang menentukan bukan hanya besar gaya, tetapi juga <b>lengan momen</b> $d$: jarak tegak lurus dari poros ke <i>garis kerja</i> gaya.</p>
     <div class="formula">$$\tau = rF\sin\theta = F\,d$$</div>
     <ul><li>$\theta$ = sudut antara vektor posisi $\vb{r}$ (poros → titik tangkap) dan gaya $\vb{F}$.</li>
@@ -32,6 +33,7 @@ export const KONSEP: Konsep[] = [
     icon: 'weight',
     title: 'Momen inersia',
     sub: 'inersia',
+    syms: ['I', 'm_i', 'r_i', 'k', 'M', 'R'],
     html: r`<p>Momen inersia $I$ adalah "kelembaman rotasi": makin besar $I$, makin sulit benda dipercepat putarannya. $I$ bergantung pada massa, <b>cara massa tersebar</b>, dan <b>letak sumbu</b>.</p>
     <div class="formula">$$I = \sum m_i r_i^2$$ $$I = kMR^2$$</div>
     <ul><li>Cincin tipis $k = 1$, silinder pejal $k = \tfrac12$, bola pejal $k = \tfrac25$, bola berongga $k = \tfrac23$.</li>
@@ -44,6 +46,7 @@ export const KONSEP: Konsep[] = [
     icon: 'speed',
     title: 'Kinematika rotasi',
     sub: 'kinematika',
+    syms: ['omega', 'omega0', 'alpha', 't', 'theta_rot'],
     html: r`<p>Gerak melingkar dipelajari dengan besaran sudut. Rumusnya persis "kembaran" gerak lurus.</p>
     <div class="formula">$$\omega = \omega_0 + \alpha t$$ $$\theta = \omega_0 t + \tfrac12\alpha t^2$$ $$\omega^2 = \omega_0^2 + 2\alpha\theta$$</div>
     <ul><li>Hubungan linear–sudut: $v = \omega R$, $a_t = \alpha R$, $a_s = \omega^2 R$, $a = \sqrt{a_t^2 + a_s^2}$.</li>
@@ -55,6 +58,7 @@ export const KONSEP: Konsep[] = [
     icon: 'functions',
     title: 'Hukum II Newton untuk rotasi',
     sub: 'newton',
+    syms: ['Stau', 'I', 'alpha'],
     html: r`<p>Torsi resultan menyebabkan percepatan sudut, sama seperti gaya resultan menyebabkan percepatan linear.</p>
     <div class="formula">$$\Sigma\tau = I\alpha$$</div>
     <ul><li>Langkah katrol bermassa: (1) FBD tiap beban dan katrol, (2) $\Sigma F = ma$ untuk beban, (3) $\Sigma\tau = I\alpha$ untuk katrol, (4) tali tidak slip: $a = \alpha R$.</li>
@@ -66,6 +70,7 @@ export const KONSEP: Konsep[] = [
     icon: 'autorenew',
     title: 'Menggelinding',
     sub: 'gelinding',
+    syms: ['v', 'omega', 'R', 'a', 'g', 'theta_miring', 'k', 'f_s', 'm'],
     html: r`<p>Menggelinding tanpa slip = translasi pusat massa + rotasi, dengan titik kontak sesaat diam.</p>
     <div class="formula">$$v = \omega R$$ $$a = \frac{g\sin\theta}{1+k}$$ $$f_s = \frac{k}{1+k}\,mg\sin\theta$$</div>
     <ul><li>Titik puncak bergerak $2v$, titik kontak $0$.</li>
@@ -77,6 +82,7 @@ export const KONSEP: Konsep[] = [
     icon: 'bolt',
     title: 'Energi dan usaha rotasi',
     sub: 'energi',
+    syms: ['EK_rot', 'I', 'omega', 'EK', 'm', 'v', 'k'],
     html: r`<p>Benda yang berputar menyimpan energi kinetik rotasi. Benda menggelinding punya dua-duanya.</p>
     <div class="formula">$$EK_\text{rot} = \tfrac12 I\omega^2$$ $$EK_\text{total} = \tfrac12 mv^2(1+k)$$</div>
     <ul><li>Usaha dan daya: $W = \tau\Delta\theta$, $P = \tau\omega$; teorema usaha–energi: $W = \Delta EK_\text{rot}$.</li>
@@ -88,6 +94,7 @@ export const KONSEP: Konsep[] = [
     icon: 'sports_gymnastics',
     title: 'Momentum sudut',
     sub: 'momentum',
+    syms: ['L_sudut', 'I', 'omega', 'm', 'v', 'r_perp', 'tau', 'Dt', 'DL_sudut'],
     html: r`<p>Momentum sudut adalah "jumlah putaran" yang dibawa benda.</p>
     <div class="formula">$$L = I\omega = mvr_\perp$$ $$\tau\,\Delta t = \Delta L$$</div>
     <ul><li>Bila torsi luar nol, $L$ kekal: $I_1\omega_1 = I_2\omega_2$.</li>
@@ -166,4 +173,29 @@ export const RUMUS_SUB: Record<string, string> = {
   'Momentum sudut': 'momentum',
   'Impuls sudut': 'momentum',
   'Kekekalan momentum sudut': 'momentum',
+};
+
+/** Simbol tiap baris tabel rumus (kunci = kolom besaran; kamus src/content/simbol.ts). */
+export const RUMUS_SYMS: Record<string, string[]> = {
+  'Momen gaya (torsi)': ['tau', 'r', 'F', 'theta_rF', 'd_lengan'],
+  'Momen kopel': ['M_kopel', 'F', 'd_lengan'],
+  'Momen inersia partikel': ['I', 'm_i', 'r_i'],
+  'Momen inersia benda tegar': ['I', 'k', 'M', 'R'],
+  'Teorema sumbu sejajar': ['I', 'I_pm', 'M', 'd_sumbu'],
+  'Jari-jari girasi': ['k_g', 'I', 'M'],
+  'Kecepatan sudut': ['omega', 'Dtheta', 'Dt', 'f_putar'],
+  'Percepatan sudut': ['alpha', 'Domega', 'Dt'],
+  'GMBB sudut': ['omega', 'omega0', 'alpha', 't', 'theta_rot'],
+  'Kecepatan linear': ['v', 'omega', 'R'],
+  'Percepatan tangensial': ['a_t', 'alpha', 'R'],
+  'Percepatan sentripetal': ['a_s', 'omega', 'R', 'v'],
+  'Hukum II Newton rotasi': ['Stau', 'I', 'alpha'],
+  'Percepatan menggelinding': ['a', 'g', 'theta_miring', 'k'],
+  'Energi kinetik rotasi': ['EK_rot', 'I', 'omega'],
+  'Energi kinetik menggelinding': ['EK', 'm', 'v', 'k'],
+  'Usaha rotasi': ['W', 'tau', 'Dtheta'],
+  'Daya rotasi': ['P', 'tau', 'omega'],
+  'Momentum sudut': ['L_sudut', 'I', 'omega', 'm', 'v', 'r_perp'],
+  'Impuls sudut': ['tau', 'Dt', 'DL_sudut'],
+  'Kekekalan momentum sudut': ['I1w1', 'I2w2'],
 };

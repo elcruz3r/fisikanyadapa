@@ -240,3 +240,112 @@
     animation: none;
   }
 }
+
+/* ---------- arti simbol (revisi #5 §B1) ---------- */
+.sym {
+  margin-top: 8px;
+}
+.sym-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 12px 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--c, var(--home));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.sym-h .ms {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.sym-chev {
+  transition: rotate 0.2s var(--emph);
+}
+.sym.open .sym-chev {
+  rotate: 180deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sym-h:hover {
+    background: var(--s1);
+  }
+}
+.sym-list {
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  font-size: 14px;
+}
+.sym-it {
+  display: grid;
+  grid-template-columns: minmax(2.6em, max-content) 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.sym-it dt {
+  font-size: 16px;
+  text-align: center;
+  color: var(--con, var(--on));
+}
+.sym-it dd {
+  margin: 0;
+  color: var(--onv);
+}
+.sym-it small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ol);
+}
+.sym-u {
+  white-space: nowrap;
+}
+.sym-i {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 4px;
+  vertical-align: middle;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.sym-i .ms {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+.sym-i[aria-expanded='true'] .ms {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sym-i:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+}
+table.tbl tr.sym-row td {
+  background: var(--s1);
+  font-weight: 400;
+  padding: 10px 16px 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sym-chev {
+    transition: none;
+  }
+}
+@media print {
+  .sym-h,
+  .sym-i {
+    display: none;
+  }
+}

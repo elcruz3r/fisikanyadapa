@@ -1,6 +1,6 @@
 import type { TopicContent } from '../types';
 import { MIRIP } from './mirip';
-import { INTRO, KONSEP, KONSEP_NOTE, RUMUS, RUMUS_SUB, SUBS } from './konsep';
+import { INTRO, KONSEP, KONSEP_NOTE, RUMUS, RUMUS_SUB, RUMUS_SYMS, SUBS } from './konsep';
 import { SOAL as tegangan } from './soal/tegangan';
 import { SOAL as kurva } from './soal/kurva';
 import { SOAL as hooke } from './soal/hooke';
@@ -19,6 +19,7 @@ export const content: TopicContent = {
   konsep: KONSEP,
   rumus: RUMUS,
   rumusSub: RUMUS_SUB,
+  rumusSyms: RUMUS_SYMS,
   mirip: MIRIP,
   examples: [...tegangan, ...kurva, ...hooke, ...susunan, ...khusus, ...energi, ...getaran, ...pengayaan, ...konteks],
 };

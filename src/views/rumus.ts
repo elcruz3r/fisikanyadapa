@@ -10,8 +10,9 @@ import { icon } from '../core/icons';
 import { rt } from '../core/tex';
 import { href } from '../router';
 import { pageHero } from './pagehero';
+import { symBtn, wireSym } from './simbol';
 
-const LOAD: Record<TopicId, () => Promise<{ RUMUS: RumusRow[] }>> = {
+const LOAD: Record<TopicId, () => Promise<{ RUMUS: RumusRow[]; RUMUS_SYMS: Record<string, string[]> }>> = {
   rotasi: () => import('../content/rotasi/konsep'),
   keseimbangan: () => import('../content/keseimbangan/konsep'),
   elastisitas: () => import('../content/elastisitas/konsep'),
@@ -30,7 +31,12 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 
 export async function render(el: HTMLElement): Promise<void> {
   el.innerHTML = `<p class="empty">${icon('autorenew', { cls: 'spin' })}<br>Memuat rumus…</p>`;
-  const data = await Promise.all(TOPICS.map(async (t) => ({ t, rows: (await LOAD[t.id]()).RUMUS })));
+  const data = await Promise.all(
+    TOPICS.map(async (t) => {
+      const m = await LOAD[t.id]();
+      return { t, rows: m.RUMUS, syms: m.RUMUS_SYMS };
+    }),
+  );
   const total = data.reduce((n, d) => n + d.rows.length, 0);
 
   el.innerHTML = `
@@ -58,13 +64,13 @@ export async function render(el: HTMLElement): Promise<void> {
     </section>
     ${data
       .map(
-        ({ t, rows }) => `<section class="sec rm-sec t-${t.key}" data-topic="${t.id}">
+        ({ t, rows, syms }) => `<section class="sec rm-sec t-${t.key}" data-topic="${t.id}">
         <div class="sec-h"><div><div class="eyebrow">Materi ${t.no}</div><h2>${esc(t.name)}</h2></div><p class="no-print"><a href="${href(t.id, 'rumus')}">${icon('arrow_forward')}Buka di halaman materi</a></p></div>
         <div class="tbl-wrap"><table class="tbl rm-tbl"><caption class="sr-only">Rumus ${esc(t.name)}</caption><thead><tr><th scope="col">Besaran</th><th scope="col">Simbol</th><th scope="col">Rumus</th><th scope="col">Satuan SI</th><th scope="col">Dimensi</th></tr></thead><tbody>${rows
           .map(
             (r) =>
               `<tr data-q="${esc(norm(plainOf(r[0] + ' ' + r[1] + ' ' + r[2])))}">${r
-                .map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}</th>` : `<td>${rt(x)}</td>`))
+                .map((x, i) => (i === 0 ? `<th scope="row">${rt(x)}${symBtn(x, syms[x])}</th>` : `<td>${rt(x)}</td>`))
                 .join('')}</tr>`,
           )
           .join('')}</tbody></table></div>
@@ -85,10 +91,14 @@ export async function render(el: HTMLElement): Promise<void> {
       const vis = on.has(sec.dataset.topic!);
       sec.hidden = !vis;
       let n = 0;
-      for (const tr of $$<HTMLElement>('tbody tr', sec)) {
+      for (const tr of $$<HTMLElement>('tbody tr[data-q]', sec)) {
         const ok = words.every((w) => tr.dataset.q!.includes(w));
         tr.hidden = !ok;
         if (ok) n++;
+        // baris arti simbol ikut barisnya
+        const sr = tr.nextElementSibling as HTMLElement | null;
+        if (sr?.classList.contains('sym-row'))
+          sr.hidden = !ok || tr.querySelector('.sym-i')?.getAttribute('aria-expanded') !== 'true';
       }
       $('.tbl-wrap', sec)!.hidden = n === 0;
       $('.rm-none', sec)!.hidden = n > 0;
@@ -96,6 +106,7 @@ export async function render(el: HTMLElement): Promise<void> {
     }
     $('#rm-count', el)!.textContent = words.length ? `${shown} rumus cocok` : '';
   };
+  wireSym(el, (b) => b.closest<HTMLElement>('.rm-sec')?.dataset.topic as TopicId | undefined);
   q.addEventListener('input', apply);
   $('#rm-topics', el)!.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-topic]');

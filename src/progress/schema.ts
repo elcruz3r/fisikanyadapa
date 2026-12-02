@@ -9,10 +9,11 @@
  * Riwayat versi:
  *   1  bentuk awal (Fase 5B)
  *   2  ui.open: subtopik yang terbuka di accordion tab Materi, per materi (revisi UI #1)
+ *   3  ui.sym: panel "Arti simbol" di bawah kotak rumus terbuka/tertutup (revisi #5)
  * Migrasi berjalan di normalize(): data versi lama dilengkapi nilai bawaan medan baru.
  */
 
-export const VERSION = 2;
+export const VERSION = 3;
 
 /** Batas ukuran (target total < 200 KB). */
 export const LIMITS = { quizHistory: 30, days: 400, flags: 500, ids: 3000 } as const;
@@ -58,6 +59,8 @@ export interface UiState {
   acak: Record<string, Record<string, unknown>>;
   /** Item accordion subtopik yang terbuka per materi (v2). */
   open: Record<string, string[]>;
+  /** Panel "Arti simbol" di bawah kotak rumus dibuka (v3; bawaan tertutup). */
+  sym: boolean;
   /** Tempat terakhir dibuka (hash), untuk tombol "Lanjutkan". */
   last?: string;
 }
@@ -84,7 +87,7 @@ export const emptyProgress = (): ProgressData => ({
   flags: {},
   quizHistory: [],
   best: {},
-  ui: { tab: {}, lab: {}, bank: {}, acak: {}, open: {} },
+  ui: { tab: {}, lab: {}, bank: {}, acak: {}, open: {}, sym: false },
   days: [],
 });
 
@@ -158,6 +161,8 @@ export function normalize(raw: unknown): ProgressData | null {
       acak: recordOf(ui.acak, (f) => (isObj(f) ? f : null)),
       // v1 → v2: medan belum ada → {}
       open: recordOf(ui.open, (o) => (Array.isArray(o) ? [...new Set(strArr(o))].slice(0, 40) : null)),
+      // v2 → v3: medan belum ada → tertutup
+      sym: ui.sym === true,
       ...(typeof ui.last === 'string' ? { last: ui.last } : {}),
     },
     days: [...new Set(strArr(raw.days).filter((s) => DAY.test(s)))].sort(),

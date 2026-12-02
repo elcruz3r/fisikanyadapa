@@ -17,6 +17,7 @@ import { progress } from '../progress';
 import { studied } from '../store';
 import { href } from '../router';
 import { pembahasanHtml } from './pembahasan';
+import { legendKeys } from './simbol';
 import { dropdown, type DdOption } from './dropdown';
 import { answerUi, lockAnswer, readResponse, wireAnswer } from './answer';
 
@@ -85,8 +86,13 @@ function headHtml(ex: Example, no: number, subName: string, done: boolean, item:
   </article>`;
 }
 
-function bodyHtml(ex: Example, fbdReveal: boolean): string {
-  return pembahasanHtml(ex, fbdReveal ? 'reveal' : undefined);
+function bodyHtml(ex: Example, fbdReveal: boolean, c: TopicContent): string {
+  // kandidat legenda: simbol eksplisit (syms) konsep & rumus subtopik soal ini
+  const cand = [
+    ...c.konsep.filter((k) => k.sub === ex.sub).flatMap((k) => k.syms ?? []),
+    ...c.rumus.filter((r) => c.rumusSub[r[0]] === ex.sub).flatMap((r) => c.rumusSyms[r[0]] ?? []),
+  ];
+  return pembahasanHtml(ex, fbdReveal ? 'reveal' : undefined, { keys: legendKeys(ex, cand, c.topic), topic: c.topic });
 }
 
 /* ---------- pengendali bank ---------- */
@@ -403,7 +409,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     const ex = byId.get(card.dataset.id!)!;
     fill(card);
     const body = $('.ex-body', card)!;
-    if (on && !body.innerHTML) body.innerHTML = bodyHtml(ex, !!ex.hideFbd) + moreHtml(ex, links);
+    if (on && !body.innerHTML) body.innerHTML = bodyHtml(ex, !!ex.hideFbd, content) + moreHtml(ex, links);
     card.classList.toggle('open', on);
     const btn = $('[data-act="open"]', card)!;
     btn.setAttribute('aria-expanded', String(on));
