@@ -1,0 +1,216 @@
+/*
+ * Liquid Glass (src/core/glass.ts). HANYA untuk lapisan kontrol mengambang: top bar,
+ * bottom bar, tombol bulat, menu, sheet, toast, kontrol lab. Konten tetap kartu tonal M3,
+ * dan kaca tidak ditumpuk di atas kaca.
+ *
+ * Lapisan dari belakang ke depan:
+ *   1. backdrop-filter: blur + saturate + brightness; di Chromium (.lg-refract) ditambah
+ *      filter SVG feDisplacementMap sehingga tepi kaca membiaskan latar
+ *   2. tint: --surf sebanyak --lg-a (+ sedikit --c). Pekat (--lg-a-thick) untuk menu/sheet
+ *      (.lg-thick) atau otomatis (.lg-dense) bila kontras teks di atas latar < 4,5
+ *   3. ::before: rim specular 1 px tak rata (terang kiri-atas, pudar ke bawah)
+ *   4. ::after: kilap saat ditekan / mengikuti pointer
+ *   5. isi (tetap tajam)
+ *
+ * Kelas: .glass (material), .lg-thick, .lg-cap (kapsul), .lg-circle (tombol bulat),
+ * .lg-accent (lingkaran aksen --c), .lg-btn (tekan = membesar + terang),
+ * .lg-item (item di dalam kapsul; sorotan kapsul saat disentuh).
+ * Preferensi di <html> (glass.ts): .lg-solid, .lg-still, .lg-hc, .lg-refract.
+ * File ini dimuat sebelum components.css supaya komponen boleh menimpa posisi/ukuran.
+ */
+:root {
+  --lg-blur: blur(12px) saturate(180%) brightness(1.05);
+  /* diganti easing pegas linear(...) oleh glass.ts bila didukung */
+  --lg-ease-press: var(--spring);
+  --lg-d-press: 0.45s;
+  --lg-ease-lens: var(--spring);
+  --lg-d-lens: 0.5s;
+  --lg-ease-morph: var(--spring);
+  --lg-d-morph: 0.5s;
+}
+
+:where(.glass) {
+  position: relative;
+}
+.glass {
+  --lg-alpha: var(--lg-a);
+  --lg-tint: color-mix(in srgb, var(--c, var(--home)) var(--lg-c), var(--surf));
+  --glass-bg: color-mix(in srgb, var(--lg-tint) var(--lg-alpha), transparent);
+  isolation: isolate;
+  color: var(--on);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border: 0;
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 0.5px var(--lg-line),
+    inset 0 1px 1px -0.5px var(--lg-hi);
+  transition:
+    background-color 0.35s var(--emph),
+    transform var(--lg-d-press) var(--lg-ease-press);
+}
+.lg-refract .glass[data-lg-refract] {
+  backdrop-filter: var(--lg-blur) var(--lg-refract);
+}
+.glass.lg-thick,
+.glass.lg-dense {
+  --lg-alpha: var(--lg-a-thick);
+}
+
+/* rim specular: gradien yang dipotong mask menjadi garis tepi selebar --lg-rim-w */
+.glass::before,
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glass::before {
+  z-index: 1;
+  padding: var(--lg-rim-w, 1px);
+  background:
+    radial-gradient(farthest-corner at var(--lg-x, 18%) var(--lg-y, 0%), var(--lg-rim), transparent 55%),
+    linear-gradient(160deg, var(--lg-rim), transparent 34%, transparent 72%, var(--lg-rim-lo));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* kilap: menyala saat ditekan, samar saat kursor di atasnya */
+.glass::after {
+  z-index: -1;
+  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 35%), var(--lg-glow), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.3s var(--emph);
+}
+
+/* bentuk: kapsul penuh untuk bar/tombol, concentric corners untuk isi */
+.lg-cap {
+  border-radius: 999px;
+}
+.lg-circle {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  font: inherit;
+}
+.lg-accent {
+  --lg-tint: var(--c, var(--home));
+  --lg-alpha: 100%;
+  color: var(--bg);
+}
+
+/* tekan: kaca membesar & menjadi terang, lalu kembali dengan pegas (bukan mengecil) */
+.lg-btn {
+  transition:
+    background-color 0.35s var(--emph),
+    transform var(--lg-d-press) var(--lg-ease-press);
+}
+.lg-btn.lg-press {
+  transform: scale(1.1);
+}
+.glass.lg-press::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass.lg-btn:hover::after {
+    opacity: 0.45;
+  }
+}
+
+/* item di dalam kapsul kaca: sorotan kapsul (bukan kotak) yang tumbuh saat disentuh */
+.lg-item {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lg-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--lg-hl);
+  box-shadow:
+    inset 0 1px 0 var(--lg-hi),
+    0 0 0 0.5px var(--lg-rim-lo),
+    0 2px 8px rgb(0 0 0 / 0.1);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.25s var(--emph),
+    transform var(--lg-d-press) var(--lg-ease-press);
+  pointer-events: none;
+}
+.lg-item.lg-press::before {
+  opacity: 1;
+  transform: scale(1.1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lg-item:hover::before {
+    opacity: 0.55;
+    transform: none;
+  }
+}
+
+/* ---------- preferensi & fallback ---------- */
+/* reduced-transparency / tanpa backdrop-filter: padat --s3 (surface-container-high), rim sama */
+.lg-solid .glass {
+  --lg-tint: var(--s3);
+  --lg-alpha: 100%;
+  --lg-blur: none;
+}
+.lg-solid .glass.lg-accent {
+  --lg-tint: var(--c, var(--home));
+}
+/* tanpa JS (glass.ts belum jalan): ikuti media query langsung */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not(.lg-on) .glass:not(.lg-accent) {
+    --lg-tint: var(--s3);
+    --lg-alpha: 100%;
+    --lg-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:not(.lg-on) .glass:not(.lg-accent) {
+    --lg-tint: var(--s3);
+    --lg-alpha: 100%;
+  }
+}
+/* kontras tinggi: tint pekat, rim lebih tebal dan bergaris */
+.lg-hc .glass {
+  --lg-alpha: var(--lg-a-thick);
+  --lg-rim-w: 2px;
+  --lg-line: var(--ol);
+}
+.lg-hc .glass.lg-accent {
+  --lg-alpha: 100%;
+}
+/* reduced-motion: tanpa scale/stretch; cukup kilap & fade */
+.lg-still .lg-btn.lg-press,
+.lg-still .lg-item.lg-press::before,
+.lg-still .lg-item::before {
+  transform: none;
+}
+@media print {
+  .glass {
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .glass::before,
+  .glass::after {
+    display: none;
+  }
+}

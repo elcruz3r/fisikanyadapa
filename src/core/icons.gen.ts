@@ -61,6 +61,10 @@ import i_dark_mode from '@material-symbols/svg-400/rounded/dark_mode.svg?raw';
 import i_dark_modeF from '@material-symbols/svg-400/rounded/dark_mode-fill.svg?raw';
 import i_light_mode from '@material-symbols/svg-400/rounded/light_mode.svg?raw';
 import i_light_modeF from '@material-symbols/svg-400/rounded/light_mode-fill.svg?raw';
+import i_brightness_auto from '@material-symbols/svg-400/rounded/brightness_auto.svg?raw';
+import i_brightness_autoF from '@material-symbols/svg-400/rounded/brightness_auto-fill.svg?raw';
+import i_more_horiz from '@material-symbols/svg-400/rounded/more_horiz.svg?raw';
+import i_more_horizF from '@material-symbols/svg-400/rounded/more_horiz-fill.svg?raw';
 import i_search from '@material-symbols/svg-400/rounded/search.svg?raw';
 import i_searchF from '@material-symbols/svg-400/rounded/search-fill.svg?raw';
 import i_close from '@material-symbols/svg-400/rounded/close.svg?raw';
@@ -246,6 +250,8 @@ export const ICON_SVG = {
   linear_scale: [i_linear_scale, i_linear_scaleF],
   dark_mode: [i_dark_mode, i_dark_modeF],
   light_mode: [i_light_mode, i_light_modeF],
+  brightness_auto: [i_brightness_auto, i_brightness_autoF],
+  more_horiz: [i_more_horiz, i_more_horizF],
   search: [i_search, i_searchF],
   close: [i_close, i_closeF],
   add: [i_add, i_addF],

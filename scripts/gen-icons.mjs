@@ -38,6 +38,8 @@ const ICONS = [
   // tema & umum
   'dark_mode',
   'light_mode',
+  'brightness_auto',
+  'more_horiz',
   'search',
   'close',
   'add',

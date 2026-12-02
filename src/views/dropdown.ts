@@ -115,7 +115,7 @@ export function dropdown(o: DropdownOpts): Dropdown {
       document.body.append(scrim);
     }
     menu = document.createElement('div');
-    menu.className = `dd-menu glass${sheet ? ' sheet' : ''}`;
+    menu.className = `dd-menu glass lg-thick${sheet ? ' sheet' : ''}`;
     menu.innerHTML = `${sheet ? `<div class="dd-sh"><span class="dd-grip" aria-hidden="true"></span><b id="${o.id}-ttl">${esc(o.label)}</b></div>` : ''}<ul role="listbox" id="${o.id}-list" tabindex="-1" aria-labelledby="${sheet ? `${o.id}-ttl` : o.id}">${listHtml()}</ul>`;
     document.body.append(menu);
     const ul = list()!;

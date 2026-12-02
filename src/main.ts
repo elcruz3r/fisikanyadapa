@@ -5,10 +5,12 @@ import '@fontsource/roboto-mono/700.css';
 import 'katex/dist/katex.min.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/glass.css';
 import './styles/components.css';
 import './styles/math.css';
 
 import { $, runCleanup, toast } from './core/dom';
+import { initGlass, recheckGlass } from './core/glass';
 import { progress } from './progress';
 import { topicById } from './content/topics';
 import { currentPath, parseHash } from './router';
@@ -54,6 +56,7 @@ async function route(): Promise<void> {
   el.classList.add('view');
   // Halaman materi dengan tautan dalam (soal, lab, kuis) mengatur scroll sendiri.
   if (!scrolled) window.scrollTo({ top: 0 });
+  recheckGlass();
   // Fokus ke wadah halaman (pembaca layar), kecuali halaman sudah memfokuskan elemennya sendiri.
   if (!first && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
   first = false;
@@ -71,6 +74,7 @@ function rememberPlace(hash: string): void {
 
 const app = $('#app');
 if (app) {
+  initGlass();
   mountShell(app);
   window.addEventListener('hashchange', (e) => {
     rememberPlace(new URL(e.oldURL).hash);

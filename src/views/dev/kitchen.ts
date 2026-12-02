@@ -15,6 +15,7 @@ import { SHAPES, shapeSVG, type ShapeName } from '../../core/shapes';
 import { rt, tex, texBlock } from '../../core/tex';
 import { bindSeg, bindSliders, ctrlCard, readRow, secHead, seg, slider, toggle } from '../../core/ui';
 import { fmt, fmtTex, qtyTex } from '../../core/units';
+import { bindGlass, glassSection } from './kaca';
 
 const PALETTES: [string, string][] = [
   ['t-home', 'Beranda · indigo'],
@@ -262,17 +263,19 @@ export function render(el: HTMLElement): void {
       <p class="sub">Semua token, komponen, rumus, diagram, grafik, dan simulasi. Cek di mode terang dan gelap, di lebar HP dan desktop.</p>
       <div class="row">
         <button class="btn fill" id="ks-toast">${icon('celebration')}Tampilkan toast</button>
-        <a class="btn tonal" href="#ks-scene">${icon('architecture')}Lompat ke diagram</a>
+        <a class="btn tonal" href="#ks-scene" data-jump>${icon('architecture')}Lompat ke diagram</a>
       </div>
     </div>
     <div class="hero-art">${shapeSVG('cookie12')}</div>
   </section>
 
   <nav class="jump" aria-label="Bagian kitchen sink">
-    <a href="#ks-warna">${icon('category')}Warna</a><a href="#ks-komp">${icon('tune')}Komponen</a>
-    <a href="#ks-rumus">${icon('function')}Rumus</a><a href="#ks-scene">${icon('architecture')}Diagram</a>
-    <a href="#ks-plot">${icon('show_chart')}Grafik</a><a href="#ks-sim">${icon('science')}Simulasi</a>
+    <a href="#ks-kaca" data-jump>${icon('layers')}Kaca</a><a href="#ks-warna" data-jump>${icon('category')}Warna</a><a href="#ks-komp" data-jump>${icon('tune')}Komponen</a>
+    <a href="#ks-rumus" data-jump>${icon('function')}Rumus</a><a href="#ks-scene" data-jump>${icon('architecture')}Diagram</a>
+    <a href="#ks-plot" data-jump>${icon('show_chart')}Grafik</a><a href="#ks-sim" data-jump>${icon('science')}Simulasi</a>
   </nav>
+
+  ${glassSection()}
 
   <section class="sec" id="ks-warna">
     ${secHead('Token', 'Palet materi', 'Setiap materi memakai --c (aksen), --cc (container), --con (teks di atas container). Kontras diuji otomatis.')}
@@ -399,6 +402,13 @@ export function render(el: HTMLElement): void {
     <div class="card" style="display:flex;flex-wrap:wrap;gap:14px">${ICON_NAMES.map((n) => `<span title="${n}">${icon(n)}</span>`).join('')}</div>
   </section>`;
 
+  bindGlass(el);
+  el.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]');
+    if (!a) return;
+    e.preventDefault();
+    $(a.getAttribute('href')!, el)?.scrollIntoView({ block: 'start' });
+  });
   $('#ks-toast')!.addEventListener('click', () => toast('Toast muncul dengan animasi spring.'));
   $('#ks-chips')!.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('.chip');
