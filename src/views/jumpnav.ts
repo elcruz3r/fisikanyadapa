@@ -1,44 +1,12 @@
 /**
- * Pulau 2 top bar: link bagian (revisi UI #3 §4/§6).
- * - markDot(): penanda scroll-spy berupa titik/garis aksen yang meluncur ke link aktif
- *   (bukan lensa; lensa hanya untuk pilihan Materi | Latihan).
+ * Pulau 2 top bar: link bagian (revisi UI #3 §6). Penanda scroll-spy = lensa kaca
+ * (lens.ts, revisi #4 §3b), dipasang di topic.ts.
  * - swapJump(): ganti set link Materi ↔ Latihan dengan transisi lebar kapsul (FLIP lebar):
  *   link lama memudar + geser 6 px + blur 4 px, link baru masuk dari arah tujuan bertahap
  *   20–30 ms; pointer mati selama transisi; lebar akhir = lebar alami (tanpa loncat 1 px).
  *   Reduced-motion: cross-fade 120 ms.
  */
 import { glassState, spring, SPRINGS } from '../core/glass';
-
-const DOT = 14;
-
-function dotOf(nav: HTMLElement): HTMLElement {
-  let d = nav.querySelector<HTMLElement>(':scope > .jump-dot');
-  if (!d) {
-    d = document.createElement('span');
-    d.className = 'jump-dot';
-    d.setAttribute('aria-hidden', 'true');
-    nav.append(d);
-  }
-  return d;
-}
-
-/** Letakkan titik di bawah link `a` (null = sembunyikan). */
-export function markDot(nav: HTMLElement, a: HTMLElement | null): void {
-  const d = dotOf(nav);
-  if (!a || !a.offsetWidth) {
-    d.classList.remove('on');
-    return;
-  }
-  const x = a.offsetLeft + a.offsetWidth / 2 - DOT / 2;
-  const first = !d.classList.contains('on');
-  if (first) {
-    // muncul di tempat (tanpa meluncur dari posisi lama)
-    d.style.transition = 'opacity 0.2s';
-    requestAnimationFrame(() => (d.style.transition = ''));
-  }
-  d.style.transform = `translateX(${x}px)`;
-  d.classList.add('on');
-}
 
 const running = new WeakMap<HTMLElement, () => void>();
 

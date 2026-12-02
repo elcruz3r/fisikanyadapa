@@ -3417,36 +3417,31 @@ ol.qz-review li.no > .ms {
   top: 2px;
 }
 .appbar .jump a {
-  min-height: 34px;
+  /* desktop: pulau 2 setinggi 40 px (pulau 1: 48 px) */
+  min-height: 36px;
   padding: 0 11px;
   gap: 5px;
-  font-size: 13.5px;
+  font-size: 13px;
   border-radius: 999px;
   transition: color 0.3s var(--emph);
 }
 .appbar .jump .ms {
   font-size: 18px;
 }
-/* penanda scroll-spy: teks aksen + titik yang meluncur (bukan lensa) */
+/* penanda scroll-spy = lensa kaca (revisi #4 §3b); pembeda dari pulau 1 hanya ukuran &
+   tint: lensa lebih tipis (aksen ±22 %) */
+.appbar .jump a {
+  position: relative;
+  z-index: 1;
+}
 .appbar .jump a[aria-current] {
   color: var(--c, var(--on));
 }
-.jump-dot {
-  position: absolute;
-  left: 0;
-  bottom: 3px;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--c, var(--on));
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform var(--lg-d-lens) var(--lg-ease-lens),
-    opacity 0.2s var(--emph);
+.appbar .jump > .lg-lens:not(.lg-drag) {
+  background: color-mix(in srgb, var(--c, var(--home)) 22%, transparent);
 }
-.jump-dot.on {
-  opacity: 1;
+.lg-solid .appbar .jump > .lg-lens:not(.lg-drag) {
+  background: var(--cc, var(--homec));
 }
 @media (hover: hover) and (pointer: fine) {
   .appbar .jump a:hover {
@@ -3576,6 +3571,10 @@ body.t-cari #searchBtn {
   .appbar .jump {
     width: 100%;
     height: 100%;
+  }
+  /* hanya baris yang meluber yang menjadi wadah gulir (memotong); selain itu overflow
+     visible supaya lensa terangkat tidak terpotong (§3c) */
+  .appbar .jump.more {
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
@@ -3640,7 +3639,6 @@ body.t-cari #searchBtn {
     padding: 0 10px;
     gap: 0;
   }
-  .appbar.mini .jump-dot,
   .appbar.mini .jump a > .jl {
     display: none;
   }

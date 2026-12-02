@@ -26,7 +26,7 @@ import { mountBank, type BankController } from './bank';
 import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
 import { holdChrome, syncChrome } from './shell';
-import { markDot, swapJump } from './jumpnav';
+import { swapJump } from './jumpnav';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -169,9 +169,19 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       <a href="#tp-acak" data-jump aria-label="Acak">${icon('shuffle')}<span class="jl">Acak</span></a>
       <a href="#tp-kuis" data-jump aria-label="Kuis">${icon('quiz')}<span class="jl">Kuis</span></a>
     </nav>`;
-  // pulau 1: lensa geser di segmented (bisa diseret). Pulau 2 (link bagian) tanpa lensa:
-  // scroll-spy = teks aksen + titik yang meluncur (jumpnav.ts)
+  // pulau 1: lensa geser di segmented. Pulau 2 (link bagian, revisi #4 §3b): kaca + lensa
+  // yang sama, digerakkan scroll-spy (aria-current); ketuk/seret lensa = lompat ke bagian
   const lenses = [
+    ...$$<HTMLElement>('.jump[data-for]', bar).map((nav) =>
+      lens(nav, {
+        items: 'a[data-jump]',
+        active: (l) => l.find((a) => a.hasAttribute('aria-current')) ?? null,
+        drag: () => true,
+        pick: (a) => scrollToSel(a.getAttribute('href')!),
+        attrs: ['aria-current', 'hidden'],
+        lean: true,
+      }),
+    ),
     lens($('.tp-tabs', bar)!, {
       items: '[role=tab]',
       active: (l) => l.find((b) => b.getAttribute('aria-selected') === 'true') ?? null,
@@ -291,8 +301,34 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       if (a === cur) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
-    markDot(nav, cur);
   };
+  /**
+   * Lompatan gulir sedang berjalan: lensa langsung ke link tujuan, scroll-spy diabaikan
+   * sampai gulir selesai (tanpa bolak-balik melewati bagian di antaranya), lalu dihitung ulang.
+   */
+  let spyHold = 0;
+  let holdT = 0;
+  const releaseSpy = () => {
+    if (!spyHold) return;
+    spyHold = 0;
+    clearTimeout(holdT);
+    removeEventListener('scrollend', releaseSpy);
+    watchSpy();
+  };
+  const holdSpy = (sel: string) => {
+    const nav = navOf(tab);
+    const a = nav && linksOf(nav).find((x) => x.getAttribute('href') === sel);
+    if (!nav || !a) return;
+    setCur(nav, a);
+    spyHold = 1;
+    clearTimeout(holdT);
+    holdT = window.setTimeout(releaseSpy, 1200);
+    addEventListener('scrollend', releaseSpy, { once: true });
+  };
+  onCleanup(() => {
+    clearTimeout(holdT);
+    removeEventListener('scrollend', releaseSpy);
+  });
   const linkFor = new Map<Element, HTMLAnchorElement>();
   let io: IntersectionObserver | null = null;
   const watchSpy = () => {
@@ -303,7 +339,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     io = new IntersectionObserver(
       (ents) => {
         const nav = navOf(tab);
-        if (!nav) return;
+        if (!nav || spyHold) return;
         for (const e of ents) {
           const a = linkFor.get(e.target);
           if (!a || !nav.contains(a)) continue;
@@ -327,6 +363,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   };
   let atEnd = false;
   const spyEnd = () => {
+    if (spyHold) return;
     const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
     if (end === atEnd) return;
     atEnd = end;
@@ -348,26 +385,27 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       spyEnd();
     });
   };
-  // pita mengikuti tinggi top bar (normal ↔ ringkas) & ukuran jendela; titik mengikuti
-  // ukuran link (ringkas = ikon saja)
+  // pita mengikuti tinggi top bar (normal ↔ ringkas) & ukuran jendela
   const respy = () => requestAnimationFrame(watchSpy);
   document.addEventListener('lg:bar', respy);
   window.addEventListener('resize', respy, { passive: true });
-  const dotRo =
+  const moreRo =
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver((ents) => {
           for (const e of ents) {
             const nav = e.target as HTMLElement;
-            markDot(nav, nav.querySelector<HTMLElement>('a[aria-current]'));
-            // HP mode besar: link yang tidak muat digulir mendatar, tepi kanan memudar
-            nav.classList.toggle('more', nav.scrollWidth > nav.clientWidth + 1);
+            // HP mode besar: link yang tidak muat digulir mendatar, tepi kanan memudar;
+            // gulir cepat = gulir baris, tahan dulu = seret lensa (gesture.ts)
+            const more = nav.scrollWidth > nav.clientWidth + 1;
+            nav.classList.toggle('more', more);
+            nav.classList.toggle('lg-scroll-x', more);
           }
         })
       : null;
-  $$<HTMLElement>('.jump[data-for]', bar).forEach((n) => dotRo?.observe(n));
+  $$<HTMLElement>('.jump[data-for]', bar).forEach((n) => moreRo?.observe(n));
   onCleanup(() => {
     io?.disconnect();
-    dotRo?.disconnect();
+    moreRo?.disconnect();
     document.removeEventListener('lg:bar', respy);
     window.removeEventListener('resize', respy);
   });
@@ -522,6 +560,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   /* ---------- navigasi di dalam halaman ---------- */
   const scrollToSel = (sel: string) => {
     holdChrome();
+    holdSpy(sel);
     $(sel, el)?.scrollIntoView({ block: 'start' });
   };
   const showKonsep = (sub: string) => {
