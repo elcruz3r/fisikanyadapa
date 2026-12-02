@@ -27,6 +27,24 @@ export const GENS: Generator[] = [
       value: y,
       unit: 'm',
       explain: r`Saat mulai bergeser $F = \mu_s mg$. Torsi terhadap tepi depan alas: $F\,y \le mg\dfrac{b}{2} \Rightarrow y_\text{maks} = \dfrac{b}{2\mu_s} = \dfrac{${n(b)}}{2(${n(mu)})} = ${n(y, 3)}\un{m}$. Massa tidak berpengaruh.`,
+      solution: {
+        known: [
+          [r`Lebar alas $b$`, r`$${n(b * 100)}\un{cm} = ${n(b)}\un{m}$`],
+          [r`Tinggi lemari`, r`$${n(h)}\un{m}$`],
+          [r`Massa`, r`$${m}\un{kg}$`],
+          [r`$\mu_s$`, r`$${n(mu)}$`],
+        ],
+        asked: [r`Tinggi titik dorong maksimum $y_\text{maks}$`],
+        steps: [
+          r`Lemari mulai bergeser saat dorongan sama dengan gesekan statis maksimum: $F = \mu_s mg$.`,
+          r`Bila didorong terlalu tinggi, lemari berputar terhadap tepi depan alasnya. Terhadap tepi itu, dorongan berlengan $y$ dan berat berlengan $\tfrac{b}{2}$ (gaya normal dan gesekan bekerja di tepi itu).`,
+          r`Tidak terguling bila $F\,y \le mg\tfrac{b}{2}$: $\mu_s mg\,y \le mg\tfrac{b}{2} \Rightarrow y_\text{maks} = \dfrac{b}{2\mu_s}$`,
+          r`$y_\text{maks} = \dfrac{${n(b)}\un{m}}{2(${n(mu)})} = ${n(y, 3)}\un{m}$`,
+        ],
+        answer: r`$y_\text{maks} = ${n(y, 3)}\un{m}$`,
+        quick: r`$y_\text{maks} = ${n(y, 3)}\un{m}$ lebih rendah dari tinggi lemari ($${n(h)}\un{m}$), jadi dorongan di atas titik ini akan menggulingkan lemari ✓. Massa saling coret.`,
+        mistakes: r`Memakai lebar penuh $b$ sebagai lengan berat (seharusnya $\tfrac{b}{2}$), atau lupa mengubah cm ke m.`,
+      },
       params: { b, mu, m },
     };
   }),
@@ -48,11 +66,11 @@ export const GENS: Generator[] = [
       q: r`Kotak homogen dengan lebar alas $${b}\un{cm}$ dan tinggi $${h}\un{cm}$ diletakkan di papan dengan $\mu_s = ${n(mu)}$. Papan dimiringkan perlahan. Tentukan benar atau salah.`,
       stmts: [
         r`Kotak terguling sebelum sempat tergelincir.`,
-        r`Kotak mulai terguling saat $\tan\theta = ${n(X, 3)}$.`,
+        r`Seandainya papan cukup kasar sehingga kotak tidak tergelincir, kotak mulai terguling saat $\tan\theta = ${n(X, 3)}$.`,
         r`Bila massa kotak dijadikan dua kali lipat, sudut saat kotak mulai tergelincir tidak berubah.`,
       ],
       ans: [tipFirst, right, true],
-      explain: r`Terguling saat garis kerja berat melewati tepi alas: $\tan\theta_\text{guling} = \dfrac{b}{h} = ${n(b / h, 3)}$. Tergelincir saat $\tan\theta = \mu_s = ${n(mu)}$. ${tipFirst ? 'Karena $b/h < \\mu_s$, kotak terguling lebih dulu.' : 'Karena $\\mu_s < b/h$, kotak tergelincir lebih dulu.'} Kedua syarat tidak bergantung massa.`,
+      explain: r`(1) Kotak terguling saat garis kerja berat melewati tepi bawah alas, yaitu saat $\tan\theta_\text{guling} = \dfrac{b}{h} = ${n(b / h, 3)}$; kotak tergelincir saat $\tan\theta = \mu_s = ${n(mu)}$. ${tipFirst ? r`Karena $b/h < \mu_s$, sudut guling tercapai lebih dulu, jadi pernyataan 1 benar.` : r`Karena $\mu_s < b/h$, kotak tergelincir lebih dulu, jadi pernyataan 1 salah.`} (2) Syarat terguling memakai $b/h$, bukan $h/b$, jadi pernyataan 2 ${right ? 'benar' : r`salah ($${n(X, 3)}$ adalah nilai $h/b$)`}. (3) Syarat tergelincir $\tan\theta = \mu_s$ tidak memuat massa (berat saling coret), jadi pernyataan 3 benar.`,
       params: { b, h, mu, X },
     };
   }),
@@ -67,6 +85,22 @@ export const GENS: Generator[] = [
       value: F,
       unit: 'N',
       explain: r`Torsi terhadap tepi bawah depan: $F\,h = mg\dfrac{b}{2} \Rightarrow F = \dfrac{(${n(m * G)})(${n(b)})}{2(${n(h)})} = ${n(F, 3)}\un{N}$.`,
+      solution: {
+        known: [
+          [r`Massa`, r`$${m}\un{kg}$ → $w = ${n(m * G)}\un{N}$`],
+          [r`Lebar alas $b$`, r`$${n(b)}\un{m}$`],
+          [r`Tinggi $h$`, r`$${n(h)}\un{m}$ (titik dorong di tepi atas)`],
+        ],
+        asked: [r`Gaya dorong minimum $F$ agar peti mulai terguling`],
+        steps: [
+          r`Saat mulai terguling, peti hanya bertumpu pada tepi bawah depannya; gaya normal dan gesekan bekerja di titik itu. Jadikan tepi itu poros.`,
+          r`Lengan dorongan $F$ adalah tinggi peti $h$; lengan berat adalah setengah lebar alas $\tfrac{b}{2}$.`,
+          r`$\Sigma\tau = 0$: $F\,h = mg\tfrac{b}{2} \Rightarrow F = \dfrac{(${n(m * G)}\un{N})(${n(b)}\un{m})}{2(${n(h)}\un{m})} = ${n(F, 3)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F, 3)}\un{N}$`,
+        quick: r`Peti lebih tinggi daripada lebarnya, jadi $F$ lebih kecil dari $\tfrac12 w = ${n((m * G) / 2)}\un{N}$ ✓. Mendorong lebih tinggi memperpanjang lengan sehingga lebih mudah menggulingkan.`,
+        mistakes: r`Memakai lebar penuh $b$ sebagai lengan berat, atau memilih poros di tepi belakang alas.`,
+      },
       params: { m, b, h },
     };
   }),
@@ -84,6 +118,23 @@ export const GENS: Generator[] = [
       q: r`Roda bermassa $${m}\un{kg}$ berjari-jari $${n(R * 100)}\un{cm}$ didorong dengan gaya mendatar pada porosnya untuk menaiki anak tangga setinggi $${n(h * 100)}\un{cm}$. Gaya minimum agar roda mulai terangkat adalah … ($g = 10\mss$)`,
       ...o,
       explain: r`Torsi terhadap tepi anak tangga P: lengan $F$ adalah $R - h = ${n((R - h) * 100)}\un{cm}$, lengan berat adalah $\sqrt{2Rh - h^2} = ${n(d0 * s * 100)}\un{cm}$. $F = \dfrac{w\sqrt{2Rh - h^2}}{R - h} = ${n(F, 3)}\un{N}$.`,
+      solution: {
+        known: [
+          [r`Roda`, r`$${m}\un{kg}$ → $w = ${n(w)}\un{N}$, $R = ${n(R * 100)}\un{cm}$`],
+          [r`Tinggi anak tangga $h$`, r`$${n(h * 100)}\un{cm}$`],
+          [r`Gaya dorong`, r`mendatar, bekerja di poros roda`],
+        ],
+        asked: [r`Gaya minimum $F$ agar roda mulai terangkat`],
+        steps: [
+          r`Saat roda tepat mulai terangkat, gaya normal lantai nol dan roda hanya menyentuh tepi anak tangga P. Jadikan P poros.`,
+          r`Lengan $F$ (mendatar) adalah jarak tegak dari P ke poros roda: $R - h = ${n((R - h) * 100)}\un{cm}$.`,
+          r`Lengan berat adalah jarak mendatar dari P ke poros: $\sqrt{R^2 - (R - h)^2} = \sqrt{2Rh - h^2} = ${n(d0 * s * 100)}\un{cm}$.`,
+          r`$F(R - h) = w\sqrt{2Rh - h^2} \Rightarrow F = \dfrac{(${n(w)}\un{N})(${n(d0 * s * 100)}\un{cm})}{${n((R - h) * 100)}\un{cm}} = ${n(F, 3)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F, 3)}\un{N}$`,
+        quick: r`Satuan cm pada kedua lengan saling coret ✓. Makin tinggi anak tangga (mendekati $R$), makin kecil $R - h$ sehingga gaya yang diperlukan membesar tajam.`,
+        mistakes: r`Memakai $R$ sebagai lengan gaya atau lengan berat. Kedua lengan harus diukur dari tepi anak tangga P, bukan dari titik sentuh di lantai.`,
+      },
       params: { m, R, h },
     };
   }),
@@ -101,7 +152,7 @@ export const GENS: Generator[] = [
       q: r`Empat kotak homogen diletakkan di atas papan yang sangat kasar (tidak ada yang tergelincir), lalu papan dimiringkan perlahan. Urutkan kotak dari yang <b>paling dulu</b> terguling.`,
       items: boxes.map((x, i) => r`Kotak ${names[i]}: alas $${x.b}\un{cm}$, tinggi $${x.h}\un{cm}$`),
       ans,
-      explain: r`Kotak terguling saat $\tan\theta = \dfrac{b}{h}$. Makin kecil $b/h$ (makin ramping), makin kecil sudutnya: ${ans.map((i) => `${names[i]} ($${n(boxes[i].b / boxes[i].h, 3)}$)`).join(' → ')}.`,
+      explain: r`Pada papan miring, kotak terguling saat garis kerja beratnya melewati tepi bawah alas, yaitu saat $\tan\theta = \dfrac{b}{h}$. Papan sangat kasar sehingga tidak ada kotak yang tergelincir lebih dulu. Makin kecil $b/h$ (kotak makin ramping), makin kecil sudut gulingnya, jadi makin dulu terguling. Urutan nilai $b/h$: ${ans.map((i) => `${names[i]} ($${n(boxes[i].b / boxes[i].h, 3)}$)`).join(' → ')}.`,
       params: Object.fromEntries(
         boxes.flatMap((x, i): [string, number][] => [
           [`b${i}`, x.b],
