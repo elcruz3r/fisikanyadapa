@@ -1941,6 +1941,13 @@ table.tbl.compact {
   border-top: 1px solid var(--olv);
   padding-top: 16px;
 }
+/* label "Baca konsep <subtopik>" bisa panjang: boleh membungkus di layar sempit */
+.ak-card .qz-fb .row .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  padding-block: 10px;
+}
 kbd {
   margin-left: 4px;
   padding: 1px 6px;
