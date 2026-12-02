@@ -10,7 +10,7 @@ import { rt } from '../core/tex';
 import { checkAnswer, type Response } from '../quiz/checker';
 import { randomSeed, rng } from '../quiz/rng';
 import { progress } from '../progress';
-import { answerUi, correctText, lockAnswer, readResponse, wireAnswer } from './quizitem';
+import { answerUi, correctText, lockAnswer, readResponse, wireAnswer } from './answer';
 
 export interface QuizOpts {
   /** Kunci skor terbaik (id materi atau 'campuran'). */

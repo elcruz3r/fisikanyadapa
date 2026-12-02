@@ -1,17 +1,18 @@
 /**
- * UI jawaban soal generator (dipakai kuis dan Latihan Acak): input sesuai
- * jenis soal, membaca jawaban, mengunci setelah diperiksa, dan teks jawaban benar.
+ * Komponen jawaban bersama (kuis, Latihan Acak, kartu Bank soal): input sesuai
+ * jenis soal, membaca jawaban, mengunci setelah diperiksa (✓/✗, bukan warna saja),
+ * dan teks jawaban benar.
  */
-import type { GenItem } from '../content/types';
 import { $, $$ } from '../core/dom';
 import { icon } from '../core/icons';
 import { rt } from '../core/tex';
 import { fmtTex } from '../core/units';
 import type { Response } from '../quiz/checker';
+import type { AnswerItem } from '../quiz/exampleItem';
 
 export const LETTER = 'ABCDEFGHIJ';
 
-export function correctText(item: GenItem): string {
+export function correctText(item: AnswerItem): string {
   switch (item.kind) {
     case 'num':
       return rt(`$${fmtTex(item.value, { sig: 3 })}${item.unit ? `\\un{${item.unit}}` : ''}$`);
@@ -23,11 +24,13 @@ export function correctText(item: GenItem): string {
       return item.ans.map((v, i) => `${i + 1}: <b>${v ? 'Benar' : 'Salah'}</b>`).join(' · ');
     case 'order':
       return item.ans.map((i) => rt(item.items[i])).join(' → ');
+    case 'match':
+      return item.ans.map((j, i) => `${i + 1}–<b>${LETTER[j]}</b>`).join(' · ');
   }
 }
 
-/** HTML input jawaban; `inId` = id input angka (unik per halaman). */
-export function answerUi(item: GenItem, inId: string): string {
+/** HTML input jawaban; `inId` = awalan id unik per halaman. */
+export function answerUi(item: AnswerItem, inId: string): string {
   switch (item.kind) {
     case 'num':
       return `<div class="ansrow"><label for="${inId}">Jawaban</label><input class="num" id="${inId}" inputmode="decimal" autocomplete="off" placeholder="mis. 2,5">${item.unit ? `<span>${rt(`$\\un{${item.unit}}$`)}</span>` : ''}</div><p class="hint">${icon('info')}Koma atau titik desimal, pecahan (3/4), atau notasi ilmiah (2,5×10^5). Toleransi ±${Math.round((item.tol ?? 0.01) * 100)}%.</p>`;
@@ -53,10 +56,19 @@ export function answerUi(item: GenItem, inId: string): string {
             `<li data-i="${i}"><span>${rt(s)}</span><span class="ob"><button class="iconbtn" type="button" data-mv="-1" aria-label="Naikkan">${icon('keyboard_arrow_up')}</button><button class="iconbtn" type="button" data-mv="1" aria-label="Turunkan">${icon('keyboard_arrow_down')}</button></span></li>`,
         )
         .join('')}</ol>`;
+    case 'match':
+      return `<p class="hint">${icon('info')}Pilih pasangan huruf (kolom kanan) untuk tiap nomor (kolom kiri).</p><div class="match">${item.left
+        .map(
+          (s, i) =>
+            `<div class="match-row"><label for="${inId}-${i}"><b>${i + 1}.</b> <span>${rt(s)}</span></label><select class="sel" id="${inId}-${i}" data-m="${i}"><option value="">Pilih…</option>${item.right
+              .map((_, j) => `<option value="${j}">${LETTER[j]}</option>`)
+              .join('')}</select></div>`,
+        )
+        .join('')}</div>`;
   }
 }
 
-export function readResponse(item: GenItem, box: HTMLElement): Response {
+export function readResponse(item: AnswerItem, box: HTMLElement): Response {
   switch (item.kind) {
     case 'num': {
       const v = $<HTMLInputElement>('input.num', box)!.value.trim();
@@ -76,11 +88,15 @@ export function readResponse(item: GenItem, box: HTMLElement): Response {
     }
     case 'order':
       return $$('.order li', box).map((li) => Number(li.dataset.i));
+    case 'match': {
+      const r = $$<HTMLSelectElement>('select[data-m]', box).map((s) => s.value);
+      return r.some((x) => x === '') ? null : r.map(Number);
+    }
   }
 }
 
 /** Pasang interaksi pilihan/urutan; Enter di input angka memanggil `onEnter`. */
-export function wireAnswer(box: HTMLElement, item: GenItem, onEnter: () => void): void {
+export function wireAnswer(box: HTMLElement, item: AnswerItem, onEnter: () => void): void {
   box.addEventListener('click', (e) => {
     const t = e.target as Element;
     const opt = t.closest<HTMLButtonElement>('[data-opt]');
@@ -109,15 +125,51 @@ export function wireAnswer(box: HTMLElement, item: GenItem, onEnter: () => void)
   });
 }
 
-/** Kunci input setelah diperiksa dan tandai pilihan benar/salah. */
-export function lockAnswer(box: HTMLElement, item: GenItem): void {
-  $$<HTMLButtonElement | HTMLInputElement>('button, input', box).forEach((b) => (b.disabled = true));
-  if (item.kind === 'mc' || item.kind === 'multi') {
-    const want = Array.isArray(item.ans) ? item.ans : [item.ans];
-    $$('[data-opt]', box).forEach((b) => {
-      const k = Number(b.dataset.opt);
-      b.classList.toggle('right', want.includes(k));
-      b.classList.toggle('wrong', b.getAttribute('aria-pressed') === 'true' && !want.includes(k));
-    });
+/** Tanda ✓/✗ + teks untuk pembaca layar (warna saja tidak cukup). */
+function mark(el: Element, ok: boolean): void {
+  el.classList.add(ok ? 'right' : 'wrong');
+  el.insertAdjacentHTML(
+    'beforeend',
+    `<span class="mk" aria-hidden="true">${icon(ok ? 'check' : 'close')}</span><span class="sr-only">${ok ? '(benar)' : '(salah)'}</span>`,
+  );
+}
+
+/**
+ * Kunci input setelah diperiksa dan beri tanda ✓/✗.
+ * `reveal` = tunjukkan juga jawaban benar yang tidak dipilih (kuis); false untuk
+ * kartu bank agar siswa bisa "Coba lagi" tanpa melihat kunci.
+ */
+export function lockAnswer(box: HTMLElement, item: AnswerItem, reveal = true): void {
+  $$<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('button, input, select', box).forEach(
+    (b) => (b.disabled = true),
+  );
+  switch (item.kind) {
+    case 'mc':
+    case 'multi': {
+      const want = Array.isArray(item.ans) ? item.ans : [item.ans];
+      $$('[data-opt]', box).forEach((b) => {
+        const k = Number(b.dataset.opt);
+        const picked = b.getAttribute('aria-pressed') === 'true';
+        if (picked) mark(b, want.includes(k));
+        else if (reveal && want.includes(k)) mark(b, true);
+      });
+      break;
+    }
+    case 'bs':
+      $$('.bs-row', box).forEach((row, i) => {
+        const v = $('[aria-pressed="true"]', row)?.dataset.v;
+        if (v !== undefined) mark(row, (v === '1') === item.ans[i]);
+      });
+      break;
+    case 'order':
+      $$('.order li', box).forEach((li, pos) => mark(li, Number(li.dataset.i) === item.ans[pos]));
+      break;
+    case 'match':
+      $$<HTMLSelectElement>('select[data-m]', box).forEach((s, i) =>
+        mark(s.closest('.match-row')!, Number(s.value) === item.ans[i]),
+      );
+      break;
+    case 'num':
+      break;
   }
 }

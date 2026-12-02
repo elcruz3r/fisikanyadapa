@@ -51,7 +51,7 @@ export const reducedMotion = (): boolean =>
 
 let toastTimer: number | undefined;
 /** Pesan singkat di bawah layar (diumumkan ke pembaca layar). */
-export function toast(msg: string, ms = 2400): void {
+export function toast(msg: string, ms = 2400, action?: { label: string; run: () => void }): void {
   let el = $('#toast');
   if (!el) {
     el = document.createElement('div');
@@ -62,6 +62,17 @@ export function toast(msg: string, ms = 2400): void {
     document.body.append(el);
   }
   el.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast-act';
+    b.textContent = action.label;
+    b.addEventListener('click', () => {
+      el!.classList.remove('show');
+      action.run();
+    });
+    el.append(b);
+  }
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => el!.classList.remove('show'), ms);

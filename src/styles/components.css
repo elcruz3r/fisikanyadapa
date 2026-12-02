@@ -1761,9 +1761,6 @@ table.tbl tbody th {
   background: var(--okc);
   color: var(--ok);
 }
-.ex-links {
-  display: contents;
-}
 .ex-st {
   display: contents;
 }
@@ -2458,14 +2455,251 @@ kbd {
   display: grid;
   gap: 4px;
 }
-.ex-try {
+/* area jawaban langsung di kartu bank */
+.ex-ans {
   margin-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.ex-try[hidden] {
+.ans-ui {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ans-act:empty {
   display: none;
+}
+.ans-fb {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--onv);
+}
+.ans-fb:empty {
+  display: none;
+}
+.ans-fb .ms {
+  flex: none;
+}
+.ans-fb.ok {
+  color: var(--on);
+}
+.ans-fb.ok .ms {
+  color: var(--ok);
+}
+.ans-fb.no {
+  color: var(--on);
+}
+.ans-fb.no .ms {
+  color: var(--bad);
+}
+.ansrow.right input.num {
+  border-color: var(--ok);
+  background: var(--okc);
+}
+.ansrow.wrong input.num {
+  border-color: var(--bad);
+  background: var(--badc);
+}
+/* tanda ✓/✗ setelah diperiksa (kuis dan bank) */
+.mk {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--bg);
+}
+.mk .ms {
+  font-size: 18px;
+}
+.right > .mk {
+  background: var(--ok);
+}
+.wrong > .mk {
+  background: var(--bad);
+}
+.bs-row.right,
+ol.order li.right,
+.match-row.right {
+  background: var(--okc);
+  border-color: var(--ok);
+}
+.bs-row.wrong,
+ol.order li.wrong,
+.match-row.wrong {
+  background: var(--badc);
+  border-color: var(--bad);
+}
+.bs-row > .mk,
+ol.order li > .mk,
+.match-row > .mk {
+  margin-left: 0;
+}
+.bs-row:has(> .mk) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.match-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 16px;
+  background: var(--s1);
+  border: 1.5px solid transparent;
+}
+.match-row label {
+  flex: 1;
+  min-width: 0;
+}
+.match-row select.sel {
+  flex: none;
+  width: 92px;
+}
+
+/* tautan kecil di akhir pembahasan */
+.ex-more {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--s3);
+  font-size: 14px;
+}
+
+/* kotak centang "sudah dipelajari" → pil sesaat */
+.ex-actions {
+  align-items: center;
+}
+.donebox {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--on);
+  font: inherit;
+  font-weight: 750;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    gap 0.45s var(--spring),
+    padding 0.45s var(--spring);
+}
+.donebox:hover {
+  background: var(--s2);
+}
+.donebox:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+.db-box {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 2px solid var(--onv);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    border-radius 0.45s var(--spring);
+}
+.db-box .ms {
+  font-size: 18px;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.15s,
+    transform 0.35s var(--spring);
+}
+.donebox[aria-checked='true'] .db-box {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--bg);
+}
+.donebox[aria-checked='true'] .db-box .ms {
+  opacity: 1;
+  transform: none;
+}
+.db-txt {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.45s var(--spring),
+    opacity 0.2s;
+}
+.donebox.pop {
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  background: var(--okc);
+  color: var(--on);
+}
+.donebox.pop .db-box {
+  border-radius: 50%;
+}
+.donebox.pop .db-txt {
+  max-width: 12em;
+  opacity: 1;
+}
+.db-s,
+.lb-s {
+  display: none;
+}
+@media (max-width: 419.98px) {
+  /* HP sempit: pil ringkas agar baris aksi tidak membungkus saat beranimasi */
+  .db-l,
+  .lb-l {
+    display: none;
+  }
+  .db-s,
+  .lb-s {
+    display: inline;
+  }
+}
+/* kartu yang sudah dipelajari: garis aksen hijau tipis di kiri */
+.ex.done {
+  box-shadow:
+    inset 4px 0 0 var(--ok),
+    var(--shadow);
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.toast-act {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 850;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+  cursor: pointer;
+  border-radius: 8px;
 }
 .asked {
   margin: 0;

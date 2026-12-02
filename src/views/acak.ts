@@ -15,7 +15,7 @@ import { pickGen, type AcakMode } from '../quiz/pick';
 import { randomSeed, rng } from '../quiz/rng';
 import { href } from '../router';
 import { mountSolutionFig, pembahasanHtml } from './pembahasan';
-import { answerUi, correctText, lockAnswer, readResponse, wireAnswer } from './quizitem';
+import { answerUi, correctText, lockAnswer, readResponse, wireAnswer } from './answer';
 
 type Kind = QuizItem['kind'];
 const KIND_NAME: Record<Kind, string> = {

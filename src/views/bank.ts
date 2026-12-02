@@ -1,7 +1,7 @@
 /**
  * Bank soal: daftar contoh soal dengan dropdown filter subtopik/level/format/status, pencarian,
- * "Buka semua", mode "Coba dulu", tanda sudah dipelajari, dan tautan per soal.
- * Isi kartu (KaTeX, diagram) dirender malas saat kartu terlihat/dibuka.
+ * "Buka semua", area jawaban langsung di kartu (komponen bersama kuis), kotak centang
+ * "sudah dipelajari", dan tautan per soal. Isi kartu (KaTeX, diagram) dirender malas.
  */
 import { FORMAT_NAME, type Example, type Format, type TopicContent } from '../content/types';
 import { LEVELS } from '../content/topics';
@@ -11,18 +11,16 @@ import { mountPlot } from '../core/plot';
 import { mountScene, type SceneController } from '../core/scene/mount';
 import { BADGE_SHAPES, shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
-import { isClose, parseNum } from '../core/units';
-import { rng } from '../quiz/rng';
+import { parseNum } from '../core/units';
+import { checkItem, exampleItem, jdOrder, type AnswerItem } from '../quiz/exampleItem';
 import { progress } from '../progress';
 import { studied } from '../store';
 import { href } from '../router';
 import { pembahasanHtml } from './pembahasan';
 import { dropdown, type DdOption } from './dropdown';
+import { answerUi, lockAnswer, readResponse, wireAnswer } from './answer';
 
-const LETTER = 'ABCDEFGHIJ';
-
-/** Hash string sederhana untuk benih acak deterministik (urutan menjodohkan). */
-const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+export { jdOrder };
 
 /** Teks polos untuk pencarian (tanpa tag HTML dan perintah TeX). */
 const plain = (s: string) =>
@@ -32,24 +30,15 @@ const plain = (s: string) =>
     .replace(/[${}^_\\]/g, ' ')
     .toLowerCase();
 
-/** Urutan kanan untuk soal menjodohkan (diacak tetap per soal). */
-export function jdOrder(ex: Example): number[] {
-  const n = ex.pairs?.length ?? 0;
-  const r = rng(hash(ex.id));
-  let order = r.shuffle([...Array(n).keys()]);
-  // hindari urutan identik dengan kunci
-  if (n > 1 && order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];
-  return order;
-}
-
-function optionsHtml(ex: Example): string {
+/** Daftar opsi di badan soal, hanya bila tidak tampil sebagai area jawaban (mis. menjodohkan). */
+function optionsHtml(ex: Example, item: AnswerItem | null): string {
   if (ex.form === 'JD' && ex.pairs) {
     const order = jdOrder(ex);
     return `<div class="jd"><ol>${ex.pairs.map(([l]) => `<li>${rt(l)}</li>`).join('')}</ol><ol type="A">${order
       .map((i) => `<li>${rt(ex.pairs![i][1])}</li>`)
       .join('')}</ol></div>`;
   }
-  if (!ex.opts) return '';
+  if (!ex.opts || item) return '';
   if (ex.form === 'BS') return `<ol class="stmts">${ex.opts.map((o) => `<li>${rt(o)}</li>`).join('')}</ol>`;
   return `<ol class="opts" type="A">${ex.opts.map((o) => `<li>${rt(o)}</li>`).join('')}</ol>`;
 }
@@ -66,31 +55,31 @@ function statusHtml(id: string): string {
   return parts.join('');
 }
 
-function flagBtn(on: boolean): string {
-  return `${icon(on ? 'bookmark' : 'bookmark_add', { filled: on })}`;
+/** Label tombol pembahasan; di HP sempit cukup "Pembahasan" (status lewat ikon + aria-expanded). */
+function openLabel(on: boolean): string {
+  return `${icon(on ? 'visibility_off' : 'visibility')}<span class="lb-l">${on ? 'Tutup' : 'Lihat'} pembahasan</span><span class="lb-s">Pembahasan</span>`;
 }
 
-function headHtml(ex: Example, no: number, subName: string, done: boolean, links: string): string {
-  const flagged = progress.isFlagged(ex.id);
+function doneBox(on: boolean): string {
+  return `<button class="donebox" type="button" role="checkbox" data-act="done" aria-checked="${on}" aria-label="Tandai sudah dipelajari" title="Tandai sudah dipelajari"><span class="db-box">${icon('check')}</span><span class="db-txt" aria-hidden="true"><span class="db-l">Sudah dipelajari</span><span class="db-s">Dipelajari</span></span></button>`;
+}
+
+function headHtml(ex: Example, no: number, subName: string, done: boolean, item: AnswerItem | null): string {
   const hasFig = !!(ex.scene || ex.plot);
-  const tryable = !!(ex.numeric || (ex.opts && ['PG', 'PGK', 'BS'].includes(ex.form)));
-  return `<article class="ex" id="ex-${ex.id}" data-id="${ex.id}">
+  return `<article class="ex${done ? ' done' : ''}" id="ex-${ex.id}" data-id="${ex.id}">
     <div class="ex-head">
       <div class="badge${done ? ' done' : ''}" aria-hidden="true">${shapeSVG(BADGE_SHAPES[no % BADGE_SHAPES.length])}<span>${no}</span></div>
       <div>
-        <div class="ex-meta"><span class="tag c">${esc(subName)}</span><span class="tag lv-${ex.lv}">${LEVELS[ex.lv]}</span><span class="tag">${FORMAT_NAME[ex.form]}</span>${ex.src ? `<span class="tag">${ex.src}</span>` : ''}${done ? `<span class="tag" data-done>${icon('task_alt')}Dipelajari</span>` : ''}<span class="ex-st">${statusHtml(ex.id)}</span></div>
+        <div class="ex-meta"><span class="tag c">${esc(subName)}</span><span class="tag lv-${ex.lv}">${LEVELS[ex.lv]}</span><span class="tag">${FORMAT_NAME[ex.form]}</span>${ex.src ? `<span class="tag">${ex.src}</span>` : ''}<span class="ex-st">${statusHtml(ex.id)}</span></div>
         <h3 class="ex-type">${esc(ex.type)}</h3>
         <div class="ex-qwrap${hasFig ? ' fig' : ''}"><div class="ex-q" data-lazy></div>${hasFig ? '<div class="ex-fig"></div>' : ''}</div>
-        <div class="ex-try" hidden></div>
+        ${item ? `<div class="ex-ans" role="group" aria-label="Jawab soal ${no}"><div class="ans-ui"></div><p class="ans-fb" aria-live="polite"></p><div class="ans-act"></div></div>` : ''}
       </div>
     </div>
     <div class="ex-actions">
-      ${tryable ? `<button class="btn tonal sm" type="button" data-act="try">${icon('edit_note')}Coba dulu</button>` : ''}
-      <button class="btn fill sm" type="button" data-act="open" aria-expanded="false" aria-controls="exb-${ex.id}">${icon('visibility')}<span>Lihat pembahasan</span></button>
-      <button class="btn text sm" type="button" data-act="done" aria-pressed="${done}">${icon('task_alt', { filled: done })}<span>${done ? 'Sudah dipelajari' : 'Tandai dipelajari'}</span></button>
-      <button class="iconbtn" type="button" data-act="link" aria-label="Salin tautan soal ini" title="Salin tautan">${icon('link')}</button>
-      <button class="iconbtn" type="button" data-act="flag" aria-pressed="${flagged}" aria-label="Tandai untuk diulang" title="Tandai untuk diulang">${flagBtn(flagged)}</button>
-      ${links}
+      <button class="btn tonal sm" type="button" data-act="open" aria-expanded="false" aria-controls="exb-${ex.id}">${openLabel(false)}</button>
+      ${doneBox(done)}
+      <span class="sr-only" aria-live="polite" data-live></span>
     </div>
     <div class="ex-body noviz" id="exb-${ex.id}" role="region" aria-label="Pembahasan"></div>
   </article>`;
@@ -98,59 +87,6 @@ function headHtml(ex: Example, no: number, subName: string, done: boolean, links
 
 function bodyHtml(ex: Example, fbdReveal: boolean): string {
   return pembahasanHtml(ex, fbdReveal ? 'reveal' : undefined);
-}
-
-/* ---------- mode "Coba dulu" ---------- */
-
-function tryHtml(ex: Example): string {
-  if (ex.numeric) {
-    return `<div class="ansrow"><label for="try-${ex.id}">Jawabanmu</label><input class="num" id="try-${ex.id}" inputmode="decimal" autocomplete="off" placeholder="mis. 2,5">${ex.numeric.unit ? `<span>${rt('$\\un{' + ex.numeric.unit + '}$')}</span>` : ''}<button class="btn fill sm" type="button" data-act="check">${icon('check')}Periksa</button></div><p class="hint">${icon('info')}Boleh koma atau titik desimal, pecahan (3/4), atau notasi ilmiah (2,5×10^5). Toleransi ±${Math.round((ex.numeric.tol ?? 0.01) * 100)}%.</p><div class="try-fb" aria-live="polite"></div>`;
-  }
-  const opts = ex.opts ?? [];
-  if (ex.form === 'BS') {
-    return `<div class="bs">${opts
-      .map(
-        (o, i) =>
-          `<div class="bs-row"><div>${i + 1}. ${rt(o)}</div><div class="seg" role="group" aria-label="Pernyataan ${i + 1}"><button type="button" data-bs="${i}" data-v="1" aria-pressed="false">Benar</button><button type="button" data-bs="${i}" data-v="0" aria-pressed="false">Salah</button></div></div>`,
-      )
-      .join(
-        '',
-      )}</div><button class="btn fill sm" type="button" data-act="check">${icon('check')}Periksa</button><div class="try-fb" aria-live="polite"></div>`;
-  }
-  const multi = ex.form === 'PGK';
-  return `${multi ? `<p class="hint">${icon('info')}Pilih semua jawaban yang benar.</p>` : ''}<div class="mc">${opts
-    .map(
-      (o, i) =>
-        `<button type="button" data-opt="${i}" aria-pressed="false"><b>${LETTER[i]}</b><span>${rt(o)}</span></button>`,
-    )
-    .join(
-      '',
-    )}</div><button class="btn fill sm" type="button" data-act="check">${icon('check')}Periksa</button><div class="try-fb" aria-live="polite"></div>`;
-}
-
-function checkTry(ex: Example, box: HTMLElement): boolean | null {
-  if (ex.numeric) {
-    const v = parseNum($<HTMLInputElement>('input', box)!.value);
-    if (Number.isNaN(v)) return null;
-    return isClose(v, ex.numeric.value, ex.numeric.tol ?? 0.01);
-  }
-  const ans = ex.ans;
-  if (ex.form === 'BS' && Array.isArray(ans)) {
-    const picked = ans.map((_, i) => $(`[data-bs="${i}"][aria-pressed="true"]`, box)?.dataset.v ?? null);
-    if (picked.some((p) => p === null)) return null;
-    return picked.every((p, i) => Number(p) === ans[i]);
-  }
-  const sel = $$('[data-opt][aria-pressed="true"]', box).map((b) => Number(b.dataset.opt));
-  if (!sel.length) return null;
-  const want = (Array.isArray(ans) ? ans : [ans]).slice().sort();
-  const ok = sel.length === want.length && sel.sort().every((v, i) => v === want[i]);
-  // tandai benar/salah pada pilihan
-  $$<HTMLButtonElement>('[data-opt]', box).forEach((b) => {
-    const i = Number(b.dataset.opt);
-    b.classList.toggle('right', want.includes(i));
-    b.classList.toggle('wrong', b.getAttribute('aria-pressed') === 'true' && !want.includes(i));
-  });
-  return ok;
 }
 
 /* ---------- pengendali bank ---------- */
@@ -171,22 +107,24 @@ export interface BankLinks {
   onMirip?: (genId: string) => void;
 }
 
-function linksHtml(ex: Example, l: BankLinks): string {
+/** Tautan teks kecil di akhir pembahasan (konsep, lab, soal mirip, tandai, salin tautan). */
+function moreHtml(ex: Example, l: BankLinks): string {
   const out: string[] = [];
   if (l.hasKonsep?.(ex.sub))
-    out.push(
-      `<button class="btn text sm" type="button" data-act="konsep">${icon('menu_book')}<span>Baca konsepnya</span></button>`,
-    );
+    out.push(`<button class="linkbtn" type="button" data-act="konsep">${icon('menu_book')}Baca konsepnya</button>`);
   const lab = l.labFor?.(ex.sub);
   if (lab)
     out.push(
-      `<button class="btn text sm" type="button" data-act="lab" data-lab="${lab.id}" title="${esc(lab.title)}">${icon('science')}<span>Buka di lab</span></button>`,
+      `<button class="linkbtn" type="button" data-act="lab" data-lab="${lab.id}">${icon('science')}Buka di lab: ${esc(lab.title)}</button>`,
     );
   if (l.mirip?.(ex.id))
-    out.push(
-      `<button class="btn text sm" type="button" data-act="mirip">${icon('shuffle')}<span>Coba soal mirip</span></button>`,
-    );
-  return out.length ? `<span class="ex-links">${out.join('')}</span>` : '';
+    out.push(`<button class="linkbtn" type="button" data-act="mirip">${icon('shuffle')}Coba soal mirip</button>`);
+  const fl = progress.isFlagged(ex.id);
+  out.push(
+    `<button class="linkbtn" type="button" data-act="flag" aria-pressed="${fl}">${icon(fl ? 'bookmark' : 'bookmark_add', { filled: fl })}<span>${fl ? 'Ditandai untuk diulang' : 'Tandai untuk diulang'}</span></button>`,
+  );
+  out.push(`<button class="linkbtn" type="button" data-act="link">${icon('link')}Salin tautan soal</button>`);
+  return `<nav class="ex-more" aria-label="Tautan soal ini">${out.join('')}</nav>`;
 }
 
 /** Pilihan filter status (nilai kosong = semua). */
@@ -201,6 +139,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   const { examples, subs, topic } = content;
   const subName = Object.fromEntries(subs.map((s) => [s.id, s.name]));
   const byId = new Map(examples.map((e) => [e.id, e]));
+  const items = new Map(examples.map((e) => [e.id, exampleItem(e)]));
   const index = new Map(
     examples.map((e) => [e.id, plain(`${e.type} ${e.q} ${subName[e.sub]} ${(e.tags ?? []).join(' ')}`)]),
   );
@@ -232,7 +171,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       <p><span id="bk-count" aria-live="polite"></span><button class="linkbtn" type="button" id="bk-clear" hidden>${icon('close')}Hapus filter</button></p>
       <div class="progress thin" aria-hidden="true"><i></i></div>
     </div>
-    <div class="exlist">${examples.map((e, i) => headHtml(e, i + 1, subName[e.sub] ?? e.sub, done.has(e.id), linksHtml(e, links))).join('')}</div>
+    <div class="exlist">${examples.map((e, i) => headHtml(e, i + 1, subName[e.sub] ?? e.sub, done.has(e.id), items.get(e.id)!)).join('')}</div>
     <p class="empty" id="bk-empty" hidden>${icon('search')}<br>Tidak ada soal yang cocok. Coba kata kunci atau filter lain.</p>`;
 
   const list = $('.exlist', host)!;
@@ -342,11 +281,11 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       const st = statusHtml(e.id);
       const box = $('.ex-st', card)!;
       if (box.innerHTML !== st) box.innerHTML = st;
-      const fb = $('[data-act="flag"]', card)!;
+      const fb = $('[data-act="flag"]', card);
       const on = progress.isFlagged(e.id);
-      if (fb.getAttribute('aria-pressed') !== String(on)) {
+      if (fb && fb.getAttribute('aria-pressed') !== String(on)) {
         fb.setAttribute('aria-pressed', String(on));
-        fb.innerHTML = flagBtn(on);
+        fb.innerHTML = `${icon(on ? 'bookmark' : 'bookmark_add', { filled: on })}<span>${on ? 'Ditandai untuk diulang' : 'Tandai untuk diulang'}</span>`;
       }
     }
   };
@@ -393,7 +332,13 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     if (!q) return;
     const ex = byId.get(card.dataset.id!)!;
     q.removeAttribute('data-lazy');
-    q.innerHTML = rt(ex.q) + optionsHtml(ex);
+    const item = items.get(ex.id)!;
+    q.innerHTML = rt(ex.q) + optionsHtml(ex, item);
+    if (item) {
+      const box = $('.ex-ans', card)!;
+      resetAnswer(box, ex, item);
+      wireAnswer($('.ans-ui', box)!, item, () => check(card));
+    }
     const fig = $('.ex-fig', card);
     if (fig && ex.scene)
       figs.set(ex.id, mountScene(fig, ex.scene, { fbdToggle: true, fbd: !ex.hideFbd, legend: true }));
@@ -418,26 +363,75 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   $$('.ex', list).forEach((c) => (io ? io.observe(c) : fill(c)));
   onCleanup(() => io?.disconnect());
 
+  /* ---------- area jawaban langsung ---------- */
+  function resetAnswer(box: HTMLElement, ex: Example, item: AnswerItem) {
+    $('.ans-ui', box)!.innerHTML = answerUi(item, 'ans-' + ex.id);
+    $('.ans-act', box)!.innerHTML =
+      item.kind === 'mc'
+        ? ''
+        : `<button class="btn fill sm" type="button" data-act="check">${icon('check')}Periksa</button>`;
+    $('.ans-fb', box)!.innerHTML = '';
+  }
+  function check(card: HTMLElement) {
+    const ex = byId.get(card.dataset.id!)!;
+    const item = items.get(ex.id)!;
+    const box = $('.ex-ans', card)!;
+    const ui = $('.ans-ui', box)!;
+    if (!item || $('[disabled]', ui)) return;
+    const res = readResponse(item, ui);
+    const fb = $('.ans-fb', box)!;
+    if (res === null || (item.kind === 'num' && Number.isNaN(parseNum(String(res))))) {
+      fb.innerHTML = `${icon('info')}<span>${item.kind === 'num' ? 'Tulis angka yang valid dulu.' : item.kind === 'bs' || item.kind === 'match' ? 'Lengkapi semua jawaban dulu.' : 'Pilih jawaban dulu.'}</span>`;
+      fb.className = 'ans-fb';
+      return;
+    }
+    const ok = checkItem(item, res);
+    lockAnswer(ui, item, false);
+    if (item.kind === 'num') $('.ansrow', ui)!.classList.add(ok ? 'right' : 'wrong');
+    progress.recordAttempt(ex.id, ok);
+    $('.ans-act', box)!.innerHTML = ok
+      ? ''
+      : `<button class="btn text sm" type="button" data-act="retry">${icon('replay')}Coba lagi</button>`;
+    fb.className = `ans-fb ${ok ? 'ok' : 'no'}`;
+    fb.innerHTML = ok
+      ? `${icon('check_circle', { filled: true })}<span><b>Benar!</b> Cocokkan langkahmu dengan pembahasan.</span>`
+      : `${icon('cancel', { filled: true })}<span><b>Belum tepat.</b> Coba lagi atau lihat pembahasan.</span>`;
+  }
+
   const setOpen = (card: HTMLElement, on: boolean) => {
     const ex = byId.get(card.dataset.id!)!;
     fill(card);
     const body = $('.ex-body', card)!;
-    if (on && !body.innerHTML) body.innerHTML = bodyHtml(ex, !!ex.hideFbd);
+    if (on && !body.innerHTML) body.innerHTML = bodyHtml(ex, !!ex.hideFbd) + moreHtml(ex, links);
     card.classList.toggle('open', on);
     const btn = $('[data-act="open"]', card)!;
     btn.setAttribute('aria-expanded', String(on));
-    btn.innerHTML = `${icon(on ? 'visibility_off' : 'visibility')}<span>${on ? 'Tutup pembahasan' : 'Lihat pembahasan'}</span>`;
+    btn.innerHTML = openLabel(on);
     if (on && ex.hideFbd) figs.get(ex.id)?.setFbd(true);
   };
 
-  const setDone = (card: HTMLElement, on: boolean) => {
+  const popTimers = new WeakMap<HTMLElement, number>();
+  onCleanup(() => $$('.donebox', list).forEach((b) => clearTimeout(popTimers.get(b))));
+  const setDone = (card: HTMLElement, on: boolean, o: { undo?: boolean } = {}) => {
+    const id = card.dataset.id!;
+    if (studied.has(id) !== on) studied.toggle(id);
+    card.classList.toggle('done', on);
     $('.badge', card)!.classList.toggle('done', on);
-    const b = $('[data-act="done"]', card)!;
-    b.setAttribute('aria-pressed', String(on));
-    b.innerHTML = `${icon('task_alt', { filled: on })}<span>${on ? 'Sudah dipelajari' : 'Tandai dipelajari'}</span>`;
-    const meta = $('.ex-meta', card)!;
-    $('[data-done]', meta)?.remove();
-    if (on) meta.insertAdjacentHTML('beforeend', `<span class="tag" data-done>${icon('task_alt')}Dipelajari</span>`);
+    const b = $('.donebox', card)!;
+    b.setAttribute('aria-checked', String(on));
+    clearTimeout(popTimers.get(b));
+    b.classList.toggle('pop', on);
+    if (on)
+      popTimers.set(
+        b,
+        window.setTimeout(() => b.classList.remove('pop'), 1600),
+      );
+    $('[data-live]', card)!.textContent = on ? 'Ditandai sudah dipelajari' : '';
+    if (!on && o.undo)
+      toast('Tanda dipelajari dihapus', 5000, {
+        label: 'Urungkan',
+        run: () => setDone(card, true),
+      });
     apply();
   };
 
@@ -447,13 +441,17 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     if (!card) return;
     const ex = byId.get(card.dataset.id!)!;
     const act = t.closest<HTMLElement>('[data-act]')?.dataset.act;
-    const box = $('.ex-try', card)!;
     if (act === 'open') {
       const on = !card.classList.contains('open');
       setOpen(card, on);
       if (on) history.replaceState(null, '', href(topic, 'soal', ex.id));
-    } else if (act === 'done') setDone(card, studied.toggle(ex.id));
-    else if (act === 'konsep') links.onKonsep?.(ex.sub);
+    } else if (act === 'done') setDone(card, !studied.has(ex.id), { undo: true });
+    else if (act === 'check') check(card);
+    else if (act === 'retry') {
+      const box = $('.ex-ans', card)!;
+      resetAnswer(box, ex, items.get(ex.id)!);
+      $<HTMLElement>('.ans-ui button, .ans-ui input, .ans-ui select', box)?.focus();
+    } else if (act === 'konsep') links.onKonsep?.(ex.sub);
     else if (act === 'mirip') {
       const g = links.mirip?.(ex.id);
       if (g) links.onMirip?.(g);
@@ -462,42 +460,11 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     else if (act === 'link') {
       const url = location.href.split('#')[0] + href(topic, 'soal', ex.id);
       void copyText(url).then((ok) => toast(ok ? 'Tautan soal disalin' : url));
-    } else if (act === 'try') {
-      fill(card);
-      if (box.hidden) {
-        box.innerHTML = tryHtml(ex);
-        box.hidden = false;
-        $<HTMLElement>('input, button', box)?.focus();
-      } else box.hidden = true;
-    } else if (act === 'check') {
-      const res = checkTry(ex, box);
-      const fb = $('.try-fb', box)!;
-      if (res === null) {
-        fb.innerHTML = `<p class="note warn">${icon('warning')}<span>${ex.numeric ? 'Tulis angka yang valid dulu.' : 'Pilih jawaban dulu.'}</span></p>`;
-        return;
-      }
-      progress.recordAttempt(ex.id, res);
-      fb.innerHTML = `<div class="note ${res ? 'ok' : 'warn'}">${icon(res ? 'celebration' : 'error')}<div><b>${res ? 'Benar!' : 'Belum tepat.'}</b> ${res ? 'Cocokkan langkahmu dengan pembahasan.' : 'Coba lagi atau buka pembahasan.'} <button class="btn text sm" type="button" data-act="open">${icon('visibility')}Lihat pembahasan</button></div></div>`;
-    } else {
-      const opt = t.closest<HTMLButtonElement>('[data-opt]');
-      if (opt) {
-        if (ex.form !== 'PGK')
-          $$('[data-opt]', box).forEach((b) => b !== opt && b.setAttribute('aria-pressed', 'false'));
-        opt.setAttribute('aria-pressed', String(opt.getAttribute('aria-pressed') !== 'true'));
-        return;
-      }
-      const bs = t.closest<HTMLButtonElement>('[data-bs]');
-      if (bs) {
-        $$(`[data-bs="${bs.dataset.bs}"]`, box).forEach((b) => b.setAttribute('aria-pressed', String(b === bs)));
-      }
+    } else if (items.get(ex.id)?.kind === 'mc' && t.closest('.ans-ui [data-opt]')) {
+      // PG: klik opsi = langsung dinilai (wireAnswer sudah menandai pilihan)
+      check(card);
     }
   });
-  host.addEventListener('keydown', (ev) => {
-    const t = ev.target as HTMLElement;
-    if (ev.key === 'Enter' && t.matches('.ex-try input'))
-      $<HTMLButtonElement>('[data-act="check"]', t.closest('.ex-try')!)?.click();
-  });
-
   $<HTMLInputElement>('#bk-q', host)!.addEventListener('input', (e) => {
     filt.q = plain((e.target as HTMLInputElement).value).trim();
     apply();
