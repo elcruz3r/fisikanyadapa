@@ -37,13 +37,21 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
 
 ## Aturan UI (revisi #1)
 
-- Navigasi materi (Materi | Latihan + lompat bagian) ada di top bar sticky bergaya .glass,
+- Navigasi materi (Materi | Latihan + lompat bagian) ada di top bar kaca mengambang (revisi #2),
   dengan fallback solid untuk backdrop-filter / prefers-reduced-transparency.
 - Konsep ditampilkan per subtopik dalam accordion; jangan buat kartu bertombol ganda untuk navigasi.
 - Filter daftar panjang memakai dropdown/menu (bottom sheet di HP), bukan deretan chip.
 - Kartu soal: area jawaban langsung + "Lihat pembahasan" + kotak centang dipelajari. Aksi lain tidak
   ditaruh di baris aksi; masukkan ke dalam pembahasan bila perlu.
 - Semua offset gulir memakai --appbar-h.
+
+## Aturan UI (revisi #2)
+
+- Liquid Glass (src/core/glass.ts + styles/glass.css) hanya untuk lapisan kontrol mengambang;
+  konten tetap kartu M3. Interaksi: tekan = membesar + terang, lensa geser, menu morph dari tombol.
+- Tidak boleh ada kotak sorotan saat disentuh: tap-highlight transparan, :focus-visible saja,
+  :hover hanya di @media (hover:hover) and (pointer:fine).
+- Semua kaca punya fallback reduced-transparency, reduced-motion, dan tanpa backdrop-filter.
 
 ## Alur kerja & git
 

@@ -4,6 +4,27 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Belum dirilis]
 
+### Revisi UI #2 — Liquid Glass, tanpa kotak sorotan
+
+- **Tanpa kotak sorotan saat disentuh.** `-webkit-tap-highlight-color: transparent` di semua elemen, cincin fokus hanya `:focus-visible`, dan semua `:hover` dibungkus `@media (hover: hover) and (pointer: fine)` (dijaga test `css-interaksi`).
+- **Material Liquid Glass** (`src/core/glass.ts`, `src/styles/glass.css`), hanya untuk lapisan kontrol mengambang; konten tetap kartu M3.
+  - Lapisan: blur + saturate + brightness, refraksi tepi SVG `feDisplacementMap` (Chromium saja; mati di perangkat ≤ 4 inti atau saat FPS turun), tint `--surf` + sedikit warna materi, rim specular tak rata, bayangan lembut, kilap mengikuti pointer.
+  - Tint pekat otomatis bila kontras teks di atas latar < 4,5 : 1 (latar diambil sampel di bawah kaca).
+  - Helper `spring(stiffness, damping)` menghasilkan easing CSS `linear(...)`; semua animasi kaca memakai pegas yang sama.
+  - Fallback: `prefers-reduced-transparency` dan tanpa `backdrop-filter` → padat `--s3`; `prefers-reduced-motion` → tanpa scale/stretch/morph, cukup fade; `prefers-contrast: more` → tint pekat dan rim tebal.
+- **Top bar & bottom bar mengambang.** Desktop: satu kapsul kaca di tengah `[judul][Materi | Latihan][Subtopik · Rumus · Lab]` dengan lingkaran cari & tema terpisah. HP: tombol kembali, kapsul judul, lingkaran aksi, dan kapsul segmented + lompat bagian; bottom bar menjadi kapsul kaca mengambang (margin 12 px + safe area). Konten terlihat lewat kaca saat menggulir.
+- **Menyusut saat menggulir (HP).** Menggulir ke bawah mengecilkan judul, menyatukan lompat bagian ke kapsul segmented, dan menyembunyikan label bottom bar; menggulir ke atas melebarkannya lagi.
+- **Lensa geser** (`src/core/lens.ts`) pada segmented Materi | Latihan, bottom bar, nav rail, dan lompat bagian (ikut scroll-spy): meluncur dengan squash & stretch lalu mengendap dengan pantulan pegas. Bisa diseret dengan jari; panah keyboard memindah fokus dan lensa ikut.
+- **Tekan = membesar + terang.** Tombol kaca membesar ±10 % dan menyala saat ditekan, lalu kembali dengan pegas; item di dalam kapsul mendapat sorotan kapsul, bukan kotak.
+- **Menu morph** (`src/core/morph.ts`): dropdown filter, menu tema (Ikuti sistem / Terang / Gelap), dan menu ⋯ tumbuh dari tombolnya (FLIP + pegas, isi buram → tajam) dan menyusut kembali menjadi gumpalan yang masuk ke tombol. Bottom sheet < 600 px juga tumbuh dari tombol. ARIA listbox, Esc, dan fokus kembali ke tombol tetap.
+- Toast dan kontrol play/pause lab menjadi kapsul kaca; kontrol lab menempel di bawah layar selama adegan terlihat.
+- Kitchen-sink `#/dev/kitchen-sink` bagian **Liquid Glass**: panggung latar yang bisa digeser, tombol tekan, menu ⋯ morph, toolbar dengan lensa seret, dropdown morph, bottom sheet, simulasi transparansi/gerak, dan status refraksi.
+- **Kinerja.** Peta refraksi dan tint adaptif dikerjakan saat browser senggang dan dipecah per elemen; posisi awal lensa dan ukuran top bar diambil dari ResizeObserver (tanpa layout paksa saat halaman dibangun).
+- **QA.**
+  - Chromium (panel browser): 360/768/1280 px, terang dan gelap, keyboard (Tab, panah memindah lensa, menu tema Enter/↓/Esc dengan fokus kembali ke tombol), gerak dikurangi (menu cukup fade), kaca padat. 12 rute tanpa gulir mendatar di 360 px.
+  - Safari iOS dan Firefox belum diuji langsung. Di luar Chromium refraksi tepi mati (kaca tetap blur + tint + rim).
+  - Lighthouse produksi (mobile, 2 run): materi 91–92, beranda 84–85 (lokal 92–94), tab Latihan 74–86. Accessibility, Best Practices, dan SEO 100. Build sebelum revisi ini, diukur di mesin yang sama: beranda 89–91, materi 84–87, Latihan 59–79. Tab Latihan sudah di bawah 90 sebelum revisi ini karena render bank soal (long task ±450 ms), bukan karena kaca.
+
 ### Fase 7 — Polish & QA
 
 - **Lebih cepat dimuat.**
