@@ -2096,21 +2096,324 @@ kbd {
 }
 
 /* ---------- bank soal (tambahan) ---------- */
-.ex-tools .row {
+.bk-bar {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
 }
-.bk-prog {
-  display: grid;
+.bk-dds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.bk-search {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.bk-ic {
+  display: flex;
   gap: 6px;
+  margin-left: auto;
 }
-.bk-prog p {
+.bk-qbtn {
+  display: none;
+}
+.bk-sum {
+  display: grid;
+  gap: 8px;
+}
+.bk-sum p {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
   color: var(--onv);
   font-size: 14px;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.progress.thin {
+  height: 4px;
+  border-radius: 2px;
+}
+.progress.thin i {
+  border-radius: 2px;
+}
+.linkbtn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--on);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.linkbtn[hidden] {
+  display: none;
+}
+.linkbtn .ms {
+  font-size: 18px;
+  color: var(--c);
+}
+.linkbtn:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+@media (max-width: 839.98px) {
+  /* HP/tablet: baris 1 = Subtopik + ikon, baris 2 = Level · Format · Status, baris 3 = cari */
+  .bk-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bk-dds {
+    display: contents;
+  }
+  .bk-dds > .dd {
+    grid-row: 2;
+  }
+  .bk-dds > .dd:first-child {
+    grid-row: 1;
+    grid-column: 1 / 3;
+  }
+  .bk-ic {
+    grid-row: 1;
+    grid-column: 3;
+    justify-content: flex-end;
+  }
+  .bk-qbtn {
+    display: grid;
+  }
+  .bk-search {
+    display: none;
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .bk-bar.q-open .bk-search {
+    display: flex;
+  }
+  /* dropdown sempit: tampilkan nama filter saat "Semua", nilai saat aktif */
+  .bk-dds > .dd:not(:first-child) .dd-btn:not(.on) .dd-v,
+  .bk-dds > .dd:not(:first-child) .dd-btn.on .dd-l {
+    display: none;
+  }
+  .bk-dds > .dd:not(:first-child) .dd-btn:not(.on) .dd-l {
+    flex: 1;
+    text-align: start;
+    color: var(--on);
+    font-weight: 750;
+  }
+  .bk-dds > .dd:not(:first-child) .dd-l::after {
+    content: none;
+  }
+}
+
+/* dropdown custom (menu M3 / bottom sheet) */
+.dd {
+  min-width: 0;
+}
+.dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--olv);
+  background: var(--s1);
+  color: var(--on);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    border-radius 0.35s var(--spring);
+}
+.dd-btn:hover {
+  background: var(--s2);
+}
+.dd-btn:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+.dd-btn[aria-expanded='true'] {
+  border-radius: 22px;
+  border-color: var(--c);
+}
+.dd-btn.on {
+  background: var(--cc);
+  color: var(--con);
+  border-color: transparent;
+}
+.dd-l {
+  color: var(--onv);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.dd-l::after {
+  content: ':';
+}
+.dd-btn.on .dd-l {
+  color: inherit;
+}
+.dd-v {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dd-btn > .ms {
+  flex: none;
+  transition: transform 0.25s var(--emph);
+}
+.dd-btn[aria-expanded='true'] > .ms {
+  transform: rotate(180deg);
+}
+.dd-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  max-width: min(420px, calc(100vw - 16px));
+  border-radius: 20px;
+  padding: 6px;
+  color: var(--on);
+  animation: dd-in 0.18s var(--emph);
+  --glass-bg: color-mix(in oklab, var(--surf) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 10px 32px rgb(0 0 0 / 0.18);
+}
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.dd-menu [role='listbox'] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.dd-menu [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.dd-menu [role='option'].act {
+  background: color-mix(in oklab, var(--on) 9%, transparent);
+}
+.dd-menu [role='listbox']:focus-visible [role='option'].act {
+  outline: 2px solid var(--c);
+  outline-offset: -2px;
+}
+.dd-menu [role='option'][aria-selected='true'] {
+  background: var(--cc);
+  color: var(--con);
+}
+.dd-ck {
+  width: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+}
+.dd-ck .ms {
+  font-size: 20px;
+}
+[aria-selected='true'] > .dd-ck {
+  visibility: visible;
+}
+.dd-ic {
+  flex: none;
+  display: grid;
+  color: var(--c);
+}
+[aria-selected='true'] > .dd-ic {
+  color: inherit;
+}
+.dd-t {
+  flex: 1;
+  min-width: 0;
+}
+.dd-m {
+  flex: none;
+  font-size: 13px;
+  color: var(--onv);
+  font-variant-numeric: tabular-nums;
+}
+[aria-selected='true'] > .dd-m {
+  color: inherit;
+}
+.dd-menu.sheet {
+  inset: auto 0 0 0;
+  max-width: none;
+  max-height: min(72vh, 560px);
+  border-radius: 28px 28px 0 0;
+  padding: 0 8px calc(10px + env(safe-area-inset-bottom));
+  border-bottom: 0;
+  animation: dd-up 0.28s var(--emph);
+  --glass-bg: color-mix(in oklab, var(--surf) 88%, transparent);
+}
+@keyframes dd-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.dd-sh {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 8px;
+}
+.dd-grip {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--olv);
+}
+.dd-sh b {
+  align-self: flex-start;
+  padding-left: 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.dd-menu.sheet [role='option'] {
+  min-height: 48px;
+}
+.dd-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgb(0 0 0 / 0.32);
+  animation: dd-fade 0.2s;
+}
+@keyframes dd-fade {
+  from {
+    opacity: 0;
+  }
 }
 .ex-qwrap.fig {
   display: grid;

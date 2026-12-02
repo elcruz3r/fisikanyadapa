@@ -1,12 +1,12 @@
 /**
- * Bank soal: daftar contoh soal dengan filter subtopik/level/format, pencarian,
+ * Bank soal: daftar contoh soal dengan dropdown filter subtopik/level/format/status, pencarian,
  * "Buka semua", mode "Coba dulu", tanda sudah dipelajari, dan tautan per soal.
  * Isi kartu (KaTeX, diagram) dirender malas saat kartu terlihat/dibuka.
  */
 import { FORMAT_NAME, type Example, type Format, type TopicContent } from '../content/types';
 import { LEVELS } from '../content/topics';
 import { $, $$, coalesce, copyText, esc, onCleanup, toast } from '../core/dom';
-import { icon } from '../core/icons';
+import { icon, type IconName } from '../core/icons';
 import { mountPlot } from '../core/plot';
 import { mountScene, type SceneController } from '../core/scene/mount';
 import { BADGE_SHAPES, shapeSVG } from '../core/shapes';
@@ -17,6 +17,7 @@ import { progress } from '../progress';
 import { studied } from '../store';
 import { href } from '../router';
 import { pembahasanHtml } from './pembahasan';
+import { dropdown, type DdOption } from './dropdown';
 
 const LETTER = 'ABCDEFGHIJ';
 
@@ -188,6 +189,14 @@ function linksHtml(ex: Example, l: BankLinks): string {
   return out.length ? `<span class="ex-links">${out.join('')}</span>` : '';
 }
 
+/** Pilihan filter status (nilai kosong = semua). */
+const ST: { value: string; label: string; icon: IconName }[] = [
+  { value: 'belum', label: 'Belum dikerjakan', icon: 'radio_button_unchecked' },
+  { value: 'salah', label: 'Salah', icon: 'cancel' },
+  { value: 'dipelajari', label: 'Sudah dipelajari', icon: 'task_alt' },
+  { value: 'tandai', label: 'Ditandai', icon: 'bookmark' },
+];
+
 export function mountBank(host: HTMLElement, content: TopicContent, links: BankLinks = {}): BankController {
   const { examples, subs, topic } = content;
   const subName = Object.fromEntries(subs.map((s) => [s.id, s.name]));
@@ -203,7 +212,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   if (typeof saved.sub === 'string' && subs.some((x) => x.id === saved.sub)) filt.sub = saved.sub;
   if (typeof saved.lv === 'number' && [1, 2, 3, 4].includes(saved.lv)) filt.lv = saved.lv;
   if (typeof saved.form === 'string' && forms.includes(saved.form as Format)) filt.form = saved.form;
-  if (typeof saved.st === 'string' && ['belum', 'salah', 'tandai'].includes(saved.st)) filt.st = saved.st;
+  if (typeof saved.st === 'string' && ST.some((x) => x.value === saved.st)) filt.st = saved.st;
   const save = () =>
     progress.update((d) => {
       d.ui.bank[topic] = { sub: filt.sub, lv: filt.lv, form: filt.form, st: filt.st };
@@ -211,51 +220,119 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
   const figs = new Map<string, SceneController | null>();
 
   host.innerHTML = `
-    <div class="ex-tools">
-      <label class="search">${icon('search')}<input type="search" id="bk-q" placeholder="Cari soal, mis. katrol, yo-yo" aria-label="Cari soal"></label>
-      <div class="row">
-        <label><span class="sr-only">Level</span><select class="sel" id="bk-lv"><option value="0">Semua level</option>${(
-          [1, 2, 3, 4] as const
-        )
-          .map((l) => `<option value="${l}">${LEVELS[l]}</option>`)
-          .join('')}</select></label>
-        <label><span class="sr-only">Format</span><select class="sel" id="bk-form"><option value="">Semua format</option>${forms
-          .map((f) => `<option value="${f}">${FORMAT_NAME[f]}</option>`)
-          .join('')}</select></label>
-        <label><span class="sr-only">Status</span><select class="sel" id="bk-st"><option value="">Semua status</option><option value="belum">Belum dikerjakan</option><option value="salah">Salah</option><option value="tandai">Ditandai</option></select></label>
-        <button class="btn out sm" type="button" id="bk-all" aria-pressed="false">${icon('unfold_more')}<span>Buka semua</span></button>
+    <div class="bk-bar" id="bk-bar">
+      <div class="bk-dds"></div>
+      <label class="search bk-search" id="bk-search">${icon('search')}<input type="search" id="bk-q" placeholder="Cari soal, mis. katrol, yo-yo" aria-label="Cari soal"></label>
+      <div class="bk-ic">
+        <button class="iconbtn bk-qbtn" type="button" id="bk-qbtn" aria-expanded="false" aria-controls="bk-search" aria-label="Cari soal" title="Cari soal">${icon('search')}</button>
+        <button class="iconbtn" type="button" id="bk-all" aria-pressed="false" aria-label="Buka semua pembahasan" title="Buka semua pembahasan">${icon('unfold_more')}</button>
       </div>
     </div>
-    <div class="chips subchips" role="group" aria-label="Filter subtopik"></div>
-    <div class="bk-prog"><div class="progress" aria-hidden="true"><i></i></div><p id="bk-count" aria-live="polite"></p></div>
+    <div class="bk-sum">
+      <p><span id="bk-count" aria-live="polite"></span><button class="linkbtn" type="button" id="bk-clear" hidden>${icon('close')}Hapus filter</button></p>
+      <div class="progress thin" aria-hidden="true"><i></i></div>
+    </div>
     <div class="exlist">${examples.map((e, i) => headHtml(e, i + 1, subName[e.sub] ?? e.sub, done.has(e.id), linksHtml(e, links))).join('')}</div>
     <p class="empty" id="bk-empty" hidden>${icon('search')}<br>Tidak ada soal yang cocok. Coba kata kunci atau filter lain.</p>`;
 
   const list = $('.exlist', host)!;
-  const chipsEl = $('.subchips', host)!;
+  const bar = $('#bk-bar', host)!;
 
-  const renderChips = () => {
+  /** Lolos semua filter, kecuali dimensi `skip` (untuk angka faset di dropdown). */
+  const pass = (e: Example, skip = ''): boolean =>
+    (skip === 'sub' || !filt.sub || e.sub === filt.sub) &&
+    (skip === 'lv' || !filt.lv || e.lv === filt.lv) &&
+    (skip === 'form' || !filt.form || e.form === filt.form) &&
+    (skip === 'st' || stOk(e.id, filt.st)) &&
+    (!filt.q || filt.q.split(/\s+/).every((w) => index.get(e.id)!.includes(w)));
+  const facet = (skip: string, ok: (e: Example) => boolean) =>
+    String(examples.filter((e) => ok(e) && pass(e, skip)).length);
+
+  const subOpts = (): DdOption[] => {
     const d = studied.all();
-    const total = examples.filter((e) => d.has(e.id)).length;
-    chipsEl.innerHTML =
-      `<button class="chip" type="button" data-sub="" aria-pressed="${filt.sub === ''}">Semua <span class="n">${total}/${examples.length}</span></button>` +
-      subs
-        .map((s) => {
-          const xs = examples.filter((e) => e.sub === s.id);
-          const k = xs.filter((e) => d.has(e.id)).length;
-          return `<button class="chip" type="button" data-sub="${s.id}" aria-pressed="${filt.sub === s.id}">${s.icon ? icon(s.icon) : ''}${esc(s.name)} <span class="n">${k}/${xs.length}</span></button>`;
-        })
-        .join('');
-    $<HTMLElement>('.bk-prog .progress i', host)!.style.width = `${(100 * total) / Math.max(1, examples.length)}%`;
+    const k = examples.filter((e) => d.has(e.id)).length;
+    return [
+      { value: '', label: 'Semua', icon: 'category', meta: `${k}/${examples.length}` },
+      ...subs.map((x) => {
+        const xs = examples.filter((e) => e.sub === x.id);
+        return {
+          value: x.id,
+          label: x.name,
+          icon: x.icon ?? 'category',
+          meta: `${xs.filter((e) => d.has(e.id)).length}/${xs.length}`,
+        };
+      }),
+    ];
+  };
+  const lvOpts = (): DdOption[] => [
+    { value: '', label: 'Semua', meta: facet('lv', () => true) },
+    ...([1, 2, 3, 4] as const).map((l) => ({
+      value: String(l),
+      label: LEVELS[l],
+      meta: facet('lv', (e) => e.lv === l),
+    })),
+  ];
+  const formOpts = (): DdOption[] => [
+    { value: '', label: 'Semua', meta: facet('form', () => true) },
+    ...forms.map((f) => ({ value: f, label: FORMAT_NAME[f], meta: facet('form', (e) => e.form === f) })),
+  ];
+  const stOpts = (): DdOption[] => [
+    { value: '', label: 'Semua', meta: facet('st', () => true) },
+    ...ST.map((x) => ({ ...x, meta: facet('st', (e) => stOk(e.id, x.value)) })),
+  ];
+
+  const changed = () => {
+    apply();
+    save();
+  };
+  const dd = {
+    sub: dropdown({
+      id: 'bk-sub',
+      label: 'Subtopik',
+      options: subOpts(),
+      value: filt.sub,
+      onChange: (v) => ((filt.sub = v), changed()),
+    }),
+    lv: dropdown({
+      id: 'bk-lv',
+      label: 'Level',
+      options: lvOpts(),
+      value: filt.lv ? String(filt.lv) : '',
+      onChange: (v) => ((filt.lv = Number(v)), changed()),
+    }),
+    form: dropdown({
+      id: 'bk-form',
+      label: 'Format',
+      options: formOpts(),
+      value: filt.form,
+      onChange: (v) => ((filt.form = v), changed()),
+    }),
+    st: dropdown({
+      id: 'bk-st',
+      label: 'Status',
+      options: stOpts(),
+      value: filt.st,
+      onChange: (v) => ((filt.st = v), changed()),
+    }),
+  };
+  $('.bk-dds', bar)!.append(dd.sub.el, dd.lv.el, dd.form.el, dd.st.el);
+
+  /** Angka progres/faset di dropdown dan bar progres ringkas. */
+  const paintCounts = () => {
+    dd.sub.setOptions(subOpts());
+    dd.lv.setOptions(lvOpts());
+    dd.form.setOptions(formOpts());
+    dd.st.setOptions(stOpts());
   };
 
-  const stOk = (id: string): boolean => {
-    if (!filt.st) return true;
+  function stOk(id: string, st: string): boolean {
+    if (!st) return true;
     const a = progress.data.attempts[id];
-    if (filt.st === 'belum') return !a && !progress.isStudied(id);
-    if (filt.st === 'salah') return !!a && !a.last;
+    if (st === 'belum') return !a && !progress.isStudied(id);
+    if (st === 'salah') return !!a && !a.last;
+    if (st === 'dipelajari') return progress.isStudied(id);
     return progress.isFlagged(id);
-  };
+  }
 
   /** Perbarui lencana status (dipanggil saat progres berubah). */
   const refreshStatus = () => {
@@ -273,7 +350,11 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
       }
     }
   };
-  const refreshSoon = coalesce(refreshStatus);
+  const refreshSoon = coalesce(() => {
+    refreshStatus();
+    if (filt.st) apply();
+    else paintCounts();
+  });
   const offProg = progress.on('change', refreshSoon);
   onCleanup(() => {
     offProg();
@@ -282,18 +363,28 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
 
   const apply = () => {
     let n = 0;
+    let k = 0;
     for (const e of examples) {
-      const ok =
-        (!filt.sub || e.sub === filt.sub) &&
-        (!filt.lv || e.lv === filt.lv) &&
-        (!filt.form || e.form === filt.form) &&
-        stOk(e.id) &&
-        (!filt.q || filt.q.split(/\s+/).every((w) => index.get(e.id)!.includes(w)));
+      const ok = pass(e);
       $('#ex-' + CSS.escape(e.id), list)!.hidden = !ok;
-      if (ok) n++;
+      if (ok) {
+        n++;
+        if (progress.isStudied(e.id)) k++;
+      }
     }
-    $('#bk-count', host)!.textContent = `Menampilkan ${n} dari ${examples.length} soal`;
+    $('#bk-count', host)!.textContent = `Menampilkan ${n} dari ${examples.length} soal · ${k} dipelajari`;
+    $<HTMLElement>('.bk-sum .progress i', host)!.style.width = `${(100 * k) / Math.max(1, n)}%`;
+    $('#bk-clear', host)!.hidden = !(filt.sub || filt.lv || filt.form || filt.st || filt.q);
     $('#bk-empty', host)!.hidden = n > 0;
+    paintCounts();
+  };
+  const resetFilters = () => {
+    Object.assign(filt, { sub: '', lv: 0, form: '', st: '', q: '' });
+    Object.values(dd).forEach((x) => x.set(''));
+    $<HTMLInputElement>('#bk-q', host)!.value = '';
+    bar.classList.remove('q-open');
+    $('#bk-qbtn', host)!.setAttribute('aria-expanded', 'false');
+    apply();
   };
 
   /* isi malas */
@@ -347,19 +438,11 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     const meta = $('.ex-meta', card)!;
     $('[data-done]', meta)?.remove();
     if (on) meta.insertAdjacentHTML('beforeend', `<span class="tag" data-done>${icon('task_alt')}Dipelajari</span>`);
-    renderChips();
+    apply();
   };
 
   host.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
-    const chip = t.closest<HTMLElement>('.subchips .chip');
-    if (chip) {
-      filt.sub = chip.dataset.sub ?? '';
-      renderChips();
-      apply();
-      save();
-      return;
-    }
     const card = t.closest<HTMLElement>('.ex');
     if (!card) return;
     const ex = byId.get(card.dataset.id!)!;
@@ -419,48 +502,36 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     filt.q = plain((e.target as HTMLInputElement).value).trim();
     apply();
   });
-  $<HTMLSelectElement>('#bk-lv', host)!.addEventListener('change', (e) => {
-    filt.lv = Number((e.target as HTMLSelectElement).value);
-    apply();
+  $('#bk-clear', host)!.addEventListener('click', () => {
+    resetFilters();
     save();
+    dd.sub.el.querySelector('button')!.focus();
   });
-  $<HTMLSelectElement>('#bk-form', host)!.addEventListener('change', (e) => {
-    filt.form = (e.target as HTMLSelectElement).value;
-    apply();
-    save();
-  });
-  $<HTMLSelectElement>('#bk-st', host)!.addEventListener('change', (e) => {
-    filt.st = (e.target as HTMLSelectElement).value;
-    apply();
-    save();
+  const qBtn = $('#bk-qbtn', host)!;
+  qBtn.addEventListener('click', () => {
+    const on = !bar.classList.contains('q-open');
+    bar.classList.toggle('q-open', on);
+    qBtn.setAttribute('aria-expanded', String(on));
+    if (on) $<HTMLInputElement>('#bk-q', host)!.focus();
   });
   const allBtn = $('#bk-all', host)!;
   allBtn.addEventListener('click', () => {
     const on = allBtn.getAttribute('aria-pressed') !== 'true';
     allBtn.setAttribute('aria-pressed', String(on));
-    allBtn.innerHTML = `${icon(on ? 'unfold_less' : 'unfold_more')}<span>${on ? 'Tutup semua' : 'Buka semua'}</span>`;
+    allBtn.innerHTML = icon(on ? 'unfold_less' : 'unfold_more');
+    const lbl = on ? 'Tutup semua pembahasan' : 'Buka semua pembahasan';
+    allBtn.setAttribute('aria-label', lbl);
+    allBtn.title = lbl;
     $$('.ex:not([hidden])', list).forEach((c) => setOpen(c, on));
   });
 
-  $<HTMLSelectElement>('#bk-lv', host)!.value = String(filt.lv);
-  $<HTMLSelectElement>('#bk-form', host)!.value = filt.form;
-  $<HTMLSelectElement>('#bk-st', host)!.value = filt.st;
-  renderChips();
   apply();
 
   return {
     open(id, scroll = true) {
       const card = $('#ex-' + CSS.escape(id), list);
       if (!card) return;
-      if (card.hidden) {
-        Object.assign(filt, { sub: '', lv: 0, form: '', st: '', q: '' });
-        $<HTMLSelectElement>('#bk-st', host)!.value = '';
-        $<HTMLInputElement>('#bk-q', host)!.value = '';
-        $<HTMLSelectElement>('#bk-lv', host)!.value = '0';
-        $<HTMLSelectElement>('#bk-form', host)!.value = '';
-        renderChips();
-        apply();
-      }
+      if (card.hidden) resetFilters();
       setOpen(card, true);
       if (scroll) {
         card.scrollIntoView({ block: 'start' });
@@ -469,7 +540,7 @@ export function mountBank(host: HTMLElement, content: TopicContent, links: BankL
     },
     setSub(sub) {
       filt.sub = sub;
-      renderChips();
+      dd.sub.set(sub);
       apply();
       save();
     },
