@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'reference', 'coverage'] },
+  { ignores: ['dist', 'node_modules', 'reference', 'coverage', 'src/core/icons.gen.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.ts', 'vite.config.ts', 'eslint.config.js'],
+    files: ['tests/**/*.ts', 'scripts/**/*.mjs', 'vite.config.ts', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,

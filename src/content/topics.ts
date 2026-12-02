@@ -1,0 +1,58 @@
+import type { IconName } from '../core/icons';
+import type { ShapeName } from '../core/shapes';
+
+export type TopicId = 'rotasi' | 'keseimbangan' | 'elastisitas';
+export type TopicKey = 'rot' | 'kes' | 'ela';
+
+export interface TopicMeta {
+  id: TopicId;
+  key: TopicKey;
+  no: string;
+  name: string;
+  /** Label pendek untuk navigasi. */
+  short: string;
+  alias: string;
+  icon: IconName;
+  shape: ShapeName;
+  desc: string;
+}
+
+export const TOPICS: TopicMeta[] = [
+  {
+    id: 'rotasi',
+    key: 'rot',
+    no: '01',
+    name: 'Dinamika Rotasi',
+    short: 'Rotasi',
+    alias: 'Torsi, momen inersia, menggelinding',
+    icon: 'autorenew',
+    shape: 'gear',
+    desc: 'Mengapa benda berputar, seberapa sulit diputar, dan bagaimana roda menggelinding. Dari kunci pas sampai penari es.',
+  },
+  {
+    id: 'keseimbangan',
+    key: 'kes',
+    no: '02',
+    name: 'Keseimbangan Benda Tegar',
+    short: 'Seimbang',
+    alias: 'ΣF = 0, Στ = 0, titik berat',
+    icon: 'balance',
+    shape: 'clover4',
+    desc: 'Syarat benda diam tidak bergeser dan tidak berputar: jungkat-jungkit, tangga bersandar, jembatan, dan titik berat.',
+  },
+  {
+    id: 'elastisitas',
+    key: 'ela',
+    no: '03',
+    name: 'Elastisitas',
+    short: 'Elastisitas',
+    alias: 'Tegangan, regangan, hukum Hooke',
+    icon: 'expand',
+    shape: 'flower8',
+    desc: 'Bagaimana kawat dan pegas memanjang saat ditarik, kapan kembali ke bentuk semula, dan kapan putus.',
+  },
+];
+
+export const topicById = (id: string): TopicMeta | undefined => TOPICS.find((t) => t.id === id);
+
+export const LEVELS: Record<1 | 2 | 3 | 4, string> = { 1: 'Dasar', 2: 'Menengah', 3: 'Lanjut', 4: 'HOTS' };

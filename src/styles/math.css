@@ -1,0 +1,236 @@
+/* Rumus (KaTeX), kartu formula, diagram SVG, dan grafik. */
+.katex {
+  font-size: 1.08em;
+  text-rendering: auto;
+}
+.katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.tex-err {
+  color: var(--bad);
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--badc);
+  border-radius: 6px;
+  padding: 0 4px;
+  cursor: help;
+}
+.formula {
+  background: var(--cc);
+  color: var(--con);
+  border-radius: 20px;
+  padding: 12px 18px;
+  font-size: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  overflow-x: auto;
+}
+.formula .katex-display {
+  margin: 0;
+}
+.formula.big {
+  font-size: 22px;
+}
+.kc .formula {
+  margin-top: auto;
+}
+.eq {
+  display: block;
+  padding: 8px 12px;
+  margin: 6px 0;
+  border-radius: 12px;
+  background: var(--surf);
+  border: 1px solid var(--s3);
+  overflow-x: auto;
+}
+.eq .katex-display {
+  margin: 0;
+}
+
+/* ---------- scene (diagram fisika) ---------- */
+.scene {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+}
+.scene text {
+  font-family: var(--font);
+  fill: var(--onv);
+  font-size: 13px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surf);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.scene .lab-fo {
+  overflow: visible;
+}
+.scene .lab-in,
+.plot .lab-in {
+  width: 200px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.scene .lab-in > span,
+.plot .lab-in > span {
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surf) 72%, transparent);
+}
+.scene .lab-in .katex,
+.plot .lab-in .katex {
+  font-size: 1em;
+}
+.scene .body {
+  fill: var(--s3);
+  stroke: var(--onv);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.scene .body-c {
+  fill: color-mix(in srgb, var(--c) 22%, var(--surf));
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.scene .surf {
+  stroke: var(--onv);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.scene .hatch {
+  stroke: var(--ol);
+  stroke-width: 1.4;
+}
+.scene .rope {
+  stroke: var(--onv);
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene .spring {
+  stroke: var(--onv);
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.scene .dim {
+  stroke: var(--ol);
+  stroke-width: 1.3;
+}
+.scene .arm {
+  stroke: var(--arm);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
+}
+.scene .handle {
+  cursor: grab;
+  fill: var(--c);
+  fill-opacity: 0.16;
+  stroke: var(--c);
+  stroke-width: 2;
+  transition: r 0.3s var(--spring);
+}
+.scene .handle:hover,
+.scene .handle:focus {
+  fill-opacity: 0.3;
+  outline: none;
+}
+.scene .handle:active {
+  cursor: grabbing;
+}
+.scene .handle:focus-visible {
+  stroke-width: 4;
+}
+.scene .gridl {
+  stroke: var(--grid2);
+  stroke-width: 1;
+}
+.viz.nofbd .fbd {
+  display: none;
+}
+.viz .zoomwrap {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+/* ---------- plot (grafik) ---------- */
+.plot {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.plot text {
+  font-family: var(--font);
+  fill: var(--onv);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plot .g1 {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.plot .g2 {
+  stroke: var(--grid2);
+  stroke-width: 1;
+}
+.plot .ax {
+  stroke: var(--axis);
+  stroke-width: 1.6;
+}
+.plot .ln {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plot .draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.2s var(--emph) forwards;
+}
+.plot .xh {
+  stroke: var(--ol);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+.plot .tip rect {
+  fill: var(--on);
+}
+.plot .tip text {
+  fill: var(--bg);
+  font-weight: 750;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plot .draw {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

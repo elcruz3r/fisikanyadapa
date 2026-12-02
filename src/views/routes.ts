@@ -1,0 +1,57 @@
+/**
+ * Daftar navigasi dan pemetaan URL → view. View dimuat malas (code splitting)
+ * supaya halaman awal tetap ringan.
+ */
+import type { IconName } from '../core/icons';
+import { TOPICS, topicById } from '../content/topics';
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: IconName;
+  cls: string;
+  path: string[];
+  /** Disembunyikan di bottom bar HP. */
+  extra?: boolean;
+}
+
+export const NAV: NavItem[] = [
+  { id: 'beranda', label: 'Beranda', icon: 'home', cls: 't-home', path: [] },
+  ...TOPICS.map((t) => ({ id: t.id, label: t.short, icon: t.icon, cls: 't-' + t.key, path: [t.id] })),
+  { id: 'kuis', label: 'Kuis', icon: 'quiz', cls: 't-kuis', path: ['kuis'] },
+  { id: 'rumus', label: 'Rumus', icon: 'function', cls: 't-rum', path: ['rumus'] },
+  { id: 'glosarium', label: 'Glosarium', icon: 'dictionary', cls: 't-glo', path: ['glosarium'], extra: true },
+  { id: 'tabel', label: 'Tabel nilai', icon: 'table', cls: 't-tab', path: ['tabel'], extra: true },
+];
+
+export interface ViewModule {
+  render(el: HTMLElement, path: string[]): void | Promise<void>;
+}
+
+export interface ViewDef {
+  nav: string;
+  title: string;
+  icon: IconName;
+  cls: string;
+  load: () => Promise<ViewModule>;
+}
+
+const soon = () => import('./soon');
+
+export function resolveRoute(path: string[]): ViewDef {
+  const [a, b] = path;
+  if (!a) return { nav: 'beranda', title: 'Lab Fisika', icon: 'home', cls: 't-home', load: () => import('./home') };
+  const topic = topicById(a);
+  if (topic) return { nav: topic.id, title: topic.name, icon: topic.icon, cls: 't-' + topic.key, load: soon };
+  if (a === 'dev' && b === 'kitchen-sink')
+    return {
+      nav: '',
+      title: 'Kitchen sink',
+      icon: 'construction',
+      cls: 't-home',
+      load: () => import('./dev/kitchen'),
+    };
+  const n = NAV.find((x) => x.path[0] === a);
+  if (n) return { nav: n.id, title: n.label, icon: n.icon, cls: n.cls, load: soon };
+  return { nav: '', title: 'Halaman tidak ditemukan', icon: 'help', cls: 't-home', load: () => import('./notfound') };
+}

@@ -1,0 +1,232 @@
+/*
+ * Token desain. Setiap materi punya palet tonal --c (aksen), --cc (container),
+ * --con (teks di atas container). Kelas .t-* memasang palet ke elemen.
+ *
+ * Warna semantik diagram (konsisten di semua materi dan legenda):
+ *   --fF gaya · --fW gaya berat · --fN gaya normal · --ff gesekan · --fT tegangan tali
+ *   --arm lengan momen · --fv kecepatan · --fa percepatan · torsi memakai --c materi.
+ *
+ * Kontras diuji otomatis di tests/contrast.test.ts (teks ≥ 4,5:1, grafis ≥ 3:1).
+ * Blok tema gelap ditulis dua kali (media query + [data-theme="dark"]) dan
+ * harus identik; test memeriksa keduanya.
+ */
+:root {
+  --font: 'Roboto Flex Variable', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --emph: cubic-bezier(0.2, 0, 0, 1);
+
+  --bg: #fbf8ff;
+  --surf: #ffffff;
+  --s1: #f5f2fb;
+  --s2: #efecf6;
+  --s3: #e8e5f0;
+  --s4: #e1deea;
+  --on: #1b1b21;
+  --onv: #47464f;
+  --ol: #787680;
+  --olv: #c8c5d0;
+  --ok: #156b2a;
+  --okc: #c8f0cd;
+  --bad: #ba1a1a;
+  --badc: #ffdad6;
+  --warn: #8a5100;
+  --warnc: #ffdcbd;
+  --grid: #dcd9e4;
+  --grid2: #edeaf3;
+  --axis: #5e5c68;
+  --shadow: 0 1px 2px rgba(20, 16, 60, 0.08), 0 4px 14px rgba(20, 16, 60, 0.06);
+
+  /* palet materi */
+  --home: #4c3fd0;
+  --homec: #e3dfff;
+  --homeon: #140067;
+  --rot: #a33e00;
+  --rotc: #ffdbcc;
+  --roton: #360f00;
+  --kes: #006b5e;
+  --kesc: #9ef2df;
+  --keson: #00201b;
+  --ela: #ab1468;
+  --elac: #ffd8e6;
+  --elaon: #3e0021;
+  --kuis: #655f00;
+  --kuisc: #f2e66b;
+  --kuison: #1f1c00;
+  --rum: #844a73;
+  --rumc: #ffd7f0;
+  --rumon: #36072d;
+  --glo: #0b57d0;
+  --gloc: #d6e3ff;
+  --gloon: #001b3f;
+  --tab: #46645f;
+  --tabc: #c9eae3;
+  --tabon: #02201c;
+
+  /* warna semantik diagram */
+  --fF: #d32f2f;
+  --fW: #7a4f3a;
+  --fN: #1565c0;
+  --ff: #d35400;
+  --fT: #7b1fa2;
+  --arm: #707070;
+  --fv: #2e7d32;
+  --fa: #9a6b00;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121318;
+    --surf: #1b1b21;
+    --s1: #1f1f26;
+    --s2: #25252d;
+    --s3: #2e2e37;
+    --s4: #383842;
+    --on: #e5e1ea;
+    --onv: #c8c5d0;
+    --ol: #928f9a;
+    --olv: #47464f;
+    --ok: #7ddb8a;
+    --okc: #0f4d1c;
+    --bad: #ffb4ab;
+    --badc: #690005;
+    --warn: #ffb870;
+    --warnc: #5a3300;
+    --grid: #34343d;
+    --grid2: #26262e;
+    --axis: #a9a6b3;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.25);
+    --home: #c5c0ff;
+    --homec: #3b2db8;
+    --homeon: #e3dfff;
+    --rot: #ffb595;
+    --rotc: #7c2e00;
+    --roton: #ffdbcc;
+    --kes: #6fd8c5;
+    --kesc: #005046;
+    --keson: #9ef2df;
+    --ela: #ffb0cf;
+    --elac: #8a004f;
+    --elaon: #ffd8e6;
+    --kuis: #d5ca51;
+    --kuisc: #4c4700;
+    --kuison: #f2e66b;
+    --rum: #f5b1e0;
+    --rumc: #69325a;
+    --rumon: #ffd7f0;
+    --glo: #aac7ff;
+    --gloc: #0a409a;
+    --gloon: #d6e3ff;
+    --tab: #a6cec7;
+    --tabc: #2e4c47;
+    --tabon: #c9eae3;
+    --fF: #ff8a80;
+    --fW: #d9b49d;
+    --fN: #90c2ff;
+    --ff: #ffad66;
+    --fT: #e2a6f2;
+    --arm: #b4b4b4;
+    --fv: #81c995;
+    --fa: #f2c94c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #121318;
+  --surf: #1b1b21;
+  --s1: #1f1f26;
+  --s2: #25252d;
+  --s3: #2e2e37;
+  --s4: #383842;
+  --on: #e5e1ea;
+  --onv: #c8c5d0;
+  --ol: #928f9a;
+  --olv: #47464f;
+  --ok: #7ddb8a;
+  --okc: #0f4d1c;
+  --bad: #ffb4ab;
+  --badc: #690005;
+  --warn: #ffb870;
+  --warnc: #5a3300;
+  --grid: #34343d;
+  --grid2: #26262e;
+  --axis: #a9a6b3;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --home: #c5c0ff;
+  --homec: #3b2db8;
+  --homeon: #e3dfff;
+  --rot: #ffb595;
+  --rotc: #7c2e00;
+  --roton: #ffdbcc;
+  --kes: #6fd8c5;
+  --kesc: #005046;
+  --keson: #9ef2df;
+  --ela: #ffb0cf;
+  --elac: #8a004f;
+  --elaon: #ffd8e6;
+  --kuis: #d5ca51;
+  --kuisc: #4c4700;
+  --kuison: #f2e66b;
+  --rum: #f5b1e0;
+  --rumc: #69325a;
+  --rumon: #ffd7f0;
+  --glo: #aac7ff;
+  --gloc: #0a409a;
+  --gloon: #d6e3ff;
+  --tab: #a6cec7;
+  --tabc: #2e4c47;
+  --tabon: #c9eae3;
+  --fF: #ff8a80;
+  --fW: #d9b49d;
+  --fN: #90c2ff;
+  --ff: #ffad66;
+  --fT: #e2a6f2;
+  --arm: #b4b4b4;
+  --fv: #81c995;
+  --fa: #f2c94c;
+  color-scheme: dark;
+}
+
+.t-home {
+  --c: var(--home);
+  --cc: var(--homec);
+  --con: var(--homeon);
+}
+.t-rot {
+  --c: var(--rot);
+  --cc: var(--rotc);
+  --con: var(--roton);
+}
+.t-kes {
+  --c: var(--kes);
+  --cc: var(--kesc);
+  --con: var(--keson);
+}
+.t-ela {
+  --c: var(--ela);
+  --cc: var(--elac);
+  --con: var(--elaon);
+}
+.t-kuis {
+  --c: var(--kuis);
+  --cc: var(--kuisc);
+  --con: var(--kuison);
+}
+.t-rum {
+  --c: var(--rum);
+  --cc: var(--rumc);
+  --con: var(--rumon);
+}
+.t-glo {
+  --c: var(--glo);
+  --cc: var(--gloc);
+  --con: var(--gloon);
+}
+.t-tab {
+  --c: var(--tab);
+  --cc: var(--tabc);
+  --con: var(--tabon);
+}
