@@ -52,7 +52,6 @@ const plain = (s: string) => s.replace(/\$[^$]*\$/g, 'x').replace(/<[^>]+>/g, ''
 const STRICT = new Set((process.env.STRICT_SUBS ?? '').split(',').filter(Boolean));
 const PENDING = new Set(
   `
-  keseimbangan/jenis
   `
     .split(/\s+/)
     .filter((x) => x && !STRICT.has(x)),

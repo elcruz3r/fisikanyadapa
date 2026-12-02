@@ -35,6 +35,30 @@ export const GENS: Generator[] = [
       ans: code - 1,
       optVals: [1, 2, 3],
       explain: r`Bila diganggu sedikit, titik berat benda ${c.dh > 0 ? 'naik, sehingga benda kembali: <b>stabil</b>' : c.dh < 0 ? 'turun, sehingga benda makin menjauh: <b>labil</b>' : 'tetap setinggi semula, sehingga benda diam di posisi baru: <b>netral</b>'}.`,
+      solution: {
+        known: [
+          [r`Keadaan benda`, c.text],
+          [r`Uji`, r`benda diganggu (disimpangkan) sedikit lalu dilepas`],
+        ],
+        asked: [r`Jenis keseimbangan benda`],
+        steps: [
+          r`Cara menentukan jenis keseimbangan: ganggu benda sedikit, lalu perhatikan titik beratnya. Naik berarti stabil (benda kembali), turun berarti labil (benda makin menjauh), tetap berarti netral (benda diam di posisi baru).`,
+          c.dh > 0
+            ? r`Pada keadaan ini, gangguan kecil membuat titik berat naik, sehingga gaya berat menghasilkan torsi yang mengembalikan benda ke posisi semula.`
+            : c.dh < 0
+              ? r`Pada keadaan ini, gangguan kecil membuat titik berat turun, sehingga gaya berat menghasilkan torsi yang memperbesar simpangan.`
+              : r`Pada keadaan ini, gangguan kecil tidak mengubah tinggi titik berat; garis kerja berat tetap melalui titik tumpu sehingga tidak ada torsi.`,
+        ],
+        answer: r`Keseimbangan ${KIND[code - 1].toLowerCase()}`,
+        answerValue: code,
+        quick:
+          c.dh > 0
+            ? r`Benda yang stabil selalu berada di posisi titik berat terendah di sekitarnya ✓.`
+            : c.dh < 0
+              ? r`Benda yang labil berada di posisi titik berat tertinggi di sekitarnya, jadi sedikit gangguan membuatnya jatuh ✓.`
+              : r`Benda netral bisa diam di posisi mana pun di sekitarnya karena tinggi titik beratnya tidak berubah ✓.`,
+        mistakes: r`Menilai dari bentuk benda saja. Yang menentukan adalah naik-turunnya titik berat saat benda diganggu sedikit.`,
+      },
       params: { dh: c.dh, idx },
     };
   }),
@@ -44,12 +68,29 @@ export const GENS: Generator[] = [
     const H = g.step(0.6, 3, 0.2);
     const h = H / 2;
     const th = Math.atan(b / 2 / h) / DEG;
+    const cmp = Math.abs(b / 2 - h) < 1e-9 ? '=' : b / 2 > h ? '>' : '<';
     return {
       kind: 'num',
       q: r`${shape === 0 ? `Kotak homogen dengan lebar alas $${n(b)}\\un{m}$` : `Tabung pejal homogen berdiameter $${n(b)}\\un{m}$`} dan tinggi $${n(H)}\un{m}$ dimiringkan dengan bertumpu pada tepi alasnya. Berapa sudut kemiringan maksimum (dalam derajat) agar benda masih kembali tegak bila dilepas?`,
       value: th,
       unit: r`^\circ`,
       explain: r`Batas terguling: titik berat tepat di atas tepi tumpu. $\tan\theta = \dfrac{b/2}{h_\text{tb}} = \dfrac{${n(b / 2)}}{${n(h)}} = ${n(b / 2 / h, 3)} \Rightarrow \theta \approx ${n(th, 3)}^\circ$. Titik berat benda homogen berada di setengah tinggi.`,
+      solution: {
+        known: [
+          [shape === 0 ? r`Lebar alas $b$` : r`Diameter $b$`, r`$${n(b)}\un{m}$`],
+          [r`Tinggi $H$`, r`$${n(H)}\un{m}$`],
+        ],
+        asked: [r`Sudut kemiringan maksimum $\theta$`],
+        steps: [
+          r`Benda homogen: titik berat berada di tengah, $h = \tfrac{H}{2} = ${n(h)}\un{m}$ di atas alas dan $\tfrac{b}{2} = ${n(b / 2)}\un{m}$ dari tepi tumpu.`,
+          r`Benda masih kembali tegak selama garis kerja beratnya jatuh di dalam alas. Batasnya: titik berat tepat di atas tepi tumpu.`,
+          r`Pada batas itu, $\tan\theta = \dfrac{b/2}{h} = \dfrac{${n(b / 2)}}{${n(h)}} = ${n(b / 2 / h, 3)}$`,
+          r`$\theta = \arctan(${n(b / 2 / h, 3)}) \approx ${n(th, 3)}^\circ$`,
+        ],
+        answer: r`$\theta_\text{maks} \approx ${n(th, 3)}^\circ$`,
+        quick: r`Bila $\tfrac{b}{2} = h$, sudutnya tepat $45^\circ$. Di sini $\tfrac{b}{2} ${cmp} h$, jadi $\theta ${cmp} 45^\circ$ ✓.`,
+        mistakes: r`Memakai tinggi penuh $H$ (bukan $\tfrac{H}{2}$) atau lebar penuh $b$ (bukan $\tfrac{b}{2}$), atau membalik pecahan menjadi $\tan\theta = \dfrac{h}{b/2}$.`,
+      },
       params: { b, H },
     };
   }),
@@ -63,6 +104,31 @@ export const GENS: Generator[] = [
       value: hmax,
       unit: 'cm',
       explain: r`Stabil bila titik berat gabungan di bawah pusat bidang sambungan: $\tfrac23 R^3\cdot\tfrac38 R > ${body === 0 ? r`\tfrac13 R^2h\cdot\tfrac14 h` : r`R^2h\cdot\tfrac12 h`} \Rightarrow h < ${body === 0 ? r`\sqrt3\,R` : r`\dfrac{R}{\sqrt2}`} = ${n(hmax, 3)}\un{cm}$.`,
+      solution: {
+        known: [
+          [r`Setengah bola pejal`, r`$R = ${R}\un{cm}$`],
+          [body === 0 ? r`Kerucut pejal` : r`Silinder pejal`, r`jari-jari $R$, tinggi $h$, bahan sama`],
+        ],
+        asked: [r`Tinggi maksimum $h$ agar mainan stabil`],
+        steps: [
+          r`Mainan bertumpu pada permukaan lengkung, sehingga gaya normal selalu mengarah ke pusat bola O (pusat bidang sambungan). Mainan stabil bila titik berat gabungan berada di bawah O.`,
+          body === 0
+            ? r`Ambil O sebagai acuan ($\pi$ dan massa jenis saling coret). Setengah bola: volume $\tfrac23 R^3$, titik berat $\tfrac38 R$ di bawah O. Kerucut: volume $\tfrac13 R^2h$, titik berat $\tfrac14 h$ di atas O.`
+            : r`Ambil O sebagai acuan ($\pi$ dan massa jenis saling coret). Setengah bola: volume $\tfrac23 R^3$, titik berat $\tfrac38 R$ di bawah O. Silinder: volume $R^2h$, titik berat $\tfrac12 h$ di atas O.`,
+          body === 0
+            ? r`Titik berat di bawah O bila $\tfrac23 R^3\cdot\tfrac38 R > \tfrac13 R^2h\cdot\tfrac14 h$, yaitu $\tfrac14 R^4 > \tfrac{1}{12}R^2h^2 \Rightarrow h^2 < 3R^2$`
+            : r`Titik berat di bawah O bila $\tfrac23 R^3\cdot\tfrac38 R > R^2h\cdot\tfrac12 h$, yaitu $\tfrac14 R^4 > \tfrac12 R^2h^2 \Rightarrow h^2 < \tfrac12 R^2$`,
+          body === 0
+            ? r`$h_\text{maks} = \sqrt3\,R = \sqrt3\,(${R}\un{cm}) = ${n(hmax, 3)}\un{cm}$`
+            : r`$h_\text{maks} = \dfrac{R}{\sqrt2} = \dfrac{${R}\un{cm}}{\sqrt2} = ${n(hmax, 3)}\un{cm}$`,
+        ],
+        answer: r`$h_\text{maks} = ${n(hmax, 3)}\un{cm}$`,
+        quick: r`Tepat pada $h = h_\text{maks}$ titik berat berada di O sehingga mainan netral; bila lebih tinggi lagi, mainan labil ✓. Hasilnya sebanding dengan $R$.`,
+        mistakes:
+          body === 0
+            ? r`Memakai titik berat kerucut pejal di $\tfrac13 h$ (itu untuk bidang segitiga); untuk kerucut pejal, titik beratnya $\tfrac14 h$ dari alas.`
+            : r`Memakai titik berat setengah bola di $\tfrac{4R}{3\pi}$ (itu untuk bidang setengah lingkaran); untuk setengah bola pejal, titik beratnya $\tfrac38 R$.`,
+      },
       params: { R, body },
     };
   }),
@@ -84,7 +150,7 @@ export const GENS: Generator[] = [
       q: r`Empat benda homogen berdiri di lantai. Diketahui lebar alas $b$ dan tinggi titik berat $h$ masing-masing. Urutkan dari yang <b>paling stabil</b> terhadap guling (sudut kemiringan maksimum terbesar).`,
       items: objs.map((o, i) => r`Benda ${names[i]}: $b = ${n(o.b)}\un{m}$, $h = ${n(o.h)}\un{m}$`),
       ans,
-      explain: r`Sudut guling maksimum: $\tan\theta = \dfrac{b}{2h}$. Nilai $\tfrac{b}{2h}$: ${objs.map((o, i) => `${names[i]} $= ${n(o.t, 3)}$`).join(', ')}. Makin besar, makin stabil.`,
+      explain: r`Benda mulai terguling saat titik beratnya tepat di atas tepi alas, yaitu pada sudut $\theta$ dengan $\tan\theta = \dfrac{b/2}{h} = \dfrac{b}{2h}$. Makin besar $\tfrac{b}{2h}$ (alas lebar, titik berat rendah), makin besar sudut yang dapat ditahan, jadi makin stabil. Nilai $\tfrac{b}{2h}$: ${objs.map((o, i) => `${names[i]} $= ${n(o.t, 3)}$`).join(', ')}. Urutan dari paling stabil: ${ans.map((i) => names[i]).join(' → ')}.`,
       params: Object.fromEntries(
         objs.flatMap((o, i) => [
           ['b' + i, o.b],
@@ -110,7 +176,7 @@ export const GENS: Generator[] = [
         r`Mengganti kerucut dengan silinder setinggi sama menurunkan titik berat mainan.`,
       ],
       ans: [stable, !stable, true, yCyl < yCone],
-      explain: r`Syarat stabil $h < \sqrt3 R = ${n(Math.sqrt(3) * R, 3)}\un{cm}$; di sini $h = ${n(h)}\un{cm}$, jadi mainan ${stable ? 'stabil' : 'labil'}. Pada $h = \sqrt3 R$ titik berat tepat di pusat sambungan (netral). Silinder lebih berat dan titik beratnya lebih tinggi daripada kerucut setinggi sama, sehingga menaikkan titik berat gabungan.`,
+      explain: r`Acuan di pusat bidang sambungan O. Setengah bola: volume $\tfrac23 R^3$, titik berat $\tfrac38 R$ di bawah O; kerucut: volume $\tfrac13 R^2h$, titik berat $\tfrac14 h$ di atas O. Titik berat gabungan di bawah O bila $\tfrac14 R^4 > \tfrac{1}{12}R^2h^2$, yaitu $h < \sqrt3 R = ${n(Math.sqrt(3) * R, 3)}\un{cm}$. (1) Di sini $h = ${n(h)}\un{cm} ${stable ? '<' : '>'} \sqrt3 R$, jadi titik berat berada di ${stable ? 'bawah' : 'atas'} O dan pernyataan 1 ${stable ? 'benar' : 'salah'}. (2) Titik berat di ${stable ? 'bawah' : 'atas'} O berarti mainan ${stable ? 'stabil' : 'labil'}, jadi pernyataan 2 ${stable ? 'salah' : 'benar'}. (3) Pada $h = \sqrt3 R$ titik berat tepat di O, sehingga berat selalu segaris dengan titik tumpu: netral, benar. (4) Silinder setinggi sama bervolume tiga kali kerucut dan titik beratnya lebih tinggi ($\tfrac12 h$), sehingga titik berat gabungan ${yCyl < yCone ? 'turun' : 'naik'}: pernyataan 4 ${yCyl < yCone ? 'benar' : 'salah'}.`,
       params: { R, h },
     };
   }),
