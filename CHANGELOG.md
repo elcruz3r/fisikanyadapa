@@ -27,7 +27,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **QA.**
   - 28 rute (termasuk 15 lab) tanpa gulir mendatar di 360/768/1280 px, terang dan gelap.
   - Semua elemen fokusabel punya nama.
-  - Lighthouse lokal (mobile): Accessibility, Best Practices, dan SEO 100 di semua halaman yang diuji; Performance 90–95 untuk beranda, halaman materi, dan kuis.
+  - Lighthouse produksi (mobile): Accessibility, Best Practices, dan SEO 100 di semua halaman yang diuji. Performance: beranda 97, materi 94, tab Latihan 90, kuis 98, tabel 92, pencarian `#/cari/katrol` 87 (memuat isi ketiga materi untuk indeks).
   - Audit istilah: tidak ada varian ganda (kesetimbangan/tetapan pegas/anguler).
 
 ### Fase 6 — Halaman global
