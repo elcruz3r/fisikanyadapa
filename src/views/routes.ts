@@ -47,6 +47,7 @@ const GLOBAL: Record<string, () => Promise<ViewModule>> = {
   kuis: () => import('./kuis'),
   rumus: () => import('./rumus'),
   glosarium: () => import('./glosarium'),
+  tabel: () => import('./tabel'),
 };
 
 export function resolveRoute(path: string[]): ViewDef {

@@ -3325,3 +3325,34 @@ ol.qz-review li.no > .ms {
     display: none !important;
   }
 }
+
+/* ---------- tabel nilai #/tabel ---------- */
+.tb-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tb-nav a.chip {
+  text-decoration: none;
+  color: var(--on);
+}
+.tb-nav a.chip .ms {
+  color: var(--c);
+}
+table.tbl tr.tb-grp th {
+  background: var(--s2);
+  color: var(--on);
+  font-size: 13px;
+}
+table.tbl tr.tb-grp th .ms {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 8px;
+  color: var(--c);
+}
+@media print {
+  #tb-inersia,
+  #tb-tb {
+    break-after: page;
+  }
+}
