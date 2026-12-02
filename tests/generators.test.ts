@@ -52,7 +52,7 @@ const plain = (s: string) => s.replace(/\$[^$]*\$/g, 'x').replace(/<[^>]+>/g, ''
 const STRICT = new Set((process.env.STRICT_SUBS ?? '').split(',').filter(Boolean));
 const PENDING = new Set(
   `
-  keseimbangan/engsel keseimbangan/tangga
+  keseimbangan/tangga
   keseimbangan/guling keseimbangan/tuas keseimbangan/titikberat keseimbangan/jenis
   `
     .split(/\s+/)

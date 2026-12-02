@@ -20,6 +20,23 @@ export const GENS: Generator[] = [
       value: T,
       unit: 'N',
       explain: r`Poros di engsel: $T\sin ${a.deg}^\circ\,(${n(L)}) = ${n(mb * G)}(${n(L / 2)}) + ${n(m * G)}(${n(L)}) \Rightarrow T = ${n(T)}\un{N}$. Hanya komponen tali yang tegak lurus batang yang berlengan momen.`,
+      solution: {
+        known: [
+          [r`Batang`, r`$L = ${n(L)}\un{m}$, $m_b = ${n(mb)}\un{kg}$ → $w_b = ${n(mb * G)}\un{N}$ di tengah`],
+          [r`Beban di ujung`, r`$${n(m)}\un{kg}$ → $w = ${n(m * G)}\un{N}$`],
+          [r`Sudut tali–batang $\theta$`, r`$${a.deg}^\circ$, $\sin\theta = ${n(a.sin, 3)}$`],
+        ],
+        asked: [r`Tegangan tali $T$`],
+        steps: [
+          r`Pilih poros di engsel: gaya engsel yang belum diketahui besar dan arahnya tidak muncul di persamaan torsi.`,
+          r`Hanya komponen tali yang tegak lurus batang, $T\sin\theta$, yang berlengan momen $L$. Berat batang berlengan $${n(L / 2)}\un{m}$, beban berlengan $${n(L)}\un{m}$.`,
+          r`$\Sigma\tau_{\text{engsel}} = 0$: $T\sin ${a.deg}^\circ\,(${n(L)}) = (${n(mb * G)})(${n(L / 2)}) + (${n(m * G)})(${n(L)}) = ${n(mb * G * (L / 2) + m * G * L)}\Nm$`,
+          r`$T = \dfrac{${n(mb * G * (L / 2) + m * G * L)}\Nm}{(${n(L)}\un{m})(${n(a.sin, 3)})} = ${n(T)}\un{N}$`,
+        ],
+        answer: r`$T = ${n(T)}\un{N}$`,
+        quick: r`$L$ sebenarnya saling coret: $T = \dfrac{\tfrac12 w_b + w}{\sin\theta} = \dfrac{${n((mb * G) / 2 + m * G)}}{${n(a.sin, 3)}} = ${n(T)}\un{N}$ ✓. Karena $\sin\theta < 1$, $T$ lebih besar dari $\tfrac12 w_b + w$.`,
+        mistakes: r`Mengalikan $T$ langsung dengan $L$ tanpa menguraikannya, atau memakai $\cos\theta$. Hanya komponen tegak lurus batang ($T\sin\theta$) yang menghasilkan torsi.`,
+      },
       params: { L, mb, m, sin: a.sin, cos: a.cos },
     };
   }),
@@ -40,6 +57,23 @@ export const GENS: Generator[] = [
       q: r`Batang homogen sepanjang $${n(L)}\un{m}$ bermassa $${n(mb)}\un{kg}$ berengsel di dinding dan ditahan mendatar oleh tali dari ujung bebasnya ke dinding. Tali membentuk sudut $${a.deg}^\circ$ dengan batang${a.note}, dan beban $${n(m)}\un{kg}$ tergantung di ujung bebas. Besar gaya engsel adalah … ($g = 10\mss$)`,
       ...o,
       explain: r`$T = \dfrac{\tfrac12 w_b + w}{\sin ${a.deg}^\circ} = ${n(T)}\un{N}$, lalu $H = T\cos ${a.deg}^\circ = ${n(H)}\un{N}$ dan $V = w_b + w - T\sin ${a.deg}^\circ = ${n(V)}\un{N}$. $R = \sqrt{H^2 + V^2} = ${n(R, 3)}\un{N}$. Komponen tegak engsel bukan berat total.`,
+      solution: {
+        known: [
+          [r`Batang`, r`$L = ${n(L)}\un{m}$, $w_b = ${n(wb)}\un{N}$ di tengah`],
+          [r`Beban di ujung`, r`$w = ${n(w)}\un{N}$`],
+          [r`Sudut tali–batang $\theta$`, r`$${a.deg}^\circ$`],
+        ],
+        asked: [r`Besar gaya engsel $R$`],
+        steps: [
+          r`Poros di engsel: $T\sin\theta\,L = w_b\tfrac{L}{2} + wL \Rightarrow T = \dfrac{\tfrac12 w_b + w}{\sin ${a.deg}^\circ} = \dfrac{${n(wb / 2 + w)}\un{N}}{${n(a.sin, 3)}} = ${n(T)}\un{N}$`,
+          r`$\Sigma F_x = 0$: komponen mendatar engsel mengimbangi $T\cos\theta$, jadi $H = (${n(T)})(${n(a.cos, 3)}) = ${n(H)}\un{N}$`,
+          r`$\Sigma F_y = 0$: $V = w_b + w - T\sin\theta = ${n(wb + w)} - ${n(T * a.sin)} = ${n(V)}\un{N}$`,
+          r`$R = \sqrt{H^2 + V^2} = \sqrt{(${n(H)})^2 + (${n(V)})^2} = ${n(R, 3)}\un{N}$`,
+        ],
+        answer: r`$R = ${n(R, 3)}\un{N}$`,
+        quick: r`Komponen tegak engsel ternyata $V = \tfrac12 w_b = ${n(wb / 2)}\un{N}$: tali menahan seluruh beban ditambah setengah berat batang, engsel menahan sisanya ✓.`,
+        mistakes: r`Menganggap komponen tegak engsel sama dengan berat total ($${n(wb + w)}\un{N}$), atau menjawab $H$ saja tanpa menggabungkannya dengan $V$.`,
+      },
       params: { L, mb, m, sin: a.sin, cos: a.cos },
     };
   }),
@@ -57,6 +91,22 @@ export const GENS: Generator[] = [
       value: F,
       unit: 'N',
       explain: r`Poros di siku: $F(${n(dF)}) = ${n(ml * G)}(${n(dl)}) + ${n(mb * G)}(${n(db)}) \Rightarrow F = ${n(F)}\un{N}$, jauh lebih besar dari berat beban karena lengan momen otot sangat pendek (tuas jenis III).`,
+      solution: {
+        known: [
+          [r`Beban`, r`$${n(mb)}\un{kg}$ → $${n(mb * G)}\un{N}$, $${cm(db)}\un{cm} = ${n(db)}\un{m}$ dari siku`],
+          [r`Lengan bawah`, r`$${n(ml)}\un{kg}$ → $${n(ml * G)}\un{N}$, $${cm(dl)}\un{cm} = ${n(dl)}\un{m}$ dari siku`],
+          [r`Otot bisep`, r`$${cm(dF)}\un{cm} = ${n(dF)}\un{m}$ dari siku, menarik tegak ke atas`],
+        ],
+        asked: [r`Gaya otot bisep $F$`],
+        steps: [
+          r`Lengan bawah adalah tuas dengan poros di siku. Gaya sendi siku tidak muncul bila torsi dihitung terhadap siku.`,
+          r`$\Sigma\tau_{\text{siku}} = 0$: $F(${n(dF)}) = (${n(ml * G)})(${n(dl)}) + (${n(mb * G)})(${n(db)}) = ${n(ml * G * dl + mb * G * db)}\Nm$`,
+          r`$F = \dfrac{${n(ml * G * dl + mb * G * db)}\Nm}{${n(dF)}\un{m}} = ${n(F)}\un{N}$`,
+        ],
+        answer: r`$F = ${n(F)}\un{N}$`,
+        quick: r`Gaya otot jauh lebih besar dari berat beban ($${n(mb * G)}\un{N}$) karena lengan otot hanya $${cm(dF)}\un{cm}$. Ini ciri tuas jenis III: gaya besar ditukar dengan gerak ujung tangan yang cepat ✓.`,
+        mistakes: r`Lupa torsi berat lengan bawah sendiri, atau mencampur satuan cm dan m dalam satu persamaan torsi.`,
+      },
       params: { dF, ml, dl, mb, db },
     };
   }),
@@ -81,6 +131,23 @@ export const GENS: Generator[] = [
       value: x,
       unit: 'm',
       explain: r`$T_\text{maks}\sin ${a.deg}^\circ\,L = w_b\tfrac{L}{2} + w\,x \Rightarrow x = \dfrac{(${n(Tm)})(${n(a.sin, 3)})(${L}) - (${n(mb * G)})(${n(L / 2)})}{${n(m * G)}} = ${n(x)}\un{m}$.`,
+      solution: {
+        known: [
+          [r`Batang`, r`$L = ${L}\un{m}$, $w_b = ${n(mb * G)}\un{N}$ di tengah`],
+          [r`Kotak`, r`$w = ${n(m * G)}\un{N}$, berjarak $x$ dari engsel`],
+          [r`Tali`, r`$\theta = ${a.deg}^\circ$ terhadap batang, $T_\text{maks} = ${n(Tm)}\un{N}$`],
+        ],
+        asked: [r`Jarak terjauh $x$ kotak dari engsel`],
+        steps: [
+          r`Makin jauh kotak dari engsel, makin besar torsinya sehingga tegangan tali naik. Jarak terjauh dicapai saat $T = T_\text{maks}$.`,
+          r`Poros di engsel: $T_\text{maks}\sin\theta\,L = w_b\tfrac{L}{2} + w\,x$`,
+          r`$(${n(Tm)})(${n(a.sin, 3)})(${L}) = (${n(mb * G)})(${n(L / 2)}) + (${n(m * G)})\,x$`,
+          r`$x = \dfrac{${n(Tm * a.sin * L)} - ${n(mb * G * (L / 2))}}{${n(m * G)}} = ${n(x)}\un{m}$`,
+        ],
+        answer: r`$x = ${n(x)}\un{m}$ dari engsel`,
+        quick: r`$0 < x = ${n(x)}\un{m} < L = ${L}\un{m}$, jadi kotak masih berada di atas batang ✓. Satuan: $\Nm / \un{N} = \un{m}$.`,
+        mistakes: r`Lupa torsi berat batang sendiri, atau memakai $T_\text{maks}$ tanpa dikalikan $\sin\theta$.`,
+      },
       params: { L, mb, m, sin: a.sin, Tm },
     };
   }),
@@ -95,6 +162,21 @@ export const GENS: Generator[] = [
       q: r`Pintu homogen selebar $${n(b)}\un{m}$ bermassa $${n(m)}\un{kg}$ dipasang dengan dua engsel yang berjarak $${n(h)}\un{m}$ satu sama lain. Besar gaya mendatar pada engsel atas adalah … ($g = 10\mss$)`,
       ...o,
       explain: r`Poros di engsel bawah: $H\,(${n(h)}) = w\,\tfrac{b}{2} = ${n(m * G)}(${n(b / 2)}) \Rightarrow H = ${n(H, 3)}\un{N}$. Titik berat pintu berada di tengah lebarnya, bukan di tepi.`,
+      solution: {
+        known: [
+          [r`Pintu`, r`lebar $b = ${n(b)}\un{m}$, $m = ${n(m)}\un{kg}$ → $w = ${n(m * G)}\un{N}$`],
+          [r`Jarak antarengsel $h$`, r`$${n(h)}\un{m}$`],
+        ],
+        asked: [r`Gaya mendatar $H$ pada engsel atas`],
+        steps: [
+          r`Berat pintu bekerja di tengah lebarnya, $\tfrac{b}{2} = ${n(b / 2)}\un{m}$ dari garis engsel, sehingga cenderung memutar pintu menjauhi dinding di bagian atas.`,
+          r`Pilih poros di engsel bawah agar gaya engsel bawah tidak muncul. Gaya mendatar engsel atas berlengan $h$.`,
+          r`$\Sigma\tau = 0$: $H(${n(h)}) = (${n(m * G)})(${n(b / 2)}) \Rightarrow H = ${n(H, 3)}\un{N}$`,
+        ],
+        answer: r`$H = ${n(H, 3)}\un{N}$`,
+        quick: r`$\Sigma F_x = 0$, jadi engsel bawah juga menerima gaya mendatar $${n(H, 3)}\un{N}$ tetapi berlawanan arah ✓. Makin jauh jarak kedua engsel, makin kecil gaya ini.`,
+        mistakes: r`Memakai lebar penuh $b$ sebagai lengan berat, padahal titik berat pintu ada di tengah lebarnya.`,
+      },
       params: { b, m, h },
     };
   }),
@@ -111,6 +193,8 @@ export const GENS: Generator[] = [
     const T = Ty / a.sin;
     const V = mb * G + m * G - Ty;
     const big = T > (mb + m) * G;
+    const v0 = Math.abs(V) < 1e-9;
+    const vneg = V < -1e-9;
     return {
       kind: 'bs',
       q: r`Batang ${light ? 'ringan (massanya diabaikan)' : r`homogen bermassa $${n(mb)}\un{kg}$`} dipasang mendatar dengan engsel di dinding. Beban $${n(m)}\un{kg}$ digantung di ujung bebas, dan tali diikat di <b>${half ? 'tengah batang' : 'ujung bebas'}</b> menuju dinding dengan sudut $${a.deg}^\circ$ terhadap batang${a.note}. Tentukan benar atau salah.`,
@@ -120,8 +204,8 @@ export const GENS: Generator[] = [
         r`Tegangan tali lebih besar daripada berat total batang dan beban.`,
         r`Dengan memilih engsel sebagai poros, gaya engsel tidak muncul dalam persamaan torsi.`,
       ],
-      ans: [Math.abs(V) < 1e-9, V < -1e-9, big, true],
-      explain: r`Poros di engsel: $T_y = ${n(Ty)}\un{N}$, sehingga $V = w_\text{total} - T_y = ${n(V)}\un{N}$ dan $T = T_y/\sin ${a.deg}^\circ = ${n(T)}\un{N}$. Gaya engsel searah batang hanya bila $V = 0$ (batang ringan, tali dan beban di ujung yang sama); $V < 0$ berarti engsel menarik batang ke bawah.`,
+      ans: [v0, vneg, big, true],
+      explain: r`Poros di engsel: $T_y\,${half ? r`\tfrac{L}{2}` : 'L'} = w_b\tfrac{L}{2} + w\,L$, sehingga $T_y = ${n(Ty)}\un{N}$ dan $T = T_y/\sin ${a.deg}^\circ = ${n(T)}\un{N}$. Dari $\Sigma F_y = 0$: $V = w_\text{total} - T_y = ${n((mb + m) * G)} - ${n(Ty)} = ${n(V)}\un{N}$. (1) Gaya engsel searah batang hanya bila $V = 0$${v0 ? ' (terjadi di sini: batang ringan, tali dan beban di ujung yang sama)' : ''}, jadi pernyataan 1 ${v0 ? 'benar' : 'salah'}. (2) ${vneg ? r`$V < 0$ berarti engsel menarik batang ke bawah` : v0 ? r`$V = 0$, tidak ada komponen tegak` : r`$V > 0$ berarti engsel menahan batang ke atas`}, jadi pernyataan 2 ${vneg ? 'benar' : 'salah'}. (3) $T = ${n(T)}\un{N} ${big ? '>' : '<'} w_\text{total} = ${n((mb + m) * G)}\un{N}$, jadi pernyataan 3 ${big ? 'benar' : 'salah'}. (4) Gaya engsel bekerja tepat di poros sehingga lengannya nol: benar.`,
       params: { half, light, mb, m, sin: a.sin },
     };
   }),
@@ -148,7 +232,7 @@ export const GENS: Generator[] = [
       q: r`Batang homogen bermassa $${n(mb)}\un{kg}$ dipasang mendatar dengan engsel di dinding, dan beban $${n(m)}\un{kg}$ digantung di ujung bebasnya. Ujung bebas diikat tali ke dinding; tali hanya kuat menahan $${n(Tmax)}\un{N}$. Pilih <b>semua</b> sudut tali terhadap batang yang aman (tali tidak putus). ($g = 10\mss$, $\sin 37^\circ = 0{,}6$, $\sin 53^\circ = 0{,}8$)`,
       opts: ROPE.map((a) => r`$${a.deg}^\circ$`),
       ans,
-      explain: r`$T = \dfrac{\tfrac12 w_b + w}{\sin\theta} = \dfrac{${n((mb * G) / 2 + m * G)}}{\sin\theta}$: ${ROPE.map((a, i) => r`$${a.deg}^\circ$: $${n(Ts[i], 3)}\un{N}$`).join(', ')}. Makin besar sudut, makin kecil tegangan tali.`,
+      explain: r`Poros di engsel: $T\sin\theta\,L = w_b\tfrac{L}{2} + wL$, sehingga $T = \dfrac{\tfrac12 w_b + w}{\sin\theta} = \dfrac{${n((mb * G) / 2 + m * G)}\un{N}}{\sin\theta}$. Untuk tiap sudut: ${ROPE.map((a, i) => r`$${a.deg}^\circ$: $${n(Ts[i], 3)}\un{N}$ (${Ts[i] <= Tmax ? 'aman' : 'putus'})`).join('; ')}. Batas kekuatan tali $${n(Tmax)}\un{N}$. Makin besar sudut, makin besar $\sin\theta$ dan makin kecil tegangan tali, jadi sudut besar lebih aman.`,
       params: { mb, m, Tmax },
     };
   }),
