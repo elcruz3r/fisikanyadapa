@@ -18,6 +18,21 @@ export const GENS: Generator[] = [
       value: th,
       unit: 'rad',
       explain: r`Sudut = luas di bawah grafik: $\tfrac12(${t1})(${n(w)}) + (${t2})(${n(w)}) + \tfrac12(${t3})(${n(w)}) = ${n(th)}\un{rad}$.`,
+      solution: {
+        known: [
+          [r`Kecepatan sudut maksimum`, r`$\omega_{\max} = ${n(w)}\rads$`],
+          [r`Selang waktu`, r`naik $${t1}\un{s}$, tetap $${t2}\un{s}$, turun $${t3}\un{s}$`],
+        ],
+        asked: [r`Sudut total $\theta$ yang ditempuh`],
+        steps: [
+          r`Pada grafik $\omega$–$t$, sudut yang ditempuh sama dengan luas di bawah grafik. Bentuknya trapesium: segitiga + persegi panjang + segitiga.`,
+          r`$\theta_1 = \tfrac12(${t1}\un{s})(${n(w)}\rads) = ${n(0.5 * t1 * w)}\un{rad}$, $\;\theta_2 = (${t2}\un{s})(${n(w)}\rads) = ${n(t2 * w)}\un{rad}$, $\;\theta_3 = \tfrac12(${t3}\un{s})(${n(w)}\rads) = ${n(0.5 * t3 * w)}\un{rad}$`,
+          r`$\theta = \theta_1 + \theta_2 + \theta_3 = ${n(th)}\un{rad}$`,
+        ],
+        answer: r`$\theta = ${n(th)}\un{rad}$`,
+        quick: r`Rumus trapesium: $\tfrac12(\text{sisi atas} + \text{sisi bawah}) \times \text{tinggi} = \tfrac12(${t2} + ${t1 + t2 + t3})(${n(w)}) = ${n(th)}\un{rad}$ ✓.`,
+        mistakes: r`Mengalikan $\omega_{\max}$ dengan waktu total $${t1 + t2 + t3}\un{s}$, seolah roda berputar dengan kecepatan maksimum sepanjang waktu.`,
+      },
       params: { w, t1, t2, t3 },
     };
   }),
@@ -35,6 +50,22 @@ export const GENS: Generator[] = [
       value: w,
       unit: 'rad/s',
       explain: r`Luas grafik $\tau$–$t$ $= \Delta L = \tfrac12(${t1})(${n(tau)}) + (${t2})(${n(tau)}) + \tfrac12(${t3})(${n(tau)}) = ${n(dL)}\un{kg\,m^2/s}$, lalu $\omega = \Delta L/I = ${n(w)}\rads$.`,
+      solution: {
+        known: [
+          [r`Momen inersia $I$`, r`$${n(I)}\kgm2$, mula-mula diam`],
+          [r`Torsi maksimum`, r`$${n(tau)}\Nm$`],
+          [r`Selang waktu`, r`naik $${t1}\un{s}$, tetap $${t2}\un{s}$, turun $${t3}\un{s}$`],
+        ],
+        asked: [r`Kecepatan sudut akhir $\omega$`],
+        steps: [
+          r`Luas di bawah grafik $\tau$–$t$ adalah impuls sudut, yang sama dengan perubahan momentum sudut $\Delta L$.`,
+          r`$\Delta L = \tfrac12(${t1})(${n(tau)}) + (${t2})(${n(tau)}) + \tfrac12(${t3})(${n(tau)}) = ${n(dL)}\un{kg\,m^2/s}$`,
+          r`Roda mula-mula diam, jadi $\Delta L = I\omega \Rightarrow \omega = \dfrac{\Delta L}{I} = \dfrac{${n(dL)}\un{kg\,m^2/s}}{${n(I)}\kgm2} = ${n(w)}\rads$`,
+        ],
+        answer: r`$\omega = ${n(w)}\rads$`,
+        quick: r`Satuan $\Nm \cdot \un{s} = \un{kg\,m^2/s}$; dibagi $\kgm2$ menjadi $\un{1/s} = \rads$ ✓.`,
+        mistakes: r`Mengira roda berhenti saat torsi kembali nol. Torsi nol hanya berarti $\omega$ tidak berubah lagi; roda tetap berputar dengan $\omega$ yang sudah dicapai.`,
+      },
       params: { tau, t1, t2, t3, I },
     };
   }),
@@ -48,7 +79,7 @@ export const GENS: Generator[] = [
       q: r`Benda-benda berikut bermassa $M$ dan berjari-jari $R$ yang sama, masing-masing diberi torsi yang sama terhadap sumbu pusatnya. Urutkan percepatan sudutnya dari yang <b>terbesar</b>.`,
       items: items.map((it) => it.name),
       ans,
-      explain: r`$\alpha = \tau/I$ dengan $I = kMR^2$: makin kecil $k$, makin besar $\alpha$. Urutan $k$: bola pejal $\tfrac25$ &lt; silinder pejal $\tfrac12$ &lt; bola berongga $\tfrac23$ &lt; cincin $1$.`,
+      explain: r`Hukum II Newton rotasi: $\alpha = \dfrac{\tau}{I}$ dengan $I = kMR^2$. Torsi, massa, dan jari-jari sama, jadi $\alpha$ berbanding terbalik dengan $k$: makin kecil $k$ (massa lebih terpusat dekat sumbu), makin besar $\alpha$. Urutan $k$: bola pejal $\tfrac25$ &lt; silinder pejal $\tfrac12$ &lt; bola berongga $\tfrac23$ &lt; cincin $1$, sehingga dari $\alpha$ terbesar: bola pejal, silinder pejal, bola berongga, cincin tipis.`,
       params: p,
     };
   }),
@@ -63,7 +94,10 @@ export const GENS: Generator[] = [
       q: r`Semua benda dilepas bersamaan dari keadaan diam di puncak bidang miring yang sama. Benda berbentuk bulat menggelinding tanpa slip, balok meluncur di permukaan licin. Pilih <b>semua</b> benda yang tiba di dasar <b>lebih dulu</b> daripada ${ref.name}.`,
       opts: opts.map((o) => o.name),
       ans,
-      explain: r`Percepatan pusat massa $a = \dfrac{g\sin\theta}{1 + k}$ tidak bergantung pada massa dan jari-jari. Benda dengan $k$ lebih kecil dari ${ref.name} ($k = ${ref.k === 1 ? '1' : ref.k === 0.5 ? r`\tfrac12` : r`\tfrac23`}$) tiba lebih dulu.`,
+      explain: r`Percepatan pusat massa $a = \dfrac{g\sin\theta}{1 + k}$ tidak bergantung pada massa dan jari-jari, hanya pada $k$: balok licin $0$, bola pejal $\tfrac25$, silinder pejal $\tfrac12$, bola berongga $\tfrac23$, cincin $1$. Benda dengan $k$ lebih kecil daripada ${ref.name} ($k = ${ref.k === 1 ? '1' : ref.k === 0.5 ? r`\tfrac12` : r`\tfrac23`}$) dipercepat lebih besar sehingga tiba lebih dulu: ${opts
+        .filter((o) => o.k < ref.k)
+        .map((o) => o.name)
+        .join(', ')}.`,
       params: p,
     };
   }),
@@ -80,6 +114,25 @@ export const GENS: Generator[] = [
       q: r`Grafik $\theta$–$t$ sebuah piringan yang dipercepat beraturan berbentuk parabola melalui titik asal, titik $(${t1}\un{s};\ ${n(th1)}\un{rad})$, dan titik $(${t2}\un{s};\ ${n(th2)}\un{rad})$. Percepatan sudutnya adalah …`,
       ...o,
       explain: r`Dari $\theta = \omega_0 t + \tfrac12\alpha t^2$: $\dfrac{\theta}{t} = \omega_0 + \tfrac12\alpha t$. Maka $\tfrac12\alpha = \dfrac{${n(th2)}/${t2} - ${n(th1)}/${t1}}{${t2} - ${t1}}$, sehingga $\alpha = ${a}\radss$ dan $\omega_0 = ${w0}\rads$.`,
+      solution: {
+        known: [
+          [
+            r`Titik pada grafik`,
+            r`$(0;\ 0)$, $(${t1}\un{s};\ ${n(th1)}\un{rad})$, $(${t2}\un{s};\ ${n(th2)}\un{rad})$`,
+          ],
+          [r`Jenis gerak`, r`dipercepat beraturan (grafik parabola)`],
+        ],
+        asked: [r`Percepatan sudut $\alpha$`],
+        steps: [
+          r`Dari $\theta = 0$ saat $t = 0$: $\theta = \omega_0 t + \tfrac12\alpha t^2$. Ada dua titik, jadi dua persamaan untuk dua besaran yang belum diketahui ($\omega_0$ dan $\alpha$).`,
+          r`Bagi dengan $t$: $\dfrac{\theta}{t} = \omega_0 + \tfrac12\alpha t$. Titik 1: $\dfrac{${n(th1)}}{${t1}} = ${n(th1 / t1)}$; titik 2: $\dfrac{${n(th2)}}{${t2}} = ${n(th2 / t2)}$ (dalam $\rads$).`,
+          r`Kurangkan: $\tfrac12\alpha(${t2} - ${t1}) = ${n(th2 / t2)} - ${n(th1 / t1)} \Rightarrow \alpha = \dfrac{2(${n(th2 / t2 - th1 / t1)})}{${t2 - t1}} = ${a}\radss$`,
+          r`Lalu $\omega_0 = ${n(th1 / t1)} - \tfrac12(${a})(${t1}) = ${w0}\rads$.`,
+        ],
+        answer: r`$\alpha = ${a}\radss$`,
+        quick: r`Cek titik 2: $(${w0})(${t2}) + \tfrac12(${a})(${t2})^2 = ${n(th2)}\un{rad}$ ✓.`,
+        mistakes: r`Memakai kemiringan garis antara dua titik, $\dfrac{\Delta\theta}{\Delta t} = ${n((th2 - th1) / (t2 - t1))}$. Itu kecepatan sudut rata-rata, bukan percepatan sudut.`,
+      },
       params: { w0, a, t1, t2, th1, th2 },
     };
   }),

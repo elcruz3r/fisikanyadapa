@@ -52,7 +52,6 @@ const plain = (s: string) => s.replace(/\$[^$]*\$/g, 'x').replace(/<[^>]+>/g, ''
 const STRICT = new Set((process.env.STRICT_SUBS ?? '').split(',').filter(Boolean));
 const PENDING = new Set(
   `
-  rotasi/grafik
   keseimbangan/syarat keseimbangan/partikel keseimbangan/batang keseimbangan/engsel keseimbangan/tangga
   keseimbangan/guling keseimbangan/tuas keseimbangan/titikberat keseimbangan/jenis
   elastisitas/tegangan elastisitas/kurva elastisitas/hooke elastisitas/susunan elastisitas/khusus
