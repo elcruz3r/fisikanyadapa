@@ -198,16 +198,73 @@
   transition:
     opacity 0.2s var(--emph),
     background-color 0.25s var(--emph),
+    box-shadow 0.25s var(--emph),
+    translate 0.35s var(--lg-ease-press),
     scale var(--lg-d-press) var(--lg-ease-press);
 }
+/* skala digerakkan Motion per frame: tanpa transisi CSS (lens.ts menambah .lg-js) */
+.lg-lens.lg-js {
+  transition:
+    opacity 0.2s var(--emph),
+    background-color 0.25s var(--emph),
+    box-shadow 0.25s var(--emph),
+    translate 0.35s var(--lg-ease-press);
+}
+/* terangkat (ditekan / diseret): kaca bening di atas item, latar di bawahnya kabur
+   (+ dibiaskan di Chromium), isi = salinan ikon yang diperbesar & diwarnai aksen */
 .lg-lens.lg-drag {
-  background: var(--lg-hl);
-  scale: 1.12;
+  z-index: 2;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surf) 18%, transparent);
+  -webkit-backdrop-filter: blur(3px) saturate(160%);
+  backdrop-filter: blur(3px) saturate(160%);
   box-shadow:
     inset 0 1px 1px var(--lg-hi),
     inset 0 -1px 1px var(--lg-rim-lo),
     0 0 0 1px var(--lg-rim-lo),
-    0 6px 18px rgb(0 0 0 / 0.18);
+    0 8px 22px rgb(0 0 0 / 0.2);
+}
+.lg-refract .lg-lens.lg-drag[data-lg-refract] {
+  backdrop-filter: blur(2px) saturate(160%) var(--lg-refract);
+}
+/* rim specular yang bergeser searah seretan (--lg-rx dari lens.ts) */
+.lg-lens.lg-drag::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(farthest-corner at var(--lg-rx, 50%) 0%, var(--lg-rim), transparent 60%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.lg-mag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s var(--emph);
+}
+.lg-drag > .lg-mag {
+  opacity: 1;
+}
+.lg-mag > * {
+  color: var(--c, var(--home)) !important;
+  background: none !important;
+  font-weight: 800;
+}
+.lg-mag .pill {
+  background: none !important;
 }
 .lg-draggable {
   touch-action: pan-y;
@@ -271,6 +328,12 @@
 }
 .lg-still .lg-lens.lg-drag {
   scale: none;
+}
+/* reduced-transparency: lensa terangkat tetap tonal padat, tanpa kaca */
+.lg-solid .lg-lens.lg-drag {
+  background: var(--cc, var(--homec));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 @media print {
   .glass {

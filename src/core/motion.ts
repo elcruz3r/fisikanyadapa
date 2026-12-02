@@ -85,7 +85,7 @@ export function velocityTracker() {
 
 /* ------------------------------------------------------------ Motion (malas) */
 
-type MotionMod = typeof import('motion');
+type MotionMod = typeof import('./motion-anim');
 let mod: Promise<MotionMod> | null = null;
 
 /**
@@ -93,7 +93,7 @@ let mod: Promise<MotionMod> | null = null;
  * warmMotion() pada pointerdown supaya siap ketika jari dilepas.
  */
 export function loadMotion(): Promise<MotionMod> {
-  return (mod ??= import('motion'));
+  return (mod ??= import('./motion-anim'));
 }
 
 /** Modul Motion bila sudah termuat (untuk jalur sinkron), selain itu null. */

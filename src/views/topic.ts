@@ -176,6 +176,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       drag: () => true,
       pick: (b) => b.click(),
       attrs: ['aria-selected'],
+      lean: true,
     }),
     ...$$<HTMLElement>('.jump[data-for]', bar).map((n) =>
       lens(n, {
