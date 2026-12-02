@@ -18,6 +18,8 @@ const luasMm = (dmm: number) => (Math.PI * (dmm * 1e-3) ** 2) / 4;
 const GPa = (pa: number) => pa / 1e9;
 /** Faktor perbandingan sebagai TeX: 2 → `2`, 0,25 → `\tfrac14`. */
 const fac = (x: number) => (x >= 1 ? n(x) : r`\tfrac{1}{${n(1 / x)}}`);
+/** Kata kunci benar/salah untuk pembahasan. */
+const bs = (ok: boolean) => (ok ? 'benar' : 'salah');
 
 export const GENS: Generator[] = [
   gen('tegangan', 'tegangan-sigma', 'Tegangan kawat σ = F/A', 1, (g) => {
@@ -33,6 +35,22 @@ export const GENS: Generator[] = [
       q: r`Kawat baja berdiameter $${n(d)}\un{mm}$ menahan beban bermassa $${n(m)}\un{kg}$ ($g = 10\mss$). Tegangan pada kawat adalah …`,
       ...o,
       explain: r`$F = mg = ${n(F)}\un{N}$, $A = \tfrac14\pi d^2 = \tfrac14\pi(${n(d)}\times10^{-3})^2 = ${n(luasMm(d), 3)}\un{m^2}$, sehingga $\sigma = F/A = ${n(sigma, 3)}\Pa$. Pakai jari-jari $r = d/2$ dan ubah $\un{mm^2}$ ke $\un{m^2}$ ($\times10^{-6}$).`,
+      solution: {
+        known: [
+          [r`Diameter kawat $d$`, r`$${n(d)}\un{mm} = ${n(d)}\times10^{-3}\un{m}$`],
+          [r`Massa beban $m$`, r`$${n(m)}\un{kg}$`],
+          [r`Percepatan gravitasi $g$`, r`$10\mss$`],
+        ],
+        asked: [r`Tegangan $\sigma$ pada kawat`],
+        steps: [
+          r`Gaya tarik pada kawat sama dengan berat beban: $F = mg = (${n(m)}\un{kg})(10\mss) = ${n(F)}\un{N}$.`,
+          r`Luas penampang lingkaran: $A = \tfrac14\pi d^2 = \tfrac14\pi(${n(d)}\times10^{-3}\un{m})^2 = ${n(luasMm(d), 3)}\un{m^2}$.`,
+          r`Tegangan adalah gaya per satuan luas: $\sigma = \dfrac{F}{A} = \dfrac{${n(F)}\un{N}}{${n(luasMm(d), 3)}\un{m^2}} = ${n(sigma, 3)}\Pa$.`,
+        ],
+        answer: r`$\sigma = ${n(sigma, 3)}\Pa$`,
+        quick: r`Satuan $\un{N/m^2} = \un{Pa}$ ✓. Nilainya tidak melebihi batas elastis baja, sekitar $${n(bahan('baja').luluh!)}\Pa$ (pendekatan), jadi kawat masih elastis.`,
+        mistakes: r`Lupa mengubah $\un{mm}$ ke $\un{m}$ sehingga hasilnya $10^{6}$ kali terlalu kecil, atau memakai diameter sebagai jari-jari ($A = \pi d^2$) sehingga hasilnya 4 kali terlalu kecil.`,
+      },
       params: { F, d },
     };
   }),
@@ -50,6 +68,23 @@ export const GENS: Generator[] = [
       value: GPa(E),
       unit: 'GPa',
       explain: r`$E = \dfrac{FL_0}{A\,\Delta L} = \dfrac{(${n(F)})(${n(L0)})}{(${n(A)}\times10^{-6})(${n(dL)}\times10^{-3})} = ${n(E, 3)}\Pa \approx ${n(GPa(E), 3)}\GPa$, mendekati nilai pendekatan ${b.nama.toLowerCase()} ($${n(GPa(b.E))}\GPa$).`,
+      solution: {
+        known: [
+          [r`Panjang awal $L_0$`, r`$${n(L0)}\un{m}$`],
+          [r`Luas penampang $A$`, r`$${n(A)}\un{mm^2} = ${n(A)}\times10^{-6}\un{m^2}$`],
+          [r`Gaya tarik $F$`, r`$${n(F)}\un{N}$`],
+          [r`Pertambahan panjang $\Delta L$`, r`$${n(dL)}\un{mm} = ${n(dL)}\times10^{-3}\un{m}$`],
+        ],
+        asked: [r`Modulus Young $E$ (dalam GPa)`],
+        steps: [
+          r`Modulus Young adalah perbandingan tegangan dan regangan: $E = \dfrac{\sigma}{\varepsilon} = \dfrac{F/A}{\Delta L/L_0} = \dfrac{FL_0}{A\,\Delta L}$.`,
+          r`Tegangan: $\sigma = \dfrac{F}{A} = \dfrac{${n(F)}\un{N}}{${n(A)}\times10^{-6}\un{m^2}} = ${n(F / (A * 1e-6), 3)}\Pa$. Regangan: $\varepsilon = \dfrac{\Delta L}{L_0} = \dfrac{${n(dL)}\times10^{-3}\un{m}}{${n(L0)}\un{m}} = ${n((dL * 1e-3) / L0, 3)}$.`,
+          r`$E = \dfrac{${n(F / (A * 1e-6), 3)}\Pa}{${n((dL * 1e-3) / L0, 3)}} = ${n(E, 3)}\Pa = ${n(GPa(E), 3)}\GPa$ (ingat $1\GPa = 10^{9}\Pa$).`,
+        ],
+        answer: r`$E \approx ${n(GPa(E), 3)}\GPa$`,
+        quick: r`Regangan jauh lebih kecil dari 1, wajar untuk logam. Hasilnya mendekati nilai pendekatan ${b.nama.toLowerCase()}, $${n(GPa(b.E))}\GPa$ ✓.`,
+        mistakes: r`Memakai $A$ dalam $\un{mm^2}$ tanpa dikali $10^{-6}$ (hasil $10^{6}$ kali terlalu besar) atau $\Delta L$ dalam mm tanpa dikali $10^{-3}$.`,
+      },
       params: { F, L0, A, dL },
     };
   }),
@@ -66,6 +101,23 @@ export const GENS: Generator[] = [
       q: r`Kawat ${b.nama.toLowerCase()} ($E = ${n(GPa(b.E))}\GPa$, nilai pendekatan) panjangnya $${n(L0)}\un{m}$ dan diameternya $${n(d)}\un{mm}$. Kawat ditarik gaya $${n(F)}\un{N}$. Pertambahan panjangnya adalah …`,
       ...o,
       explain: r`$A = \tfrac14\pi d^2 = ${n(luasMm(d), 3)}\un{m^2}$; $\Delta L = \dfrac{FL_0}{AE} = \dfrac{(${n(F)})(${n(L0)})}{(${n(luasMm(d), 3)})(${n(b.E)})} = ${n(dL / 1e3, 3)}\un{m} = ${n(dL, 3)}\un{mm}$.`,
+      solution: {
+        known: [
+          [r`Modulus Young $E$`, r`$${n(GPa(b.E))}\GPa = ${n(b.E)}\Pa$ (pendekatan)`],
+          [r`Panjang awal $L_0$`, r`$${n(L0)}\un{m}$`],
+          [r`Diameter $d$`, r`$${n(d)}\un{mm} = ${n(d)}\times10^{-3}\un{m}$`],
+          [r`Gaya tarik $F$`, r`$${n(F)}\un{N}$`],
+        ],
+        asked: [r`Pertambahan panjang $\Delta L$`],
+        steps: [
+          r`Luas penampang: $A = \tfrac14\pi d^2 = \tfrac14\pi(${n(d)}\times10^{-3}\un{m})^2 = ${n(luasMm(d), 3)}\un{m^2}$.`,
+          r`Dari $E = \dfrac{FL_0}{A\,\Delta L}$ diperoleh $\Delta L = \dfrac{FL_0}{AE}$.`,
+          r`$\Delta L = \dfrac{(${n(F)}\un{N})(${n(L0)}\un{m})}{(${n(luasMm(d), 3)}\un{m^2})(${n(b.E)}\Pa)} = ${n(dL / 1e3, 3)}\un{m} = ${n(dL, 3)}\un{mm}$`,
+        ],
+        answer: r`$\Delta L = ${n(dL, 3)}\un{mm}$`,
+        quick: r`Regangan $\Delta L/L_0 = ${n(dL / 1e3 / L0, 3)} \ll 1$ ✓: kawat logam di daerah elastis hanya bertambah panjang sedikit sekali.`,
+        mistakes: r`Memakai $A = \pi d^2$ (diameter dianggap jari-jari) sehingga $\Delta L$ menjadi 4 kali terlalu kecil, atau lupa mengubah hasil meter ke milimeter.`,
+      },
       params: { F, L0, d, E: GPa(b.E) },
     };
   }),
@@ -80,6 +132,21 @@ export const GENS: Generator[] = [
       value: d,
       unit: 'mm',
       explain: r`$A_\text{min} = \dfrac{F}{\sigma_\text{elastis}} = \dfrac{${n(F)}}{${n(b.luluh!)}} = ${n(F / b.luluh!, 3)}\un{m^2}$, lalu $d = \sqrt{\dfrac{4A}{\pi}} = ${n(d / 1e3, 3)}\un{m} = ${n(d, 3)}\un{mm}$. Kawat yang dipilih harus berdiameter sama atau lebih besar.`,
+      solution: {
+        known: [
+          [r`Massa beban $m$`, r`$${n(m)}\un{kg}$, sehingga $F = mg = ${n(F)}\un{N}$`],
+          [r`Batas elastis $\sigma_\text{elastis}$`, r`$${n(b.luluh!)}\Pa$ (pendekatan)`],
+        ],
+        asked: [r`Diameter minimum kawat $d_\text{min}$ (dalam mm)`],
+        steps: [
+          r`Agar tetap elastis, tegangan tidak boleh melebihi batas elastis: $\sigma = \dfrac{F}{A} \le \sigma_\text{elastis}$, sehingga $A \ge \dfrac{F}{\sigma_\text{elastis}}$.`,
+          r`$A_\text{min} = \dfrac{${n(F)}\un{N}}{${n(b.luluh!)}\Pa} = ${n(F / b.luluh!, 3)}\un{m^2}$`,
+          r`Dari $A = \tfrac14\pi d^2$: $d_\text{min} = \sqrt{\dfrac{4A_\text{min}}{\pi}} = \sqrt{\dfrac{4(${n(F / b.luluh!, 3)})}{\pi}} = ${n(d / 1e3, 3)}\un{m} = ${n(d, 3)}\un{mm}$`,
+        ],
+        answer: r`$d_\text{min} = ${n(d, 3)}\un{mm}$`,
+        quick: r`Cek balik: dengan $d = ${n(d, 3)}\un{mm}$, $\sigma = F/A$ tepat sama dengan batas elastis ✓. Kawat yang lebih tipis akan melewati batas itu.`,
+        mistakes: r`Menghitung $\sqrt{A/\pi}$ lalu menganggapnya diameter, padahal itu jari-jari (hasilnya setengah dari diameter yang benar).`,
+      },
       params: { F, sy: b.luluh! / 1e6 },
     };
   }),
@@ -93,6 +160,22 @@ export const GENS: Generator[] = [
       value: mmax,
       unit: 'kg',
       explain: r`$F_\text{maks} = \sigma_\text{patah}A = (${n(b.patah)})(${n(luasMm(d), 3)}) = ${n(mmax * G, 3)}\un{N}$, sehingga $m = F/g = ${n(mmax, 3)}\un{kg}$.`,
+      solution: {
+        known: [
+          [r`Tegangan patah $\sigma_\text{patah}$`, r`$${n(b.patah)}\Pa$ (pendekatan)`],
+          [r`Diameter $d$`, r`$${n(d)}\un{mm} = ${n(d)}\times10^{-3}\un{m}$`],
+          [r`$g$`, r`$10\mss$`],
+        ],
+        asked: [r`Massa beban terbesar $m_\text{maks}$`],
+        steps: [
+          r`Luas penampang: $A = \tfrac14\pi d^2 = \tfrac14\pi(${n(d)}\times10^{-3}\un{m})^2 = ${n(luasMm(d), 3)}\un{m^2}$.`,
+          r`${benda(b.id) === 'tali' ? 'Tali' : 'Kawat'} putus ketika tegangannya mencapai tegangan patah: $F_\text{maks} = \sigma_\text{patah}A = (${n(b.patah)}\Pa)(${n(luasMm(d), 3)}\un{m^2}) = ${n(mmax * G, 3)}\un{N}$.`,
+          r`Gaya itu adalah berat beban: $m_\text{maks} = \dfrac{F_\text{maks}}{g} = \dfrac{${n(mmax * G, 3)}\un{N}}{10\mss} = ${n(mmax, 3)}\un{kg}$.`,
+        ],
+        answer: r`$m_\text{maks} = ${n(mmax, 3)}\un{kg}$`,
+        quick: r`Satuan: $\un{Pa}\cdot\un{m^2} = \un{N}$, lalu $\un{N}/(\un{m/s^2}) = \un{kg}$ ✓.`,
+        mistakes: r`Berhenti di $F_\text{maks}$ (newton) tanpa membagi $g$, atau memakai diameter sebagai jari-jari sehingga luasnya 4 kali terlalu besar.`,
+      },
       params: { sp: b.patah / 1e6, d },
     };
   }),
@@ -118,6 +201,28 @@ export const GENS: Generator[] = [
       q: r`Kawat A dan B ditarik gaya yang sama. Dibandingkan kawat A, kawat B ${parts.join(', ')}. Nilai $\Delta L_A/\Delta L_B$ adalah …`,
       ...o,
       explain: r`$\Delta L \propto \dfrac{L_0}{d^2E}$, sehingga $\dfrac{\Delta L_A}{\Delta L_B} = \dfrac{L_A}{L_B}\cdot\dfrac{d_B^2}{d_A^2}\cdot\dfrac{E_B}{E_A} = \dfrac{1}{${nL}}\cdot ${nd * nd}\cdot ${nE} = ${n(ratio, 3)}$. Jangan lupa diameter dikuadratkan.`,
+      solution: {
+        known: [
+          [r`Gaya tarik`, r`sama: $F_A = F_B$`],
+          [r`Panjang`, r`$L_B = ${nL}L_A$`],
+          [r`Diameter`, r`$d_B = ${nd}d_A$`],
+          [r`Modulus Young`, r`$E_B = ${nE}E_A$`],
+        ],
+        asked: [r`Perbandingan $\Delta L_A/\Delta L_B$`],
+        steps: [
+          r`$\Delta L = \dfrac{FL_0}{AE}$ dengan $A = \tfrac14\pi d^2$. Gaya sama, jadi $\Delta L \propto \dfrac{L_0}{d^2E}$.`,
+          r`$\dfrac{\Delta L_A}{\Delta L_B} = \dfrac{L_A}{L_B}\cdot\left(\dfrac{d_B}{d_A}\right)^2\cdot\dfrac{E_B}{E_A} = \dfrac{1}{${nL}}\cdot ${nd}^2\cdot ${nE}$`,
+          r`$\dfrac{\Delta L_A}{\Delta L_B} = ${n(ratio, 3)}$`,
+        ],
+        answer: r`$\Delta L_A/\Delta L_B = ${n(ratio, 3)}$`,
+        quick:
+          ratio > 1
+            ? r`Hasil lebih dari 1: kawat B yang lebih tebal atau lebih kaku meregang lebih sedikit daripada A ✓.`
+            : ratio < 1
+              ? r`Hasil kurang dari 1: kawat B yang lebih panjang meregang lebih banyak daripada A ✓.`
+              : r`Pengaruh panjang dan modulus Young saling meniadakan, jadi kedua kawat meregang sama ✓.`,
+        mistakes: r`Lupa mengkuadratkan perbandingan diameter, atau membalik perbandingan sehingga yang dihitung $\Delta L_B/\Delta L_A$.`,
+      },
       params: { nL, nd, nE },
     };
   }),
@@ -147,7 +252,19 @@ export const GENS: Generator[] = [
         `Regangan kawat ${jadi(c4)}.`,
       ],
       ans: [c1 === tDL, c2 === tS, c3 === 1, c4 === tE],
-      explain: r`$\Delta L = \dfrac{FL_0}{AE}$ dengan $A \propto d^2$; $\sigma = F/A$; $\varepsilon = \sigma/E$. Mengubah ${what} $${k}$ kali membuat $\Delta L$ menjadi $${fac(tDL)}$ kali, $\sigma$ menjadi $${fac(tS)}$ kali, dan $\varepsilon$ menjadi $${fac(tE)}$ kali. Modulus Young adalah sifat bahan, jadi tetap.`,
+      explain: r`Pakai $\Delta L = \dfrac{FL_0}{AE}$ dengan $A = \tfrac14\pi d^2$, $\sigma = F/A$, dan $\varepsilon = \sigma/E$. (1) ${
+        [
+          r`$\Delta L$ sebanding dengan $L_0$`,
+          r`$\Delta L$ berbanding terbalik dengan $A$, sedangkan $A$ sebanding $d^2$`,
+          r`$\Delta L$ sebanding dengan $F$`,
+        ][v]
+      }, jadi pertambahan panjang ${jadi(tDL)}: pernyataan 1 ${bs(c1 === tDL)}. (2) ${
+        [
+          r`$\sigma = F/A$ tidak memuat panjang kawat`,
+          r`$\sigma = F/A$ dan luas penampang menjadi $${k * k}$ kali`,
+          r`$\sigma = F/A$ sebanding dengan $F$`,
+        ][v]
+      }, jadi tegangan ${jadi(tS)}: pernyataan 2 ${bs(c2 === tS)}. (3) Modulus Young adalah sifat bahan, tidak bergantung ukuran kawat atau gaya, jadi tetap: pernyataan 3 ${bs(c3 === 1)}. (4) Karena $E$ tetap, regangan $\varepsilon = \sigma/E$ berubah sama seperti tegangan, yaitu ${jadi(tE)}: pernyataan 4 ${bs(c4 === tE)}.`,
       params: { v, k, c1, c2, c3, c4 },
     };
   }),
@@ -172,7 +289,7 @@ export const GENS: Generator[] = [
         (w, i) => r`Kawat ${names[i]}: ${w.b.nama.toLowerCase()}, $L_0 = ${n(w.L)}\un{m}$, $d = ${n(w.d)}\un{mm}$`,
       ),
       ans,
-      explain: r`Untuk gaya sama, $\Delta L \propto \dfrac{L_0}{d^2E}$: ${ws.map((w, i) => `${names[i]} $= ${n(w.s * 1e3, 3)}$`).join(', ')} (satuan relatif). Makin besar nilainya, makin besar $\Delta L$.`,
+      explain: r`Untuk gaya sama, $\Delta L = \dfrac{FL_0}{AE} \propto \dfrac{L_0}{d^2E}$. Hitung $\dfrac{L_0}{d^2E}$ ($L_0$ dalam m, $d$ dalam mm, $E$ dalam GPa, dikali 1000): ${ws.map((w, i) => `${names[i]} $= ${n(w.s * 1e3, 3)}$`).join(', ')} (satuan relatif). Makin besar nilainya, makin besar $\Delta L$, jadi urutan dari yang terbesar: ${ans.map((i) => names[i]).join(', ')}. Kawat yang panjang, tipis, dan bermodulus Young kecil paling mudah meregang; ingat diameter berpengaruh kuadrat.`,
       params: Object.fromEntries(
         ws.flatMap((w, i) => [
           ['L' + i, w.L],
