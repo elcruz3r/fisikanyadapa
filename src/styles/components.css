@@ -3377,16 +3377,7 @@ ol.qz-review li.no > .ms {
 }
 
 /* pulau 2: link bagian */
-.ab-jump.glass {
-  --lg-alpha: calc(var(--lg-a) * 0.7);
-}
-.ab-jump.glass.lg-dense,
-.lg-hc .ab-jump.glass {
-  --lg-alpha: var(--lg-a-thick);
-}
-.lg-solid .ab-jump.glass {
-  --lg-alpha: 100%;
-}
+/* pulau 2 = material kaca yang sama dengan pulau 1 (revisi #4: tint tipis terbaca bukan kaca) */
 .ab-jump {
   position: relative;
   display: flex;
@@ -3494,20 +3485,24 @@ body.t-cari #searchBtn {
   }
 }
 
-/* HP: baris 1 = kembali · judul · cari · tema; baris 2 = pulau 1 (segmented);
-   baris 3 = pulau 2 (link bagian). Ringkas: kedua pulau berdampingan di baris 2,
-   link bagian tinggal ikon */
+/* HP (< 840 px, revisi UI #4): satu grid tetap. Padding 16 px (+ safe area), semua kontrol
+   44 px, jarak 8 px antarelemen dan antarbaris, tanpa margin/translate manual.
+   Besar (3 baris):  [←][judul ........][cari][tema]
+                     [ Materi        |      Latihan ]      segmented lebar penuh
+                     [ Subtopik    Rumus    Lab     ]      link bagian lebar penuh
+   Ringkas (2 baris): baris 1 sama; baris 2 = segmented ikon (kiri) + link bagian ikon
+   dengan pil aktif berteks (kanan). Transisi: src/views/barmorph.ts */
 @media (max-width: 839.98px) {
   .appbar {
+    --ab-ctl: 44px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
     gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 0;
+    padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0
+      calc(16px + env(safe-area-inset-left));
   }
-  .ab-back {
-    grid-area: 1 / 1;
-  }
-  /* pembungkus dilebur: judul, segmented, dan link bagian menjadi pulau sendiri */
+  /* pembungkus dilebur: judul, segmented, dan link bagian menjadi sel grid sendiri */
   .ab-center,
   .ab-cap {
     display: contents;
@@ -3516,84 +3511,138 @@ body.t-cari #searchBtn {
   .ab-cap::after {
     display: none;
   }
+  .ab-back,
+  .ab-act .lg-circle {
+    width: var(--ab-ctl);
+    height: var(--ab-ctl);
+  }
+  .ab-back .ms,
+  .ab-act .ms,
+  .appbar .tp-tabs .ms,
+  .appbar .jump .ms {
+    font-size: 20px;
+  }
+  .ab-back {
+    grid-area: 1 / 1;
+  }
   .ab-title {
     grid-area: 1 / 2;
-    justify-self: start;
-    max-width: 100%;
-    height: 48px;
-    padding: 0 18px 0 14px;
-    transition:
-      height 0.3s var(--emph),
-      padding 0.3s var(--emph);
+    min-width: 0;
+    height: var(--ab-ctl);
+    padding: 0 16px 0 12px;
   }
   .ab-back[hidden] + .ab-center .ab-title {
     grid-column: 1 / 3;
   }
+  .appbar .crumb {
+    min-width: 0;
+  }
   .ab-act {
     grid-area: 1 / 3;
+    gap: 8px;
   }
+  /* baris 2: segmented selebar penuh, dua bagian sama lebar */
   .ab-nav {
-    grid-area: 2 / 1 / 3 / 4;
-    justify-self: center;
-    width: min(100%, 520px);
-    padding: 4px;
+    grid-area: 2 / 1 / 3 / -1;
+    min-width: 0;
+    height: var(--ab-ctl);
+    padding: 2px;
     border-radius: 999px;
   }
-  .ab-nav .tp-tabs {
+  .ab-nav .ab-tabs {
     width: 100%;
+    height: 100%;
   }
+  .appbar .tp-tabs {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+  .appbar .tp-tabs button {
+    min-height: 0;
+    height: 100%;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  /* baris 3: link bagian selebar penuh, dibagi rata; bila tidak muat digulir mendatar
+     dengan tepi memudar (.more, jumpnav.ts), tidak pernah membungkus */
   .ab-jump {
-    grid-area: 3 / 1 / 4 / 4;
-    justify-self: center;
-  }
-  .appbar .jump a {
-    min-height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
-  /* menyusut saat menggulir ke bawah */
-  .appbar.mini .ab-title {
-    height: 38px;
-    padding: 0 14px 0 12px;
-  }
-  .appbar.mini .crumb,
-  .appbar.mini .crumb b {
-    font-size: 13px;
-  }
-  .appbar.mini .crumb .ms {
-    font-size: 18px;
-  }
-  .appbar.mini .ab-back,
-  .appbar.mini .ab-act .lg-circle {
-    width: 38px;
-    height: 38px;
-  }
-  .appbar.mini .ab-nav {
-    justify-self: start;
-    width: auto;
-    max-width: 100%;
+    grid-area: 3 / 1 / 4 / -1;
+    min-width: 0;
+    height: var(--ab-ctl);
     padding: 2px;
   }
-  .appbar.mini .ab-nav .tp-tabs {
+  .appbar .jump {
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .appbar .jump::-webkit-scrollbar {
+    display: none;
+  }
+  .appbar .jump.more {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  .appbar .jump.jump-out {
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+  }
+  .appbar .jump a {
+    /* sama lebar bila muat; bila tidak, selebar isinya dan baris digulir */
+    flex: 1 0 0;
+    min-width: max-content;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  /* ---- ringkas ---- */
+  .appbar.mini .ab-nav {
+    justify-self: start;
+  }
+  .appbar.mini .ab-nav .ab-tabs,
+  .appbar.mini .tp-tabs {
     width: auto;
-    flex: none;
+  }
+  .appbar.mini .tp-tabs {
+    grid-template-columns: 40px 40px;
   }
   .appbar.mini .tp-tabs button {
-    min-height: 36px;
-    padding: 0 14px;
+    padding: 0;
+    gap: 0;
   }
-  .appbar.mini .tp-tabs button .ms {
+  /* teks disembunyikan secara visual; nama tetap lewat aria-label */
+  .appbar.mini .tp-tabs button > span:not(.ms) {
     display: none;
   }
   .appbar.mini .ab-jump {
-    grid-area: 2 / 1 / 3 / 4;
+    grid-area: 2 / 1 / 3 / -1;
     justify-self: end;
+    max-width: calc(100% - 84px - 8px);
+  }
+  .appbar.mini .jump {
+    width: auto;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .appbar.mini .jump a {
-    min-height: 36px;
-    padding: 0 9px;
-    font-size: 0;
+    flex: none;
+    justify-content: flex-start;
+    min-width: 40px;
+    padding: 0 10px;
     gap: 0;
+  }
+  .appbar.mini .jump-dot,
+  .appbar.mini .jump a > .jl {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

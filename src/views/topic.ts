@@ -155,19 +155,19 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   const tabsSlot = $('#ab-tabs', bar)!;
   const jumpSlot = $('#ab-jump', bar)!;
   tabsSlot.innerHTML = `<div class="tp-tabs" role="tablist" aria-label="Bagian materi">
-      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
-      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
+      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi" aria-label="Materi">${icon('menu_book')}<span>Materi</span></button>
+      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan" aria-label="Latihan">${icon('edit_note')}<span>Latihan</span></button>
     </div>`;
   jumpSlot.innerHTML = `<nav class="jump" aria-label="Lompat ke bagian" data-for="materi">
-      <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
-      <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
-      <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
+      <a href="#tp-peta" data-jump aria-label="Subtopik">${icon('category')}<span class="jl">Subtopik</span></a>
+      <a href="#tp-rumus" data-jump aria-label="Rumus">${icon('function')}<span class="jl">Rumus</span></a>
+      <a href="#tp-lab" data-jump aria-label="Lab">${icon('science')}<span class="jl">Lab</span></a>
     </nav>
     <nav class="jump" aria-label="Lompat ke bagian" data-for="latihan" hidden>
-      <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
-      <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
-      <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
-      <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
+      <a href="#tp-progres" data-jump aria-label="Progres">${icon('monitoring')}<span class="jl">Progres</span></a>
+      <a href="#tp-soal" data-jump aria-label="Bank soal">${icon('list_alt')}<span class="jl">Bank soal</span></a>
+      <a href="#tp-acak" data-jump aria-label="Acak">${icon('shuffle')}<span class="jl">Acak</span></a>
+      <a href="#tp-kuis" data-jump aria-label="Kuis">${icon('quiz')}<span class="jl">Kuis</span></a>
     </nav>`;
   // pulau 1: lensa geser di segmented (bisa diseret). Pulau 2 (link bagian) tanpa lensa:
   // scroll-spy = teks aksen + titik yang meluncur (jumpnav.ts)
@@ -359,6 +359,8 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
           for (const e of ents) {
             const nav = e.target as HTMLElement;
             markDot(nav, nav.querySelector<HTMLElement>('a[aria-current]'));
+            // HP mode besar: link yang tidak muat digulir mendatar, tepi kanan memudar
+            nav.classList.toggle('more', nav.scrollWidth > nav.clientWidth + 1);
           }
         })
       : null;
