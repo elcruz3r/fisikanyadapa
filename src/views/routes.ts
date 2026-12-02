@@ -42,6 +42,11 @@ export interface ViewDef {
 
 const soon = () => import('./soon');
 
+/** Halaman global yang sudah dibangun. */
+const GLOBAL: Record<string, () => Promise<ViewModule>> = {
+  kuis: () => import('./kuis'),
+};
+
 export function resolveRoute(path: string[]): ViewDef {
   const [a, b] = path;
   if (!a) return { nav: 'beranda', title: 'Lab Fisika', icon: 'home', cls: 't-home', load: () => import('./home') };
@@ -65,6 +70,6 @@ export function resolveRoute(path: string[]): ViewDef {
       load: () => import('./dev/kitchen'),
     };
   const n = NAV.find((x) => x.path[0] === a);
-  if (n) return { nav: n.id, title: n.label, icon: n.icon, cls: n.cls, load: soon };
+  if (n) return { nav: n.id, title: n.label, icon: n.icon, cls: n.cls, load: GLOBAL[n.id] ?? soon };
   return { nav: '', title: 'Halaman tidak ditemukan', icon: 'help', cls: 't-home', load: () => import('./notfound') };
 }

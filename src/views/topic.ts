@@ -372,6 +372,10 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       bank?.open(id);
       return true;
     }
+    if (kind === 'konsep' && id) {
+      showKonsep(id);
+      return true;
+    }
     if (kind === 'lab' && id) selectLab(id);
     if (kind === 'acak' && id && !acak?.open(id, Number(path[3]))) toast('Soal pada tautan ini tidak ditemukan.');
     const sec = SECTION[kind ?? ''];

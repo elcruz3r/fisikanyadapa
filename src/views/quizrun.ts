@@ -16,7 +16,10 @@ export interface QuizOpts {
   /** Kunci skor terbaik (id materi atau 'campuran'). */
   key: string;
   gens: Generator[];
+  /** Nama subtopik, berkunci `sub` atau `topik/sub` (wajib bila generator dari beberapa materi). */
   subNames: Record<string, string>;
+  /** Kuis campuran: chip materi untuk memilih semua subtopik satu materi sekaligus. */
+  topics?: { id: string; name: string }[];
   /** Dipanggil saat siswa memilih "pelajari lagi" untuk subtopik tertentu. */
   onSub?: (sub: string, topic: string) => void;
 }
@@ -28,12 +31,32 @@ interface Played {
   ok: boolean;
 }
 
+/** Kunci subtopik unik lintas materi (`energi` ada di rotasi dan elastisitas). */
+const keyOf = (g: Generator) => g.topic + '/' + g.sub;
+
 export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
   let n = 10;
-  let subsOn = new Set(o.gens.map((g) => g.sub));
   let played: Played[] = [];
   let queue: { gen: Generator; item: GenItem }[] = [];
-  const subs = [...new Set(o.gens.map((g) => g.sub))];
+  const subs = [...new Set(o.gens.map(keyOf))];
+  const subsOn = new Set(subs);
+  const nameOf = (k: string) => o.subNames[k] ?? o.subNames[k.split('/')[1]] ?? k;
+  const topicName = (id: string) => o.topics?.find((t) => t.id === id)?.name ?? id;
+  const subsOf = (topic: string) => subs.filter((k) => k.startsWith(topic + '/'));
+  const chip = (s: string) =>
+    `<button class="chip" type="button" data-sub="${s}" aria-pressed="${subsOn.has(s)}">${esc(nameOf(s))}</button>`;
+  const syncChips = () => {
+    $$<HTMLElement>('#qz-subs .chip', host).forEach((x) =>
+      x.setAttribute('aria-pressed', String(subsOn.has(x.dataset.sub!))),
+    );
+    $$<HTMLElement>('#qz-topics .chip', host).forEach((x) => {
+      const ks = subsOf(x.dataset.topic!);
+      const on = ks.filter((k) => subsOn.has(k)).length;
+      x.setAttribute('aria-pressed', on === 0 ? 'false' : on === ks.length ? 'true' : 'mixed');
+    });
+    const c = $('#qz-count', host);
+    if (c) c.textContent = `· ${o.gens.filter((g) => subsOn.has(keyOf(g))).length} jenis soal dipilih`;
+  };
 
   const start = () => {
     const best = progress.bestScore(o.key);
@@ -44,12 +67,23 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
       ]
         .map((k) => `<button type="button" data-v="${k}" aria-pressed="${k === n}">${k} soal</button>`)
         .join('')}</div></div>
-      <div class="field"><span class="lbl">Subtopik</span><div class="chips" id="qz-subs" role="group" aria-label="Pilih subtopik">${subs
-        .map(
-          (s) =>
-            `<button class="chip" type="button" data-sub="${s}" aria-pressed="${subsOn.has(s)}">${esc(o.subNames[s] ?? s)}</button>`,
-        )
-        .join('')}</div></div>
+      ${
+        o.topics
+          ? `<div class="field"><span class="lbl">Materi</span><div class="chips" id="qz-topics" role="group" aria-label="Pilih materi">${o.topics
+              .map((t) => `<button class="chip" type="button" data-topic="${t.id}">${esc(t.name)}</button>`)
+              .join('')}</div></div>`
+          : ''
+      }
+      <div class="field" id="qz-subs"><span class="lbl">Subtopik <span class="muted" id="qz-count"></span></span>${
+        o.topics
+          ? o.topics
+              .map(
+                (t) =>
+                  `<div class="qz-grp"><span class="qz-gl">${esc(t.name)}</span><div class="chips" role="group" aria-label="Subtopik ${esc(t.name)}">${subsOf(t.id).map(chip).join('')}</div></div>`,
+              )
+              .join('')
+          : `<div class="chips" role="group" aria-label="Pilih subtopik">${subs.map(chip).join('')}</div>`
+      }</div>
       <div class="row qz-go"><button class="btn fill lg" type="button" id="qz-start">${icon('play_arrow')}Mulai kuis</button>${best != null ? `<span class="tag">${icon('star', { filled: true })}Skor terbaik ${best}</span>` : ''}</div>
     </div>`;
     $('#qz-n', host)!.addEventListener('click', (e) => {
@@ -64,13 +98,23 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
       const s = b.dataset.sub!;
       if (subsOn.has(s) && subsOn.size > 1) subsOn.delete(s);
       else subsOn.add(s);
-      $$('#qz-subs .chip', host).forEach((x) => x.setAttribute('aria-pressed', String(subsOn.has(x.dataset.sub!))));
+      syncChips();
     });
+    $('#qz-topics', host)?.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('[data-topic]');
+      if (!b) return;
+      const ks = subsOf(b.dataset.topic!);
+      const all = ks.every((k) => subsOn.has(k));
+      if (all && subsOn.size > ks.length) ks.forEach((k) => subsOn.delete(k));
+      else ks.forEach((k) => subsOn.add(k));
+      syncChips();
+    });
+    syncChips();
     $('#qz-start', host)!.addEventListener('click', () => begin());
   };
 
   const begin = () => {
-    const pool = o.gens.filter((g) => subsOn.has(g.sub));
+    const pool = o.gens.filter((g) => subsOn.has(keyOf(g)));
     const seed = randomSeed();
     const r = rng(seed);
     queue = [];
@@ -87,7 +131,7 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
   const ask = (i: number) => {
     const { gen, item } = queue[i];
     host.innerHTML = `<div class="qcard">
-      <div class="qz-top"><span class="tag c">${esc(o.subNames[gen.sub] ?? gen.sub)}</span><span>Soal ${i + 1} dari ${queue.length}</span></div>
+      <div class="qz-top"><span class="tag c">${esc((o.topics ? topicName(gen.topic) + ' · ' : '') + nameOf(keyOf(gen)))}</span><span>Soal ${i + 1} dari ${queue.length}</span></div>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${queue.length}" aria-valuenow="${i}" aria-label="Kemajuan kuis"><i style="width:${(100 * i) / queue.length}%"></i></div>
       <div class="qz-q">${rt(item.q)}</div>
       <div class="qz-ans">${answerUi(item, 'qz-in')}</div>
@@ -139,13 +183,13 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
       .filter((p) => !p.ok)
       .forEach((p) => weak.set(p.gen.topic + p.gen.sub, { sub: p.gen.sub, topic: p.gen.topic }));
     host.innerHTML = `<div class="qcard">
-      <div class="qz-score"><div class="big">${pct}</div><div><h3>${pct >= 80 ? 'Mantap!' : pct >= 60 ? 'Bagus, sedikit lagi' : 'Terus berlatih'}</h3><p>${right} dari ${played.length} soal benar.${record ? ' Skor terbaik baru!' : ''}</p></div></div>
+      <div class="qz-score"><div class="big">${pct}</div><div><h3>${pct >= 80 ? 'Mantap!' : pct >= 60 ? 'Bagus, sedikit lagi' : 'Terus berlatih'}</h3><p>${right} dari ${played.length} soal benar.${record && pct > 0 ? ' Skor terbaik baru!' : ''}</p></div></div>
       ${
         weak.size
           ? `<div><h4 class="qz-h">${icon('school')}Pelajari lagi</h4><div class="chips">${[...weak.values()]
               .map(
                 (w) =>
-                  `<button class="chip" type="button" data-sub="${w.sub}" data-topic="${w.topic}">${icon('menu_book')}${esc(o.subNames[w.sub] ?? w.sub)}</button>`,
+                  `<button class="chip" type="button" data-sub="${w.sub}" data-topic="${w.topic}">${icon('menu_book')}${esc(nameOf(w.topic + '/' + w.sub))}</button>`,
               )
               .join('')}</div></div>`
           : ''
@@ -166,6 +210,5 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
     $<HTMLElement>('.qz-score', host)?.scrollIntoView({ block: 'nearest' });
   };
 
-  subsOn = new Set(subs);
   start();
 }
