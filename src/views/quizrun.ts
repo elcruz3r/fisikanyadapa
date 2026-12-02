@@ -10,7 +10,7 @@ import { rt } from '../core/tex';
 import { fmtTex } from '../core/units';
 import { checkAnswer, type Response } from '../quiz/checker';
 import { randomSeed, rng } from '../quiz/rng';
-import { bestScore } from '../store';
+import { progress } from '../progress';
 
 const LETTER = 'ABCDEFGHIJ';
 
@@ -105,7 +105,7 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
   const subs = [...new Set(o.gens.map((g) => g.sub))];
 
   const start = () => {
-    const best = bestScore.get(o.key);
+    const best = progress.bestScore(o.key);
     host.innerHTML = `<div class="qcard">
       <div><h3 class="qz-title">${icon('quiz')}Kuis parametrik</h3><p>Angka diacak setiap kali, jadi kamu bisa berlatih berulang kali. ${o.gens.length} jenis soal dari ${subs.length} subtopik.</p></div>
       <div class="field"><span class="lbl" id="qz-n-l">Jumlah soal</span><div class="seg" id="qz-n" role="group" aria-labelledby="qz-n-l">${[
@@ -202,6 +202,7 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
       $('.qz-warn', host)!.innerHTML = '';
       const ok = checkAnswer(item, res);
       played.push({ gen, item, res, ok });
+      progress.recordGen(gen.id, ok);
       $$<HTMLButtonElement | HTMLInputElement>('button, input', box).forEach((b) => (b.disabled = true));
       if (item.kind === 'mc' || item.kind === 'multi') {
         const want = Array.isArray(item.ans) ? item.ans : [item.ans];
@@ -227,7 +228,14 @@ export function mountQuiz(host: HTMLElement, o: QuizOpts): void {
   const result = () => {
     const right = played.filter((p) => p.ok).length;
     const pct = Math.round((100 * right) / played.length);
-    const record = bestScore.submit(o.key, pct);
+    const subs: Record<string, [number, number]> = {};
+    for (const p of played) {
+      const k = p.gen.topic + '/' + p.gen.sub;
+      const s = (subs[k] ??= [0, 0]);
+      s[0] += p.ok ? 1 : 0;
+      s[1] += 1;
+    }
+    const record = progress.addQuiz({ key: o.key, pct, n: played.length, subs });
     const weak = new Map<string, { sub: string; topic: string }>();
     played
       .filter((p) => !p.ok)

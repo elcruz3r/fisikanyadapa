@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/math.css';
 
 import { $, runCleanup, toast } from './core/dom';
+import { progress } from './progress';
 import { currentPath } from './router';
 import { resolveRoute, type ViewModule } from './views/routes';
 import { mountShell, setChrome } from './views/shell';
@@ -58,4 +59,5 @@ if (app) {
   mountShell(app);
   window.addEventListener('hashchange', () => void route());
   void route();
+  if (!progress.persistent) toast('Progres tidak bisa disimpan di browser ini.');
 }

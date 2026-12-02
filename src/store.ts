@@ -1,7 +1,11 @@
 /**
- * Penyimpanan lokal (localStorage) yang aman: semua akses dibungkus try/catch
- * sehingga aplikasi tetap jalan di mode privat atau bila penyimpanan diblokir.
+ * Penyimpanan preferensi tampilan (mis. tema) di localStorage, dibungkus
+ * try/catch. Data belajar siswa TIDAK disimpan di sini, melainkan di
+ * src/progress/. `studied` dan `bestScore` dipertahankan sebagai API lama
+ * yang kini meneruskan ke modul progres.
  */
+import { progress } from './progress';
+
 const PREFIX = 'lf_';
 
 export const store = {
@@ -29,36 +33,20 @@ export const store = {
   },
 };
 
-/** Soal yang sudah ditandai "sudah dipelajari". */
+/** Soal yang sudah ditandai "sudah dipelajari" (API lama → progres). */
 export const studied = {
-  all(): Set<string> {
-    return new Set(store.get<string[]>('studied', []));
-  },
-  has(id: string): boolean {
-    return this.all().has(id);
-  },
-  toggle(id: string): boolean {
-    const s = this.all();
-    const on = !s.has(id);
-    if (on) s.add(id);
-    else s.delete(id);
-    store.set('studied', [...s]);
-    return on;
-  },
+  all: (): Set<string> => new Set(progress.data.studied),
+  has: (id: string): boolean => progress.isStudied(id),
+  toggle: (id: string): boolean => progress.toggleStudied(id),
 };
 
-/** Skor kuis terbaik per materi (0–100). */
+/** Skor kuis terbaik per materi, 0–100 (API lama → progres). */
 export const bestScore = {
-  get(topic: string): number | null {
-    return store.get<Record<string, number>>('best', {})[topic] ?? null;
-  },
+  get: (topic: string): number | null => progress.bestScore(topic),
+  /** Hanya memperbarui skor terbaik; kuis memakai progress.addQuiz agar riwayat ikut tersimpan. */
   submit(topic: string, pct: number): boolean {
-    const all = store.get<Record<string, number>>('best', {});
-    if (pct > (all[topic] ?? -1)) {
-      all[topic] = pct;
-      store.set('best', all);
-      return true;
-    }
-    return false;
+    const record = pct > (progress.bestScore(topic) ?? -1);
+    if (record) progress.update((d) => void (d.best[topic] = pct));
+    return record;
   },
 };

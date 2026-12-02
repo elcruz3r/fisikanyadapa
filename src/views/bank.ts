@@ -13,6 +13,7 @@ import { BADGE_SHAPES, shapeSVG } from '../core/shapes';
 import { rt } from '../core/tex';
 import { isClose, parseNum } from '../core/units';
 import { rng } from '../quiz/rng';
+import { progress } from '../progress';
 import { studied } from '../store';
 import { href } from '../router';
 
@@ -317,6 +318,7 @@ export function mountBank(host: HTMLElement, content: TopicContent): BankControl
         fb.innerHTML = `<p class="note warn">${icon('warning')}<span>${ex.numeric ? 'Tulis angka yang valid dulu.' : 'Pilih jawaban dulu.'}</span></p>`;
         return;
       }
+      progress.recordAttempt(ex.id, res);
       fb.innerHTML = `<div class="note ${res ? 'ok' : 'warn'}">${icon(res ? 'celebration' : 'error')}<div><b>${res ? 'Benar!' : 'Belum tepat.'}</b> ${res ? 'Cocokkan langkahmu dengan pembahasan.' : 'Coba lagi atau buka pembahasan.'} <button class="btn text sm" type="button" data-act="open">${icon('visibility')}Lihat pembahasan</button></div></div>`;
     } else {
       const opt = t.closest<HTMLButtonElement>('[data-opt]');

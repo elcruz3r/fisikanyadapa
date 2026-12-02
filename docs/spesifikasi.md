@@ -327,6 +327,7 @@ Kerjakan per fase. Di akhir setiap fase: jalankan semua test, commit, push, lalu
 - **Fase 3 — Dinamika Rotasi:** konsep, rumus, semua soal sesuai outline, 5 lab, generator kuis, test.
 - **Fase 4 — Keseimbangan Benda Tegar:** idem.
 - **Fase 5 — Elastisitas:** idem.
+- **Fase 5B — Latihan & progres:** halaman materi jadi 2 tab (Materi · Latihan) dengan tautan lama tetap jalan, Latihan Acak (mode Acak/Pintar, `lv` di semua generator), pembahasan lengkap untuk generator, progres lokal di `src/progress/` (migrasi kunci lama), lencana & filter progres di bank soal, halaman `#/progres` dengan ekspor/impor/hapus. Rincian: `docs/prompt-fase-5b.md`.
 - **Fase 6 — Global:** Beranda, kuis campuran, ringkasan rumus (siap cetak), glosarium, tabel nilai, pencarian global semua soal.
 - **Fase 7 — Polish & QA:** cek di lebar 360/768/1280 px, mode gelap, keyboard-only, Lighthouse (target ≥ 90 untuk Performance, Accessibility, Best Practices, SEO), lazy-load lab dan konten per materi (code splitting), meta OG/SEO, PWA offline (opsional), audit isi: setiap jawaban sudah dicek test, istilah konsisten.
 
