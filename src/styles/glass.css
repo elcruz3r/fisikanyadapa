@@ -211,8 +211,9 @@
 /* terangkat (ditekan / diseret): kaca bening di atas item, latar di bawahnya kabur
    (+ dibiaskan di Chromium), isi = salinan ikon yang diperbesar & diwarnai aksen */
 .lg-lens.lg-drag {
+  /* di atas isi kapsul; yang dipotong hanya isi lensa (salinan ikon), bukan lensanya */
   z-index: 2;
-  overflow: hidden;
+  overflow: clip;
   background: color-mix(in srgb, var(--surf) 18%, transparent);
   -webkit-backdrop-filter: blur(3px) saturate(160%);
   backdrop-filter: blur(3px) saturate(160%);

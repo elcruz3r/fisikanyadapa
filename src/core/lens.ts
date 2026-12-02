@@ -40,6 +40,11 @@ export interface LensOpts {
   attrs?: string[];
   /** hover (mouse): lensa condong 3 px ke item yang ditunjuk */
   lean?: boolean;
+  /**
+   * Jarak lensa diam dari tepi item & kapsul (px, default 3). Lensa tidak pernah dipotong
+   * overflow: seluruhnya selalu di dalam kapsul lewat geometri (revisi #4 §3c).
+   */
+  inset?: number | (() => number);
 }
 
 export interface Lens {
@@ -86,9 +91,10 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     all()
       .map((it) => ({ it, r: relRect(box, o.part?.(it) ?? it) }))
       .filter((x) => x.r.width > 0);
+  const ins = () => (typeof o.inset === 'function' ? o.inset() : (o.inset ?? 3));
   const rect = (item: HTMLElement): LensBox | null => {
     const t = track();
-    return lensRect([relRect(box, o.part?.(item) ?? item)], 0, t.w, t.px, t.h, t.py);
+    return lensRect([relRect(box, o.part?.(item) ?? item)], 0, t.w, t.px, t.h, t.py, ins());
   };
   const frame = (t: LensBox) => ({
     transform: `translate(${t.x}px, ${t.y}px)`,
@@ -257,7 +263,12 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       const w = ((from.w + t.w) / 2 + (horiz ? Math.abs(dx) * 0.35 : 0)) * (horiz ? 1 : 0.88);
       const h = ((from.h + t.h) / 2 + (horiz ? 0 : Math.abs(dy) * 0.35)) * (horiz ? 0.86 : 1);
       const mid =
-        lensRect([{ left: fx + dx * k - w / 2, top: fy + dy * k - h / 2, width: w, height: h }], 0, tr.w, tr.px) ?? t;
+        lensRect(
+          [{ left: fx + dx * k - w / 2, top: fy + dy * k - h / 2, width: w, height: h }],
+          0,
+          tr.w,
+          Math.max(tr.px, ins()),
+        ) ?? t;
       anim = el.animate([frame(from), { ...frame(mid), offset: k }, frame(t)], {
         duration: sp.duration,
         easing: sp.easing,
@@ -346,11 +357,12 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
           )
         ];
       if (!best) return;
-      const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py);
+      const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py, ins());
       if (!t) return;
       // mengikuti jari 1:1 (titik yang dipegang tetap di bawah jari); lewat ujung ditahan karet
       const off = Math.min(drag.off, t.w);
-      cur = { ...t, x: clampWithRubberBand(px - off, tr.px, tr.w - tr.px - t.w) };
+      const ex = Math.max(tr.px, ins());
+      cur = { ...t, x: clampWithRubberBand(px - off, ex, tr.w - ex - t.w) };
       paint();
       vis.forEach((v) => v.it.classList.toggle('lg-over', v.it === best.it));
     },

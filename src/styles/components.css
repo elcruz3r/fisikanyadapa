@@ -2394,6 +2394,8 @@ kbd {
   scrollbar-width: none;
   /* daftar pendek: seret jari di dalam menu untuk memilih (tanpa gulir) */
   touch-action: none;
+  /* ruang di dalam wadah gulir supaya lensa & bayangannya tidak terpotong tepi daftar */
+  padding: 4px;
 }
 .dd-menu [role='listbox']::-webkit-scrollbar {
   display: none;
@@ -2413,19 +2415,20 @@ kbd {
   -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
   mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
 }
-/* lensa kecil penyorot: meluncur ke item yang ditunjuk pointer / dipilih keyboard */
+/* lensa kecil penyorot: meluncur ke item yang ditunjuk pointer / dipilih keyboard; kotak
+   item menyusut 3 px (dropdown.ts), jadi rim & bayangan selalu di dalam daftar */
 .dd-lens {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 7px;
+  right: 7px;
   top: 0;
-  height: 44px;
-  border-radius: 20px;
+  height: 38px;
+  border-radius: 17px;
   background: var(--lg-hl);
   box-shadow:
     inset 0 1px 0 var(--lg-hi),
     0 0 0 0.5px var(--lg-rim-lo),
-    0 2px 8px rgb(0 0 0 / 0.1);
+    0 1px 3px rgb(0 0 0 / 0.1);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -3391,10 +3394,11 @@ ol.qz-review li.no > .ms {
   min-width: 0;
   max-width: 100%;
   padding: 2px;
-  /* transisi lebar Materi ↔ Latihan (topic.ts): link lama memudar di atas link baru */
-  overflow: clip;
 }
+/* transisi lebar Materi ↔ Latihan (topic.ts): link lama memudar di atas link baru; hanya
+   selama transisi isi dipotong (di luar itu lensa tidak boleh terpotong, revisi #4 §3c) */
 .ab-jump.swapping {
+  overflow: clip;
   pointer-events: none;
 }
 .appbar .jump {

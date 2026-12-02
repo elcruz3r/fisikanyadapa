@@ -38,8 +38,11 @@ export function clampWithRubberBand(x: number, min: number, max: number, k = 0.2
 }
 
 /**
- * Kotak lensa untuk item ke-`active`. `pad` = padding track (sumbu x), `trackHeight` dan
- * `padY` opsional untuk track vertikal (nav rail). Lebar lensa tidak melebihi isi track.
+ * Kotak lensa DIAM untuk item ke-`active`. `pad` = padding track (sumbu x), `trackHeight`
+ * dan `padY` opsional untuk sumbu y. `inset` (revisi #4 §3c): lensa = kotak item yang
+ * menyusut `inset` px di semua sisi, dan tidak pernah lebih dekat dari `inset` px ke tepi
+ * kapsul. Jadi seluruh lensa (rim, sudut, bayangan) selalu di dalam kapsul tanpa perlu
+ * dipotong overflow: batas posisi lewat geometri, bukan pemotongan.
  */
 export function lensRect(
   items: Rect[],
@@ -48,16 +51,19 @@ export function lensRect(
   pad: number,
   trackHeight?: number,
   padY = 0,
+  inset = 0,
 ): LensBox | null {
   const it = items[active];
   if (!it || it.width <= 0 || it.height <= 0) return null;
-  const w = Math.min(it.width, Math.max(0, trackWidth - 2 * pad));
-  const x = clamp(it.left, pad, trackWidth - pad - w);
-  let h = it.height;
-  let y = it.top;
+  const ex = Math.max(pad, inset);
+  const w = Math.min(Math.max(0, it.width - 2 * inset), Math.max(0, trackWidth - 2 * ex));
+  const x = clamp(it.left + inset, ex, trackWidth - ex - w);
+  let h = Math.max(0, it.height - 2 * inset);
+  let y = it.top + inset;
   if (trackHeight !== undefined) {
-    h = Math.min(h, Math.max(0, trackHeight - 2 * padY));
-    y = clamp(y, padY, trackHeight - padY - h);
+    const ey = Math.max(padY, inset);
+    h = Math.min(h, Math.max(0, trackHeight - 2 * ey));
+    y = clamp(y, ey, trackHeight - ey - h);
   }
   return { x, y, w, h };
 }

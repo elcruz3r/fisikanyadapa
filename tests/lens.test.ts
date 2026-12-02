@@ -102,3 +102,39 @@ describe('pengukuran dengan rect tiruan', () => {
     expect(r.x + r.w).toBeLessThanOrEqual(216);
   });
 });
+
+/**
+ * Revisi #4 §3c: lensa tidak dipotong overflow; seluruh kotak lensa diam berada di dalam
+ * kapsul dengan jarak ≥ 3 px di semua sisi, khususnya item pertama & terakhir.
+ */
+describe('lensa diam di dalam kapsul (inset)', () => {
+  const fake = (left: number, top: number, width: number, height: number) => ({
+    getBoundingClientRect: () => ({ left, top, width, height }),
+  });
+  const inside = (r: { x: number; y: number; w: number; h: number }, W: number, H: number, k: number) => {
+    expect(r.x).toBeGreaterThanOrEqual(k);
+    expect(r.y).toBeGreaterThanOrEqual(k);
+    expect(r.x + r.w).toBeLessThanOrEqual(W - k);
+    expect(r.y + r.h).toBeLessThanOrEqual(H - k);
+  };
+
+  it('segmented HP 360 px: track = kapsul (tanpa padding), item mengisi penuh', () => {
+    // kapsul 328 × 44 di x = 16; dua tombol 164 × 44 menempel tepi
+    const cap: TrackLike = { ...fake(16, 60, 328, 44), clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0 };
+    const items = [fake(16, 60, 164, 44), fake(180, 60, 164, 44)].map((f) => relRect(cap, f));
+    for (const i of [0, 1]) inside(lensRect(items, i, 328, 0, 44, 0, 3)!, 328, 44, 3);
+    expect(lensRect(items, 0, 328, 0, 44, 0, 3)).toEqual({ x: 3, y: 3, w: 158, h: 38 });
+  });
+
+  it('bottom bar: item pertama & terakhir (yang meluber) tetap ≥ 3 px dari tepi', () => {
+    const bar: TrackLike = { ...fake(12, 700, 336, 66), clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0 };
+    const items = Array.from({ length: 6 }, (_, i) => relRect(bar, fake(12 + i * 56 + (i === 5 ? 6 : 0), 700, 56, 66)));
+    for (const i of [0, 5]) inside(lensRect(items, i, 336, 0, 66, 0, 3)!, 336, 66, 3);
+  });
+
+  it('padding track lebih besar dari inset: padding yang dipakai', () => {
+    const r = lensRect([{ left: 0, top: 0, width: 60, height: 40 }], 0, 200, 6, 52, 6, 3)!;
+    expect(r.x).toBe(6);
+    expect(r.y).toBe(6);
+  });
+});

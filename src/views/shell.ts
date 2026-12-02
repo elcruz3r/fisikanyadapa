@@ -117,6 +117,8 @@ export function mountShell(root: HTMLElement): void {
     pick: (b) => b.click(),
     arrows: true,
     attrs: ['aria-current'],
+    // desktop: lensa = pil ikon persis; HP: kotak item menyusut 3 px, di dalam kapsul
+    inset: () => (mobile.matches ? 3 : 0),
   });
 
   // Pintasan "/" → pencarian global (kecuali sedang mengetik).

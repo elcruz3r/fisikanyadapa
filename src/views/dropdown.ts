@@ -110,8 +110,9 @@ export function dropdown(o: DropdownOpts): Dropdown {
     const l = lensOf(ul);
     const first = !l.classList.contains('on');
     if (first) l.style.transition = 'opacity 0.2s';
-    l.style.transform = `translateY(${li.offsetTop}px)`;
-    l.style.height = `${li.offsetHeight}px`;
+    // kotak item menyusut 3 px di semua sisi (kiri/kanan lewat CSS)
+    l.style.transform = `translateY(${li.offsetTop + 3}px)`;
+    l.style.height = `${li.offsetHeight - 6}px`;
     l.classList.add('on');
     if (first) requestAnimationFrame(() => (l.style.transition = ''));
   };
