@@ -40,6 +40,7 @@ Hasil akhirnya harus **lebih kaya** dari referensi: ada simulasi fisika waktu ny
 | Ikon | `@material-symbols/svg-400` (gaya **rounded**), diimpor per ikon dengan `?raw` | Hanya ikon yang dipakai yang ikut ter-bundle; sediakan versi outline + filled seperti referensi. |
 | Diagram & grafik | **SVG renderer buatan sendiri** (lihat §5) | Kontrol penuh atas gaya M3, tema gelap, dan label rumus. Jangan pakai Chart.js/D3. |
 | Simulasi | **Integrator buatan sendiri** (semi-implicit Euler atau RK4) + `requestAnimationFrame` | Hasil harus cocok dengan rumus buku. Jangan pakai Matter.js/engine game. |
+| Animasi pegas | **Motion** (npm `motion`, vanilla `animate()`), dimuat malas lewat `loadMotion()` di `src/core/motion.ts` (revisi UI #3) | Pegas yang membawa kecepatan jari (lensa dilepas/dilempar, menu cair). Chunk terpisah ±23 KB gzip, tidak masuk bundel awal. Hanya satu library animasi: GSAP hanya bila Motion tidak cukup (tidak keduanya). **Lenis dilarang** (bentrok dengan sticky, scroll-padding, lompat soal, aksesibilitas). Semua parameter pegas di `src/core/motion.ts`; CSS/WAAPI memakai pegas yang sama lewat `spring()` di glass.ts. |
 | Test | **Vitest** | Memeriksa ulang setiap jawaban numerik (lihat §8). |
 | Lint/format | ESLint + Prettier | |
 | Hosting | **GitHub → Vercel** (auto-deploy setiap push ke `main`) | |

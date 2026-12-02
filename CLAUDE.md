@@ -53,6 +53,16 @@ Referensi gaya: reference/Lab_Transformasi_Geometri.html (M3 Expressive, Roboto 
   :hover hanya di @media (hover:hover) and (pointer:fine).
 - Semua kaca punya fallback reduced-transparency, reduced-motion, dan tanpa backdrop-filter.
 
+## Aturan UI (revisi #3)
+
+- Library animasi yang diizinkan: Motion (vanilla). GSAP hanya bila Motion tidak cukup, tidak keduanya.
+  Lenis dilarang (bentrok dengan sticky/scroll-padding/lompat soal/aksesibilitas). Library lain tetap butuh persetujuan.
+- Semua parameter spring di src/core/motion.ts.
+- Lensa: posisi dari rect item relatif track, selalu di-clamp di dalam kapsul (rubber-band saat diseret).
+- Navigasi utama (Materi | Latihan, lensa) dan link bagian (scroll-spy, tanpa lensa) adalah dua pulau kaca terpisah.
+- Status ringkas top bar = fungsi posisi gulir tab aktif saja.
+- Menu kaca tanpa scrollbar yang terlihat; tanpa latar abu-abu saat hover pada elemen kaca.
+
 ## Alur kerja & git
 
 - Setelah tiap unit kerja: `npm run lint && npm test && npm run build`.

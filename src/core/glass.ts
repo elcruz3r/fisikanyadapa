@@ -14,6 +14,7 @@
  * tests/glass.test.ts + tests/contrast.test.ts.
  */
 
+import { SPRING, type SpringParams } from './motion';
 export type RGB = [number, number, number];
 type RGBA = [number, number, number, number];
 
@@ -54,14 +55,12 @@ export function spring(stiffness = 300, damping = 24, mass = 1): Spring {
   return { easing: `linear(${pts.join(', ')})`, duration: Math.round(T * 1000) };
 }
 
-/** Preset pegas kaca: [kekakuan, redaman]. ζ = c / (2√k). */
+const pair = (s: SpringParams) => [s.stiffness, s.damping, s.mass] as const;
+/** Preset pegas kaca untuk CSS/WAAPI: [kekakuan, redaman, massa], dari SPRING (motion.ts). */
 export const SPRINGS = {
-  /** tombol kembali setelah ditekan, ζ ≈ 0,53 (pantulan kecil) */
-  press: [600, 26],
-  /** lensa meluncur ke tab baru, ζ ≈ 0,73 */
-  lens: [420, 30],
-  /** menu tumbuh dari tombol, ζ ≈ 0,87 */
-  morph: [260, 28],
+  press: pair(SPRING.press),
+  lens: pair(SPRING.lens),
+  morph: pair(SPRING.morph),
 } as const;
 
 /* ---------------------------------------------------------------- kontras */
