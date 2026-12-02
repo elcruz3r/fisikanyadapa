@@ -3248,16 +3248,25 @@ ol.qz-review li.no > .ms {
     height 0.3s var(--emph),
     transform var(--lg-d-press) var(--lg-ease-press);
 }
-/* desktop: judul, segmented, dan lompat bagian dalam satu kapsul di tengah */
+/* dua pulau kaca (revisi UI #3 §4), berdampingan di tengah:
+   pulau 1 = [ikon + judul][Materi | Latihan] dengan lensa (48–52 px);
+   pulau 2 = link bagian, kapsul lebih kecil & tint lebih tipis, tanpa lensa (scroll-spy) */
+.ab-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: auto;
+}
 .ab-cap {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
   max-width: 100%;
-  min-height: 56px;
-  margin-inline: auto;
-  padding: 6px;
+  min-height: 52px;
+  padding: 4px;
 }
 /* kaca di dalam kapsul dinetralkan (tidak menumpuk kaca di atas kaca) */
 @media (min-width: 840px) {
@@ -3284,7 +3293,7 @@ ol.qz-review li.no > .ms {
   gap: 4px;
   min-width: 0;
 }
-.ab-nav:has(> .ab-tabs:empty):has(> .ab-jump:empty) {
+.ab-nav:has(> .ab-tabs:empty) {
   display: none;
 }
 .appbar .crumb {
@@ -3311,11 +3320,6 @@ ol.qz-review li.no > .ms {
 .ab-jump:empty {
   display: none;
 }
-.ab-jump {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-}
 .appbar .tp-tabs {
   min-width: 0;
   padding: 0;
@@ -3326,37 +3330,93 @@ ol.qz-review li.no > .ms {
   min-height: 44px;
   border-radius: 999px;
 }
+
+/* pulau 2: link bagian */
+.ab-jump.glass {
+  --lg-alpha: calc(var(--lg-a) * 0.7);
+}
+.ab-jump.glass.lg-dense,
+.lg-hc .ab-jump.glass {
+  --lg-alpha: var(--lg-a-thick);
+}
+.lg-solid .ab-jump.glass {
+  --lg-alpha: 100%;
+}
+.ab-jump {
+  position: relative;
+  display: flex;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px;
+  /* transisi lebar Materi ↔ Latihan (topic.ts): link lama memudar di atas link baru */
+  overflow: clip;
+}
+.ab-jump.swapping {
+  pointer-events: none;
+}
 .appbar .jump {
   position: relative;
   top: auto;
   z-index: auto;
   min-width: 0;
+  width: max-content;
   padding: 0;
-  gap: 2px;
+  gap: 0;
   border-radius: 999px;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  overflow: visible;
 }
 .appbar .jump[hidden] {
   display: none;
 }
+/* nav lama selama transisi: ditumpuk di atas, tidak mengambil ruang */
+.appbar .jump.jump-out {
+  display: flex;
+  position: absolute;
+  left: 2px;
+  top: 2px;
+}
 .appbar .jump a {
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 34px;
+  padding: 0 11px;
+  gap: 5px;
+  font-size: 13.5px;
   border-radius: 999px;
   transition: color 0.3s var(--emph);
 }
-/* lensa lompat bagian lebih ringan dari lensa segmented: penanda posisi, bukan pilihan */
-.appbar .jump .lg-lens {
-  background: var(--lg-hl);
+.appbar .jump .ms {
+  font-size: 18px;
 }
+/* penanda scroll-spy: teks aksen + titik yang meluncur (bukan lensa) */
 .appbar .jump a[aria-current] {
-  color: var(--on);
+  color: var(--c, var(--on));
+}
+.jump-dot {
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--c, var(--on));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--lg-d-lens) var(--lg-ease-lens),
+    opacity 0.2s var(--emph);
+}
+.jump-dot.on {
+  opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .appbar .jump a:hover {
     color: var(--on);
+  }
+  .appbar .jump a[aria-current]:hover {
+    color: var(--c, var(--on));
   }
 }
 .ab-act {
@@ -3374,14 +3434,23 @@ body.t-cari #searchBtn {
     display: none;
   }
 }
-/* judul materi dipersingkat bila ruang sempit (desktop) agar tab tetap muat */
-@media (min-width: 840px) and (max-width: 1180px) {
+/* judul materi dipersingkat bila ruang sempit (desktop) agar kedua pulau tetap muat */
+@media (min-width: 840px) and (max-width: 1280px) {
   .appbar:has(.ab-tabs:not(:empty)) .crumb b {
     max-width: 14ch;
   }
 }
+@media (min-width: 840px) and (max-width: 1080px) {
+  .appbar .ab-center .jump a {
+    padding: 0 9px;
+    font-size: 0;
+    gap: 0;
+  }
+}
 
-/* HP: baris 1 = kembali · judul · cari · tema; baris 2 = kapsul segmented + lompat bagian */
+/* HP: baris 1 = kembali · judul · cari · tema; baris 2 = pulau 1 (segmented);
+   baris 3 = pulau 2 (link bagian). Ringkas: kedua pulau berdampingan di baris 2,
+   link bagian tinggal ikon */
 @media (max-width: 839.98px) {
   .appbar {
     display: grid;
@@ -3392,7 +3461,8 @@ body.t-cari #searchBtn {
   .ab-back {
     grid-area: 1 / 1;
   }
-  /* kapsul pembungkus dilebur: judul & nav menjadi dua pulau kaca sendiri */
+  /* pembungkus dilebur: judul, segmented, dan link bagian menjadi pulau sendiri */
+  .ab-center,
   .ab-cap {
     display: contents;
   }
@@ -3410,7 +3480,7 @@ body.t-cari #searchBtn {
       height 0.3s var(--emph),
       padding 0.3s var(--emph);
   }
-  .ab-back[hidden] + .ab-cap .ab-title {
+  .ab-back[hidden] + .ab-center .ab-title {
     grid-column: 1 / 3;
   }
   .ab-act {
@@ -3420,27 +3490,22 @@ body.t-cari #searchBtn {
     grid-area: 2 / 1 / 3 / 4;
     justify-self: center;
     width: min(100%, 520px);
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
     padding: 4px;
-    border-radius: 26px;
+    border-radius: 999px;
   }
   .ab-nav .tp-tabs {
     width: 100%;
   }
   .ab-jump {
-    justify-content: center;
-  }
-  .appbar .jump {
-    margin: 0 auto;
+    grid-area: 3 / 1 / 4 / 4;
+    justify-self: center;
   }
   .appbar .jump a {
-    min-height: 40px;
-    padding: 0 12px;
-    font-size: 13.5px;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
   }
-  /* menyusut saat menggulir ke bawah: judul & tombol mengecil, lompat bagian menyatu */
+  /* menyusut saat menggulir ke bawah */
   .appbar.mini .ab-title {
     height: 38px;
     padding: 0 14px 0 12px;
@@ -3458,26 +3523,29 @@ body.t-cari #searchBtn {
     height: 38px;
   }
   .appbar.mini .ab-nav {
-    flex-direction: row;
-    align-items: center;
+    justify-self: start;
     width: auto;
     max-width: 100%;
-    border-radius: 999px;
+    padding: 2px;
   }
   .appbar.mini .ab-nav .tp-tabs {
     width: auto;
     flex: none;
   }
   .appbar.mini .tp-tabs button {
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 14px;
   }
   .appbar.mini .tp-tabs button .ms {
     display: none;
   }
+  .appbar.mini .ab-jump {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: end;
+  }
   .appbar.mini .jump a {
-    min-height: 38px;
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 0 9px;
     font-size: 0;
     gap: 0;
   }

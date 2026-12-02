@@ -62,12 +62,12 @@ export function mountShell(root: HTMLElement): void {
       <div class="main">
         <header class="appbar" id="appbar">
           <a class="ab-back glass lg-btn lg-circle" id="backBtn" href="${href()}" aria-label="Kembali ke beranda" title="Kembali ke beranda" hidden>${icon('arrow_back')}</a>
-          <div class="ab-cap glass lg-cap" id="ab-cap">
-            <div class="ab-title glass lg-cap"><div class="crumb" id="crumb"></div></div>
-            <div class="ab-nav glass" id="ab-nav">
-              <div class="ab-tabs" id="ab-tabs"></div>
-              <div class="ab-jump" id="ab-jump"></div>
+          <div class="ab-center">
+            <div class="ab-cap glass lg-cap" id="ab-cap">
+              <div class="ab-title glass lg-cap"><div class="crumb" id="crumb"></div></div>
+              <div class="ab-nav glass" id="ab-nav"><div class="ab-tabs" id="ab-tabs"></div></div>
             </div>
+            <div class="ab-jump glass lg-cap" id="ab-jump"></div>
           </div>
           <div class="ab-act">
             <a class="glass lg-btn lg-circle" id="searchBtn" href="${href('cari')}" aria-label="Cari soal, konsep, rumus, istilah (tekan /)" title="Cari (/)">${icon('search')}</a>

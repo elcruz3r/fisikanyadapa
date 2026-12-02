@@ -26,6 +26,7 @@ import { mountBank, type BankController } from './bank';
 import { subStats, subSummaryHtml } from './progsum';
 import { mountQuiz } from './quizrun';
 import { holdChrome, syncChrome } from './shell';
+import { markDot, swapJump } from './jumpnav';
 
 type Tab = 'materi' | 'latihan';
 const TAB_OF: Record<string, Tab> = {
@@ -157,18 +158,19 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi">${icon('menu_book')}<span>Materi</span></button>
       <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan">${icon('edit_note')}<span>Latihan</span></button>
     </div>`;
-  jumpSlot.innerHTML = `<nav class="jump" aria-label="Bagian tab Materi" data-for="materi">
+  jumpSlot.innerHTML = `<nav class="jump" aria-label="Lompat ke bagian" data-for="materi">
       <a href="#tp-peta" data-jump>${icon('category')}Subtopik</a>
       <a href="#tp-rumus" data-jump>${icon('function')}Rumus</a>
       <a href="#tp-lab" data-jump>${icon('science')}Lab</a>
     </nav>
-    <nav class="jump" aria-label="Bagian tab Latihan" data-for="latihan" hidden>
+    <nav class="jump" aria-label="Lompat ke bagian" data-for="latihan" hidden>
       <a href="#tp-progres" data-jump>${icon('monitoring')}Progres</a>
       <a href="#tp-soal" data-jump>${icon('list_alt')}Bank soal</a>
       <a href="#tp-acak" data-jump>${icon('shuffle')}Acak</a>
       <a href="#tp-kuis" data-jump>${icon('quiz')}Kuis</a>
     </nav>`;
-  // lensa geser: segmented bisa diseret; lompat bagian mengikuti bagian yang sedang dibaca
+  // pulau 1: lensa geser di segmented (bisa diseret). Pulau 2 (link bagian) tanpa lensa:
+  // scroll-spy = teks aksen + titik yang meluncur (jumpnav.ts)
   const lenses = [
     lens($('.tp-tabs', bar)!, {
       items: '[role=tab]',
@@ -178,13 +180,6 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       attrs: ['aria-selected'],
       lean: true,
     }),
-    ...$$<HTMLElement>('.jump[data-for]', bar).map((n) =>
-      lens(n, {
-        items: 'a[data-jump]',
-        active: (l) => l.find((a) => a.hasAttribute('aria-current')) ?? null,
-        attrs: ['aria-current', 'hidden'],
-      }),
-    ),
   ];
   const fab = $<HTMLElement>('.fab', el)!;
 
@@ -209,7 +204,13 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       b.tabIndex = on ? 0 : -1;
       if (on && opts.focus) b.focus();
     });
-    $$<HTMLElement>('.jump[data-for]', bar).forEach((n) => (n.hidden = n.dataset.for !== next));
+    // pulau 2: set link berganti dengan transisi lebar kapsul
+    swapJump(
+      jumpSlot,
+      prev ? $<HTMLElement>(`.jump[data-for="${prev}"]`, bar) : null,
+      $<HTMLElement>(`.jump[data-for="${next}"]`, bar)!,
+      next === 'latihan' ? 1 : -1,
+    );
     for (const id of ['materi', 'latihan'] as const) {
       const pn = $<HTMLElement>('#pn-' + id, el)!;
       pn.hidden = id !== next;
@@ -238,7 +239,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     // baca posisi di frame berikutnya: tidak memaksa layout saat tab sedang dirender
     requestAnimationFrame(() => {
       updateFab();
-      spy();
+      watchSpy();
     });
   };
 
@@ -277,31 +278,97 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
     // kontrol lab (kapsul kaca menempel) naik di atas FAB; kelas, bukan :has() yang mahal
     el.classList.toggle('fab-on', !fab.hidden);
   };
-  /** Scroll-spy: tautan lompat bagian untuk bagian yang sedang dibaca → aria-current (lensa ikut). */
-  const spy = () => {
-    const nav = $(`.jump[data-for="${tab}"]`, bar);
-    if (!nav) return;
-    const links = $$<HTMLAnchorElement>('a[data-jump]', nav);
-    const lim = appbarH() + 32;
-    const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-    let cur: HTMLAnchorElement | null = null;
-    for (const a of links) {
-      const top = $(a.getAttribute('href')!, el)?.getBoundingClientRect().top;
-      if (top !== undefined && (top <= lim || (end && top < window.innerHeight))) cur = a;
-    }
-    for (const a of links) {
+  /**
+   * Scroll-spy (IntersectionObserver): pita 1 px tepat di bawah top bar. Bagian yang
+   * memotong pita = bagian yang sedang dibaca → aria-current + titik aksen di pulau 2.
+   * Bagian yang turun melewati pita (gulir ke atas) menyerahkan tanda ke bagian sebelumnya.
+   * Di ujung halaman, bagian terakhir yang terlihat yang ditandai.
+   */
+  const navOf = (k: Tab | null) => (k ? $<HTMLElement>(`.jump[data-for="${k}"]`, bar) : null);
+  const linksOf = (nav: HTMLElement) => $$<HTMLAnchorElement>('a[data-jump]', nav);
+  const setCur = (nav: HTMLElement, cur: HTMLAnchorElement | null) => {
+    for (const a of linksOf(nav)) {
       if (a === cur) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
+    markDot(nav, cur);
+  };
+  const linkFor = new Map<Element, HTMLAnchorElement>();
+  let io: IntersectionObserver | null = null;
+  const watchSpy = () => {
+    io?.disconnect();
+    linkFor.clear();
+    if (typeof IntersectionObserver === 'undefined') return;
+    const lim = Math.round(appbarH() + 32);
+    io = new IntersectionObserver(
+      (ents) => {
+        const nav = navOf(tab);
+        if (!nav) return;
+        for (const e of ents) {
+          const a = linkFor.get(e.target);
+          if (!a || !nav.contains(a)) continue;
+          if (e.isIntersecting) setCur(nav, a);
+          else if (a.hasAttribute('aria-current') && e.boundingClientRect.top > lim) {
+            const ls = linksOf(nav);
+            setCur(nav, ls[ls.indexOf(a) - 1] ?? null);
+          }
+        }
+      },
+      { rootMargin: `-${lim}px 0px -${Math.max(0, window.innerHeight - lim - 1)}px 0px` },
+    );
+    const nav = navOf(tab);
+    if (!nav) return;
+    for (const a of linksOf(nav)) {
+      const sec = $(a.getAttribute('href')!, el);
+      if (!sec) continue;
+      linkFor.set(sec, a);
+      io.observe(sec);
+    }
+  };
+  let atEnd = false;
+  const spyEnd = () => {
+    const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (end === atEnd) return;
+    atEnd = end;
+    const nav = navOf(tab);
+    if (!nav) return;
+    if (!end) return watchSpy(); // keluar dari ujung: hitung ulang dari pita
+    let last: HTMLAnchorElement | null = null;
+    for (const a of linksOf(nav)) {
+      const top = $(a.getAttribute('href')!, el)?.getBoundingClientRect().top;
+      if (top !== undefined && top < window.innerHeight) last = a;
+    }
+    if (last) setCur(nav, last);
   };
   const onScroll = () => {
     if (fabRaf) return;
     fabRaf = requestAnimationFrame(() => {
       fabRaf = 0;
       updateFab();
-      spy();
+      spyEnd();
     });
   };
+  // pita mengikuti tinggi top bar (normal ↔ ringkas) & ukuran jendela; titik mengikuti
+  // ukuran link (ringkas = ikon saja)
+  const respy = () => requestAnimationFrame(watchSpy);
+  document.addEventListener('lg:bar', respy);
+  window.addEventListener('resize', respy, { passive: true });
+  const dotRo =
+    typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver((ents) => {
+          for (const e of ents) {
+            const nav = e.target as HTMLElement;
+            markDot(nav, nav.querySelector<HTMLElement>('a[aria-current]'));
+          }
+        })
+      : null;
+  $$<HTMLElement>('.jump[data-for]', bar).forEach((n) => dotRo?.observe(n));
+  onCleanup(() => {
+    io?.disconnect();
+    dotRo?.disconnect();
+    document.removeEventListener('lg:bar', respy);
+    window.removeEventListener('resize', respy);
+  });
   window.addEventListener('scroll', onScroll, { passive: true });
   onCleanup(() => {
     window.removeEventListener('scroll', onScroll);
