@@ -173,11 +173,9 @@
 :where(.has-lens) {
   position: relative;
 }
-/* lensa tidak pernah keluar kapsul: track memotong arah horizontal (vertikal boleh
-   menonjol saat lensa terangkat) */
-.has-lens:not(.jump) {
-  overflow-x: clip;
-}
+/* lensa diam selalu dijepit di dalam kapsul oleh lens.ts (lensRect), jadi track TIDAK
+   memotong isinya: potongan persegi membuat lensa terangkat (scale 1,15) tampak terpotong
+   rata di tepi (revisi #4, gambar 04). Lensa terangkat boleh menonjol simetris seperti iOS. */
 :where(.has-lens) > :not(.lg-lens) {
   position: relative;
   z-index: 1;
