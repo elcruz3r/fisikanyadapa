@@ -62,6 +62,17 @@ export function mountShell(root: HTMLElement): void {
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
   paintThemeBtn();
+
+  // Cetak selalu dengan tema terang: hemat tinta dan kontras di kertas.
+  let before: string | undefined;
+  window.addEventListener('beforeprint', () => {
+    before = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = 'light';
+  });
+  window.addEventListener('afterprint', () => {
+    if (before) document.documentElement.dataset.theme = before;
+    else delete document.documentElement.dataset.theme;
+  });
 }
 
 export function setChrome(v: ViewDef): void {

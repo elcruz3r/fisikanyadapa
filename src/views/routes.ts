@@ -45,6 +45,7 @@ const soon = () => import('./soon');
 /** Halaman global yang sudah dibangun. */
 const GLOBAL: Record<string, () => Promise<ViewModule>> = {
   kuis: () => import('./kuis'),
+  rumus: () => import('./rumus'),
 };
 
 export function resolveRoute(path: string[]): ViewDef {

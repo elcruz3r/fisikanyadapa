@@ -2354,3 +2354,37 @@ ol.qz-review li.no > .ms {
   background: color-mix(in srgb, var(--cc) 50%, transparent);
   border-style: dashed;
 }
+.rm-tools {
+  display: grid;
+  gap: 12px;
+}
+.rm-tools p {
+  margin: 0;
+}
+.rm-tbl td,
+.rm-tbl th {
+  vertical-align: middle;
+}
+@media print {
+  .no-print,
+  .hero-art,
+  .hero .row:has(#rm-print) {
+    display: none !important;
+  }
+  .hero.compact {
+    min-height: 0;
+    padding: 0 0 12px;
+    background: none;
+    color: #000;
+    border-radius: 0;
+  }
+  .rm-sec {
+    break-before: auto;
+  }
+  .rm-tbl tr {
+    break-inside: avoid;
+  }
+  .tbl-wrap {
+    overflow: visible;
+  }
+}
