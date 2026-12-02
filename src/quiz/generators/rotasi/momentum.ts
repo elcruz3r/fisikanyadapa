@@ -16,6 +16,20 @@ export const GENS: Generator[] = [
       value: w2,
       unit: 'rad/s',
       explain: r`Torsi luar nol, jadi $I_1\omega_1 = I_2\omega_2 \Rightarrow \omega_2 = \dfrac{(${n(I1)})(${n(w1)})}{${n(I2)}} = ${n(w2)}\rads$. Energi kinetiknya justru naik (usaha otot).`,
+      solution: {
+        known: [
+          [r`Keadaan awal`, r`$I_1 = ${n(I1)}\kgm2$, $\omega_1 = ${n(w1)}\rads$`],
+          [r`Keadaan akhir`, r`$I_2 = ${n(I2)}\kgm2$`],
+        ],
+        asked: [r`Kecepatan sudut akhir $\omega_2$`],
+        steps: [
+          r`Gesekan diabaikan, jadi tidak ada torsi luar dan momentum sudut kekal: $I_1\omega_1 = I_2\omega_2$.`,
+          r`$\omega_2 = \dfrac{I_1\omega_1}{I_2} = \dfrac{(${n(I1)}\kgm2)(${n(w1)}\rads)}{${n(I2)}\kgm2} = ${n(w2)}\rads$`,
+        ],
+        answer: r`$\omega_2 = ${n(w2)}\rads$`,
+        quick: r`Momen inersia mengecil $${n(I1 / I2, 3)}$ kali, jadi kecepatan sudut membesar dengan faktor yang sama ✓.`,
+        mistakes: r`Mengira energi kinetik rotasi kekal sehingga memakai $I_1\omega_1^2 = I_2\omega_2^2$. Yang kekal adalah momentum sudut $I\omega$; energi kinetiknya bertambah karena otot melakukan usaha.`,
+      },
       params: { I1, w1, I2 },
     };
   }),
@@ -37,6 +51,30 @@ export const GENS: Generator[] = [
       q: r`Piringan A ($I_A = ${n(IA)}\kgm2$) berputar $${n(wA)}\rads$. Piringan B seporos ($I_B = ${n(IB)}\kgm2$) ${bTxt}. Keduanya lalu digabung sehingga berputar bersama. Kecepatan sudut bersamanya (searah putaran A) adalah …`,
       ...o,
       explain: r`Momentum sudut kekal (gaya antarpiringan adalah gaya dalam): $\omega = \dfrac{I_A\omega_A + I_B\omega_B}{I_A + I_B} = \dfrac{(${n(IA)})(${n(wA)}) + (${n(IB)})(${n(wB)})}{${n(IA + IB)}} = ${n(w, 3)}\rads$. Energi kinetik <b>tidak</b> kekal.`,
+      solution: {
+        known: [
+          [r`Piringan A`, r`$I_A = ${n(IA)}\kgm2$, $\omega_A = ${n(wA)}\rads$`],
+          [
+            r`Piringan B`,
+            wB === 0 ? r`$I_B = ${n(IB)}\kgm2$, diam` : r`$I_B = ${n(IB)}\kgm2$, $${n(-wB)}\rads$ berlawanan arah A`,
+          ],
+        ],
+        asked: [r`Kecepatan sudut bersama $\omega$`],
+        steps: [
+          r`Gaya antarpiringan adalah gaya dalam, jadi momentum sudut total kekal. Ambil arah putar A positif${wB === 0 ? '' : r`, sehingga $\omega_B = ${n(wB)}\rads$`}.`,
+          r`$I_A\omega_A + I_B\omega_B = (I_A + I_B)\omega$`,
+          r`$\omega = \dfrac{(${n(IA)})(${n(wA)}) + (${n(IB)})(${n(wB)})}{${n(IA)} + ${n(IB)}} = \dfrac{${n(IA * wA + IB * wB)}}{${n(IA + IB)}} = ${n(w, 3)}\rads$`,
+        ],
+        answer: r`$\omega = ${n(w, 3)}\rads$`,
+        quick:
+          wB === 0
+            ? r`$\omega$ harus lebih kecil daripada $\omega_A = ${n(wA)}\rads$ karena momentum sudut yang sama kini dimiliki inersia yang lebih besar ✓.`
+            : r`Hasil positif berarti gabungan berputar searah A, karena $I_A\omega_A = ${n(IA * wA)}$ lebih besar daripada $|I_B\omega_B| = ${n(-IB * wB)}$ ✓.`,
+        mistakes:
+          wB === 0
+            ? r`Mengira energi kinetik kekal. Penggabungan ini seperti tumbukan tidak lenting: momentum sudut tetap, energi kinetik berkurang.`
+            : r`Lupa memberi tanda negatif pada $\omega_B$ yang berlawanan arah, sehingga kedua momentum sudut dijumlahkan.`,
+      },
       params: { IA, wA, IB, wB },
     };
   }),
@@ -52,6 +90,21 @@ export const GENS: Generator[] = [
       value: w,
       unit: 'rad/s',
       explain: r`$I\omega_0 = (I + mr^2)\omega \Rightarrow \omega = \dfrac{(${n(I0)})(${n(w0)})}{${n(I0)} + (${n(m)})(${n(rr)})^2} = ${n(w)}\rads$. Plastisin yang jatuh tegak tidak membawa momentum sudut terhadap sumbu vertikal.`,
+      solution: {
+        known: [
+          [r`Piringan`, r`$I = ${n(I0)}\kgm2$, $\omega_0 = ${n(w0)}\rads$`],
+          [r`Plastisin`, r`$m = ${n(m)}\un{kg}$, menempel pada $r = ${n(rr)}\un{m}$ dari sumbu`],
+        ],
+        asked: [r`Kecepatan sudut akhir $\omega$`],
+        steps: [
+          r`Plastisin jatuh tegak sehingga tidak membawa momentum sudut terhadap sumbu vertikal, dan tidak ada torsi luar terhadap sumbu itu. Momentum sudut kekal.`,
+          r`Setelah menempel, momen inersia bertambah $mr^2 = (${n(m)}\un{kg})(${n(rr)}\un{m})^2 = ${n(m * rr * rr)}\kgm2$.`,
+          r`$I\omega_0 = (I + mr^2)\omega \Rightarrow \omega = \dfrac{(${n(I0)})(${n(w0)})}{${n(I0)} + ${n(m * rr * rr)}} = ${n(w)}\rads$`,
+        ],
+        answer: r`$\omega = ${n(w)}\rads$`,
+        quick: r`$\omega$ lebih kecil daripada $\omega_0 = ${n(w0)}\rads$ karena momen inersia bertambah, sedangkan $I\omega$ tetap ✓.`,
+        mistakes: r`Lupa mengkuadratkan $r$ pada $mr^2$, atau menganggap $\omega$ tidak berubah karena plastisin "hanya diletakkan".`,
+      },
       params: { I0, w0, m, r: rr },
     };
   }),
@@ -66,6 +119,22 @@ export const GENS: Generator[] = [
       value: t,
       unit: 's',
       explain: r`Impuls sudut: $\tau\,\Delta t = \Delta L = I\omega_0 \Rightarrow \Delta t = \dfrac{(${n(I)})(${n(w0)})}{${n(tau)}} = ${n(t)}\un{s}$.`,
+      solution: {
+        known: [
+          [r`Momen inersia $I$`, r`$${n(I)}\kgm2$`],
+          [r`Kecepatan sudut awal $\omega_0$`, r`$${n(w0)}\rads$, akhir $0$`],
+          [r`Torsi gesek $\tau$`, r`$${n(tau)}\Nm$ (konstan)`],
+        ],
+        asked: [r`Waktu sampai berhenti $\Delta t$`],
+        steps: [
+          r`Impuls sudut sama dengan perubahan momentum sudut: $\tau\,\Delta t = \Delta L$.`,
+          r`Momentum sudut awal $L_0 = I\omega_0 = (${n(I)}\kgm2)(${n(w0)}\rads) = ${n(I * w0)}\un{kg\,m^2/s}$, akhirnya $0$.`,
+          r`$\Delta t = \dfrac{L_0}{\tau} = \dfrac{${n(I * w0)}\un{kg\,m^2/s}}{${n(tau)}\Nm} = ${n(t)}\un{s}$`,
+        ],
+        answer: r`$\Delta t = ${n(t)}\un{s}$`,
+        quick: r`Satuan $\dfrac{\un{kg\,m^2/s}}{\un{N\,m}} = \un{s}$ ✓, karena $\un{N} = \un{kg\,m/s^2}$.`,
+        mistakes: r`Membagi $\omega_0$ dengan $\tau$ tanpa mengalikan $I$ (itu mencampur kecepatan sudut dengan momentum sudut).`,
+      },
       params: { I, w0, tau },
     };
   }),
@@ -81,6 +150,22 @@ export const GENS: Generator[] = [
       q: r`Partikel bermassa $${n(m)}\un{kg}$ bergerak lurus dengan kelajuan $${n(v)}\ms$. Pada suatu saat jaraknya dari titik O adalah $${n(rr)}\un{m}$ dan vektor posisinya membentuk sudut $${a.deg}^\circ$ terhadap arah kecepatan${a.note}. Besar momentum sudut partikel terhadap O adalah …`,
       ...o,
       explain: r`$L = mvr\sin\theta = (${n(m)})(${n(v)})(${n(rr)})\sin ${a.deg}^\circ = ${n(L, 3)}\un{kg\,m^2/s}$. Yang dipakai adalah jarak tegak lurus $r\sin\theta$.`,
+      solution: {
+        known: [
+          [r`Massa dan kelajuan`, r`$m = ${n(m)}\un{kg}$, $v = ${n(v)}\ms$`],
+          [r`Jarak ke O`, r`$r = ${n(rr)}\un{m}$`],
+          [r`Sudut $\vb{r}$–$\vb{v}$`, r`$\theta = ${a.deg}^\circ$, $\sin\theta = ${n(a.sin, 3)}$`],
+        ],
+        asked: [r`Besar momentum sudut $L$ terhadap O`],
+        steps: [
+          r`Momentum sudut partikel: $L = rp\sin\theta = mvr\sin\theta$. Faktor $r\sin\theta$ adalah jarak tegak lurus dari O ke garis gerak.`,
+          r`$L = (${n(m)}\un{kg})(${n(v)}\ms)(${n(rr)}\un{m})(${n(a.sin, 3)})$`,
+          r`$L = ${n(L, 3)}\un{kg\,m^2/s}$`,
+        ],
+        answer: r`$L = ${n(L, 3)}\un{kg\,m^2/s}$`,
+        quick: r`$L$ harus lebih kecil daripada $mvr = ${n(m * v * rr, 3)}\un{kg\,m^2/s}$ (nilai saat $\theta = 90^\circ$) ✓.`,
+        mistakes: r`Memakai $\cos\theta$, atau langsung $mvr$ tanpa memperhitungkan sudut antara $\vb{r}$ dan $\vb{v}$.`,
+      },
       params: { m, v, r: rr, sin: a.sin },
     };
   }),
@@ -96,7 +181,7 @@ export const GENS: Generator[] = [
         r`Momen inersianya bertambah.`,
       ],
       ans: [pullIn, true, pullIn, !pullIn],
-      explain: r`Torsi luar nol sehingga $L = I\omega$ tetap. ${pullIn ? 'Merapatkan' : 'Merentangkan'} lengan membuat $I$ ${pullIn ? 'mengecil' : 'membesar'}, jadi $\omega$ ${pullIn ? 'naik' : 'turun'}, dan $E_k = L^2/(2I)$ ${pullIn ? 'naik' : 'turun'}.`,
+      explain: r`Gesekan diabaikan, jadi torsi luar nol dan $L = I\omega$ tetap. ${pullIn ? 'Merapatkan' : 'Merentangkan'} lengan membuat massa ${pullIn ? 'lebih dekat ke' : 'lebih jauh dari'} sumbu sehingga $I$ ${pullIn ? 'mengecil' : 'membesar'}. (1) Karena $I\omega$ tetap, $\omega$ ${pullIn ? 'naik: benar' : 'turun: salah'}. (2) Momentum sudut tetap: benar. (3) $E_k = \dfrac{L^2}{2I}$ dengan $L$ tetap, jadi $E_k$ ${pullIn ? 'naik (tambahan energinya berasal dari usaha otot lengan): benar' : 'turun: salah'}. (4) $I$ ${pullIn ? 'mengecil, jadi pernyataan 4 salah' : 'membesar, jadi pernyataan 4 benar'}.`,
       params: { pullIn: pullIn ? 1 : 0 },
     };
   }),
