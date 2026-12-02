@@ -1,0 +1,72 @@
+/* Gaya dasar sementara (Fase 0). Token lengkap & tema dibuat di Fase 2 (tokens.css). */
+:root {
+  --font: 'Roboto Flex Variable', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bg: #fff8f5;
+  --on: #221a15;
+  --onv: #52443c;
+  --c: #a33e00;
+  --cc: #ffdbcc;
+  --con: #360f00;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a120e;
+    --on: #f0dfd8;
+    --onv: #d8c2b8;
+    --c: #ffb595;
+    --cc: #7c2e00;
+    --con: #ffdbcc;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--on);
+  font-family: var(--font);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.placeholder {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--c);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(44px, 8vw, 80px);
+  font-weight: 900;
+  font-stretch: 118%;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.sub {
+  margin: 0;
+  font-size: 19px;
+  color: var(--onv);
+}
+.formula {
+  background: var(--cc);
+  color: var(--con);
+  border-radius: 24px;
+  padding: 8px 18px;
+  overflow-x: auto;
+}
+.note {
+  margin: 0;
+  color: var(--onv);
+}

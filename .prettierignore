@@ -1,0 +1,6 @@
+dist
+node_modules
+reference
+coverage
+package-lock.json
+docs/spesifikasi.md
