@@ -22,6 +22,7 @@ export const NAV: NavItem[] = [
   { id: 'rumus', label: 'Rumus', icon: 'function', cls: 't-rum', path: ['rumus'] },
   { id: 'glosarium', label: 'Glosarium', icon: 'dictionary', cls: 't-glo', path: ['glosarium'], extra: true },
   { id: 'tabel', label: 'Tabel nilai', icon: 'table', cls: 't-tab', path: ['tabel'], extra: true },
+  { id: 'progres', label: 'Progres', icon: 'monitoring', cls: 't-home', path: ['progres'], extra: true },
 ];
 
 export interface ViewModule {
@@ -53,6 +54,8 @@ export function resolveRoute(path: string[]): ViewDef {
       cls: 't-' + topic.key,
       load: topic.ready ? () => import('./topic') : soon,
     };
+  if (a === 'progres')
+    return { nav: 'progres', title: 'Progres', icon: 'monitoring', cls: 't-home', load: () => import('./progres') };
   if (a === 'dev' && b === 'kitchen-sink')
     return {
       nav: '',

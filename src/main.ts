@@ -10,7 +10,8 @@ import './styles/math.css';
 
 import { $, runCleanup, toast } from './core/dom';
 import { progress } from './progress';
-import { currentPath } from './router';
+import { topicById } from './content/topics';
+import { currentPath, parseHash } from './router';
 import { resolveRoute, type ViewModule } from './views/routes';
 import { mountShell, setChrome } from './views/shell';
 
@@ -54,10 +55,24 @@ async function route(): Promise<void> {
   first = false;
 }
 
+/** Simpan halaman materi terakhir (untuk tombol "Lanjutkan" di #/progres). */
+function rememberPlace(hash: string): void {
+  const p = parseHash(hash);
+  if (!topicById(p[0] ?? '') || progress.data.ui.last === hash) return;
+  progress.update((d) => {
+    d.ui.last = hash;
+  });
+  progress.flush();
+}
+
 const app = $('#app');
 if (app) {
   mountShell(app);
-  window.addEventListener('hashchange', () => void route());
+  window.addEventListener('hashchange', (e) => {
+    rememberPlace(new URL(e.oldURL).hash);
+    void route();
+  });
+  window.addEventListener('pagehide', () => rememberPlace(location.hash));
   void route();
   if (!progress.persistent) toast('Progres tidak bisa disimpan di browser ini.');
 }

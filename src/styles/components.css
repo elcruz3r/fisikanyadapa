@@ -1660,6 +1660,221 @@ table.tbl.compact {
   color: var(--warn);
 }
 
+/* ---------- halaman progres ---------- */
+.pg-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+.pg-streak,
+.pg-cont {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pg-cont h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 850;
+}
+.pg-cont .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pg-cont .btn {
+  align-self: flex-start;
+}
+.pg-fire {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--onv);
+}
+.pg-fire .ms {
+  font-size: 44px;
+}
+.pg-fire.on .ms {
+  color: var(--warn);
+}
+.pg-fire b {
+  display: block;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--on);
+  font-variant-numeric: tabular-nums;
+}
+.pg-fire span {
+  font-weight: 700;
+  font-size: 14px;
+}
+.pg-streak p {
+  margin: 0;
+  color: var(--onv);
+}
+.pg-cal {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  max-width: 420px;
+}
+.pg-cal i {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--s3);
+}
+.pg-cal i.on {
+  background: var(--c);
+}
+.pg-cal i.today {
+  outline: 2px solid var(--on);
+  outline-offset: 1px;
+}
+.pg-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pg-topic {
+  padding: 0;
+}
+.pg-topic summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-height: 60px;
+  padding: 14px 22px;
+  border-radius: 28px;
+  cursor: pointer;
+}
+.pg-topic summary::-webkit-details-marker {
+  display: none;
+}
+.pg-th {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+.pg-th .ms {
+  color: var(--c);
+}
+.pg-tm {
+  color: var(--onv);
+  font-size: 14px;
+  font-weight: 650;
+}
+.pg-topic .ps {
+  padding: 0 22px 22px;
+}
+.pg-chart {
+  max-width: 720px;
+}
+.pg-qlist {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.pg-qlist li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.pg-qlist b {
+  min-width: 3ch;
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pg-qlist span {
+  color: var(--onv);
+}
+.pg-flags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pg-flags li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pg-flags a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  color: var(--on);
+  text-decoration: none;
+}
+.pg-flags a:hover {
+  background: var(--s2);
+}
+.pg-flags a .ms {
+  color: var(--c);
+}
+.pg-flags small {
+  display: block;
+  color: var(--onv);
+  font-size: 13px;
+}
+.pg-data {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pg-data .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pg-data p {
+  margin: 0;
+}
+#pg-imp,
+#pg-delbox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--s1);
+}
+#pg-imp[hidden],
+#pg-delbox[hidden] {
+  display: none;
+}
+.pg-delin {
+  max-width: 160px;
+  text-transform: uppercase;
+}
+.btn.danger {
+  color: var(--bad);
+}
+.btn.fill.danger {
+  background: var(--bad);
+  color: #fff;
+}
+.btn.fill.danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* ---------- latihan acak ---------- */
 .ak-filters {
   padding: 0;

@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createProgress, KEY, KEY_CORRUPT, LEGACY, parseExport, type StorageLike } from '../src/progress/core';
 import { emptyProgress, LIMITS, merge, normalize, type ProgressData } from '../src/progress/schema';
+import { lastDays, streakOf } from '../src/progress/stats';
 
 class MemStorage implements StorageLike {
   m = new Map<string, string>();
@@ -199,6 +200,23 @@ describe('progres: perekaman, debounce, pemberitahuan', () => {
     b.reload();
     expect(b.isStudied('dari-tab-a')).toBe(true);
     expect(f).toHaveBeenCalled();
+  });
+});
+
+describe('progres: runtun harian', () => {
+  const now = new Date(2026, 11, 2, 10);
+  it('menghitung runtun berjalan, terpanjang, dan total', () => {
+    const days = ['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-30', '2026-12-01', '2026-12-02'];
+    expect(streakOf(days, now)).toEqual({ current: 3, best: 4, total: 7, today: true });
+  });
+  it('runtun tetap berjalan bila terakhir aktif kemarin, putus bila dua hari lalu', () => {
+    expect(streakOf(['2026-11-30', '2026-12-01'], now)).toMatchObject({ current: 2, today: false });
+    expect(streakOf(['2026-11-29', '2026-11-30'], now)).toMatchObject({ current: 0, best: 2 });
+    expect(streakOf([], now)).toEqual({ current: 0, best: 0, total: 0, today: false });
+  });
+  it('melewati pergantian bulan dan tahun', () => {
+    expect(streakOf(['2025-12-31', '2026-01-01'], new Date(2026, 0, 1))).toMatchObject({ current: 2 });
+    expect(lastDays(new Date(2026, 2, 1), 3)).toEqual(['2026-02-27', '2026-02-28', '2026-03-01']);
   });
 });
 
