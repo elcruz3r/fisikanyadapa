@@ -1,34 +1,55 @@
 /**
- * Lensa kaca yang meluncur ke item aktif (segmented Materi | Latihan, bottom bar HP,
- * nav rail). Ketuk: lensa meluncur dengan squash & stretch dan mengendap dengan pegas.
+ * Lensa kaca yang meluncur ke item aktif (segmented Materi | Latihan, pulau link bagian,
+ * bottom bar HP, nav rail). Satu modul, satu geometri (revisi #5 §A2):
  *
- * Lensa yang bisa diseret (opsi `drag`, revisi UI #3 §2) berperilaku seperti iOS:
- * - ditekan → terangkat (LIFT, 12–18 %), menjadi kaca bening di atas item; boleh menonjol
- *   vertikal, horizontal tetap di dalam kapsul (track overflow-x: clip);
- * - diseret 1:1 dengan jari, memanjang sesuai kecepatan (stretch(): sx = 1 + min(|v|·k, 0,35),
- *   sy = 1/√sx); rim specular bergeser searah gerak;
- * - di dalamnya salinan baris ikon (inert, aria-hidden) diperbesar MAGNIFY & diwarnai aksen;
- *   di Chromium latar di bawah lensa dibiaskan (refract(): backdrop-filter url(#…));
- * - dilepas → pegas Motion (SPRING.lens) yang membawa kecepatan jari, mendarat di item
- *   terdekat dari proyeksi lemparan (x + v·0,15 s), lalu bergoyang seperti jeli (SPRING.lift).
- * Motion dimuat malas (motion.ts); sebelum termuat, jalur WAAPI/CSS yang sama dipakai.
- * Reduced-motion: geser polos tanpa angkat/regang. Reduced-transparency: lensa tonal padat.
+ * - measure(): HANYA item yang terlihat di track ini, diambil dari DOM
+ *   (`[data-lens-item]`), kotaknya relatif terhadap track. Lensa adalah anak track
+ *   (absolute, left/top 0), jadi lensa dan item satu sistem koordinat.
+ * - Item aktif dicari berdasarkan id (`activeId()` ↔ `data-lens-item`), tidak pernah
+ *   indeks. Rute tanpa item di bar ini (Glosarium, Tabel, Progres di bottom bar) → lensa
+ *   disembunyikan (fade), tidak menebak posisi.
+ * - Lensa diam = kotak item dengan inset; clamp dihitung pada kotak VISUAL setelah scale
+ *   (angkat/regang) dengan `transform: translate(x, y) scale(a, b)` dan origin di tengah.
+ *   Dulu skala memakai properti CSS `scale` terpisah, yang ikut menskalakan offset
+ *   translate (x·(skala − 1)): lensa terangkat di item kanan meleset satu slot ke luar
+ *   kapsul (gambar 01/02).
+ * - render() menulis transform lensa, salinan isi, dan mask item asli dalam frame yang sama.
  *
- * Geometri (lensmath.ts): posisi dari kotak item relatif terhadap track, dijepit di dalam
- * padding track; saat diseret melewati ujung ada resistansi karet. Posisi dihitung ulang
- * bila track/item berubah ukuran, font selesai dimuat, bar berganti normal ↔ ringkas
- * (event `lg:bar`), atau transisi CSS di dalam track selesai.
+ * Isi lensa terangkat (revisi #5 §A3): salinan item (inert, aria-hidden, gaya teks identik)
+ * diposisikan ulang dari ukuran SAAT INI setiap render (bar bisa sedang melebar 48 → 64 px),
+ * diperbesar m murni di sekitar pusat lensa (regang lensa dibatalkan, cloneTransform());
+ * item asli yang tertutup lensa disembunyikan dengan mask "lubang". Jadi di dalam lensa
+ * hanya salinan, di luar hanya asli: tidak ada isi dobel (gambar 03).
+ *
+ * Perilaku: ditekan/ditahan → terangkat (LIFT), diseret 1:1 + memanjang sesuai kecepatan +
+ * karet di ujung (≤ 12 px), dilepas → pegas Motion membawa kecepatan jari ke item terdekat
+ * dari proyeksi lemparan. Gestur: gesture.ts. Reduced-motion: geser polos tanpa angkat.
  */
 import { gCancel, gMove, gStart, gTick, gUp, HOLD, type Gesture, type GestureCfg } from './gesture';
 import { glassState, refract, spring, SPRINGS } from './glass';
-import { clamp, clampWithRubberBand, lensRect, nearestIndex, relRect, type LensBox } from './lensmath';
+import {
+  activeRect,
+  clamp,
+  clampLens,
+  cloneTransform,
+  lensRect,
+  nearestIndex,
+  relRect,
+  visualBox,
+  type LensBox,
+  type Rect,
+} from './lensmath';
 import { LIFT, MAGNIFY, motionNow, project, SPRING, stretch, velocityTracker, warmMotion } from './motion';
 
+/** atribut penanda item lensa; nilainya = id item */
+export const LENS_ITEM = 'data-lens-item';
+const ITEM_SEL = `[${LENS_ITEM}]`;
+/** batas karet saat diseret melewati ujung (px) */
+const RUBBER = 12;
+
 export interface LensOpts {
-  /** selektor item di dalam wadah */
-  items: string;
-  /** item aktif saat ini; null = lensa disembunyikan */
-  active: (items: HTMLElement[]) => HTMLElement | null;
+  /** id item aktif (nilai `data-lens-item`); null = tidak ada → lensa disembunyikan */
+  activeId: () => string | null;
   /** bagian item yang ditutup lensa (default: item itu sendiri) */
   part?: (item: HTMLElement) => HTMLElement;
   /** boleh diseret sekarang? (mis. hanya di HP) */
@@ -41,10 +62,7 @@ export interface LensOpts {
   attrs?: string[];
   /** hover (mouse): lensa condong 3 px ke item yang ditunjuk */
   lean?: boolean;
-  /**
-   * Jarak lensa diam dari tepi item & kapsul (px, default 3). Lensa tidak pernah dipotong
-   * overflow: seluruhnya selalu di dalam kapsul lewat geometri (revisi #4 §3c).
-   */
+  /** jarak lensa diam dari tepi item & kapsul (px, default 3) */
   inset?: number | (() => number);
 }
 
@@ -57,8 +75,22 @@ interface Stoppable {
   stop(): void;
 }
 
+interface Measured {
+  /** lebar & tinggi isi track */
+  W: number;
+  H: number;
+  px: number;
+  py: number;
+  items: { id: string; it: HTMLElement; rect: Rect }[];
+}
+
 const same = (a: LensBox | null, b: LensBox | null) =>
-  !!a && !!b && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5;
+  !!a &&
+  !!b &&
+  Math.abs(a.x - b.x) < 0.5 &&
+  Math.abs(a.y - b.y) < 0.5 &&
+  Math.abs(a.w - b.w) < 0.5 &&
+  Math.abs(a.h - b.h) < 0.5;
 
 const finePointer = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -74,101 +106,138 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   const ac = new AbortController();
   const on = { signal: ac.signal };
   const sp = spring(...SPRINGS.lens);
-  let cur: LensBox | null = null;
-  let anim: Animation | null = null;
+  const still = () => glassState().still;
+  const ins = () => (typeof o.inset === 'function' ? o.inset() : (o.inset ?? 3));
 
-  /* ---- geometri: semua relatif terhadap track (box) ---- */
-  const all = () => [...box.querySelectorAll<HTMLElement>(o.items)].filter((it) => !el.contains(it));
-  const track = () => {
+  /* ---- ukur: hanya item terlihat di track ini, relatif track ---- */
+  const all = () => [...box.querySelectorAll<HTMLElement>(ITEM_SEL)].filter((it) => !el.contains(it));
+  const measure = (): Measured => {
     const cs = getComputedStyle(box);
+    const items = all()
+      .map((it) => ({ id: it.getAttribute(LENS_ITEM) ?? '', it, rect: relRect(box, o.part?.(it) ?? it) }))
+      .filter((x) => x.id && x.rect.width > 0 && x.rect.height > 0);
     return {
-      w: box.clientWidth,
-      h: box.clientHeight,
+      W: box.clientWidth,
+      H: box.clientHeight,
       px: parseFloat(cs.paddingLeft) || 0,
       py: parseFloat(cs.paddingTop) || 0,
+      items,
     };
   };
-  const visible = () =>
-    all()
-      .map((it) => ({ it, r: relRect(box, o.part?.(it) ?? it) }))
-      .filter((x) => x.r.width > 0);
-  const ins = () => (typeof o.inset === 'function' ? o.inset() : (o.inset ?? 3));
-  const rect = (item: HTMLElement): LensBox | null => {
-    const t = track();
-    return lensRect([relRect(box, o.part?.(item) ?? item)], 0, t.w, t.px, t.h, t.py, ins());
-  };
-  const frame = (t: LensBox) => ({
-    transform: `translate(${t.x}px, ${t.y}px)`,
-    width: `${t.w}px`,
-    height: `${t.h}px`,
-  });
-  const set = (t: LensBox) => Object.assign(el.style, frame(t));
-  const still = () => glassState().still;
+  /** kotak lensa diam untuk sebuah kotak item */
+  const restBox = (m: Measured, r: Rect | null): LensBox | null =>
+    r ? lensRect([r], 0, m.W, m.px, m.H, m.py, ins()) : null;
 
-  /* ---- angkat, regang, magnifikasi (hanya lensa yang bisa diseret) ---- */
+  /* ---- keadaan & render ---- */
+  let cur: LensBox | null = null;
+  let anim: Animation | null = null;
   let lift = 1;
   let sx = 1;
   let mag: HTMLElement | null = null;
+  let magItems: { it: HTMLElement; c: HTMLElement }[] = [];
+  let holes: HTMLElement[] = [];
   let flights: Stoppable[] = [];
   let flyTo: LensBox | null = null;
+  const scaleX = () => lift * sx;
+  const scaleY = () => lift / Math.sqrt(sx);
   const stopFlight = () => {
     flights.forEach((f) => f.stop());
     flights = [];
     flyTo = null;
   };
-  const paint = () => {
-    if (!cur) return;
-    set(cur);
-    const a = lift * sx;
-    const b = lift / Math.sqrt(sx);
-    el.style.scale = Math.abs(a - 1) < 1e-3 && Math.abs(b - 1) < 1e-3 ? '' : `${a} ${b}`;
-    if (mag) {
-      // salinan baris ikon diperbesar seragam m di sekitar pusat lensa (regang lensa dibatalkan)
-      const m = 1 + ((MAGNIFY - 1) * (lift - 1)) / (LIFT - 1);
-      const cx = cur.x + cur.w / 2;
-      const cy = cur.y + cur.h / 2;
-      mag.style.transform =
-        `translate(${-cur.x}px, ${-cur.y}px) translate(${cx}px, ${cy}px) ` +
-        `scale(${m / a}, ${m / b}) translate(${-cx}px, ${-cy}px)`;
+  const frame = (t: LensBox, a = 1, b = 1) => ({
+    transform:
+      `translate(${t.x}px, ${t.y}px)` + (Math.abs(a - 1) > 1e-3 || Math.abs(b - 1) > 1e-3 ? ` scale(${a}, ${b})` : ''),
+    width: `${t.w}px`,
+    height: `${t.h}px`,
+  });
+  const clearHoles = () => {
+    for (const it of holes) {
+      it.classList.remove('lg-hole');
+      it.style.removeProperty('--hole-l');
+      it.style.removeProperty('--hole-r');
     }
+    holes = [];
+  };
+  /** satu-satunya penulis tampilan lensa: transform lensa, salinan isi, mask asli */
+  const render = () => {
+    if (!cur) return;
+    const a = scaleX();
+    const b = scaleY();
+    Object.assign(el.style, frame(cur, a, b));
+    if (!mag) return;
+    // salinan diposisikan dari ukuran SAAT INI (bar bisa sedang berubah ukuran)
+    const next: HTMLElement[] = [];
+    const [vl, vr] = visualBox(cur.x, cur.w, a);
+    for (const { it, c } of magItems) {
+      const r = relRect(box, it);
+      Object.assign(c.style, {
+        left: `${r.left}px`,
+        top: `${r.top}px`,
+        width: `${r.width}px`,
+        height: `${r.height}px`,
+      });
+      c.hidden = r.width <= 0;
+      // asli yang tertutup lensa disembunyikan (mask lubang selebar kotak visual lensa)
+      if (r.width > 0 && vr > r.left && vl < r.left + r.width) {
+        next.push(it);
+        it.classList.add('lg-hole');
+        // item yang tertutup penuh: dilubangi utuh, termasuk label yang meluber keluar slotnya
+        // (di HP sempit "Elastisitas" lebih lebar dari slot) supaya ekor label asli tidak
+        // tampak di samping salinan
+        const full = Math.min(vr, r.left + r.width) - Math.max(vl, r.left) >= 0.9 * r.width;
+        it.style.setProperty('--hole-l', full ? '-100vw' : `${(vl - r.left).toFixed(2)}px`);
+        it.style.setProperty('--hole-r', full ? '100vw' : `${(vr - r.left).toFixed(2)}px`);
+      }
+    }
+    for (const it of holes) {
+      if (!next.includes(it)) {
+        it.classList.remove('lg-hole');
+        it.style.removeProperty('--hole-l');
+        it.style.removeProperty('--hole-r');
+      }
+    }
+    holes = next;
+    const m = 1 + ((MAGNIFY - 1) * (lift - 1)) / (LIFT - 1);
+    const t = cloneTransform(cur.x, cur.y, cur.w, cur.h, a, b, m);
+    mag.style.width = `${box.clientWidth}px`;
+    mag.style.height = `${box.clientHeight}px`;
+    mag.style.transform = `translate(${t.tx}px, ${t.ty}px) scale(${t.kx}, ${t.ky}) translate(${-t.cx}px, ${-t.cy}px)`;
   };
   const buildMag = () => {
-    mag?.remove();
+    dropMag();
     mag = document.createElement('span');
     mag.className = 'lg-mag';
     mag.setAttribute('aria-hidden', 'true');
     mag.inert = true;
     for (const it of all()) {
-      const r = relRect(box, it);
-      if (!r.width) continue;
       const c = it.cloneNode(true) as HTMLElement;
-      // salinan murni tampilan: tanpa id/role/data-*/href supaya tidak ikut ditemukan
-      // selektor aplikasi (aria-current/aria-selected dibiarkan untuk gaya ikon terisi)
+      // salinan murni tampilan: tanpa id/role/tabindex/data-*/href tautan supaya tidak ikut
+      // ditemukan selektor aplikasi (aria-current/aria-selected dibiarkan untuk gaya aktif;
+      // <use href> ikon sprite tetap ada)
       for (const n of [c, ...c.querySelectorAll('*')]) {
-        for (const a of [...n.attributes]) {
-          // href hanya dari tautan: <use href> ikon sprite harus tetap ada
-          if (/^(id|role|tabindex|data-)/.test(a.name) || (a.name === 'href' && n instanceof HTMLAnchorElement)) {
-            n.removeAttribute(a.name);
+        for (const at of [...n.attributes]) {
+          if (/^(id|role|tabindex|data-)/.test(at.name) || (at.name === 'href' && n instanceof HTMLAnchorElement)) {
+            n.removeAttribute(at.name);
           }
         }
       }
-      c.classList.remove('lg-over', 'lg-press');
-      Object.assign(c.style, {
-        position: 'absolute',
-        left: `${r.left}px`,
-        top: `${r.top}px`,
-        width: `${r.width}px`,
-        height: `${r.height}px`,
-        margin: '0',
-      });
+      c.classList.remove('lg-over', 'lg-press', 'lg-hole');
+      c.style.removeProperty('--hole-l');
+      c.style.removeProperty('--hole-r');
+      Object.assign(c.style, { position: 'absolute', margin: '0', flex: 'none', maxWidth: 'none' });
       mag.append(c);
+      magItems.push({ it, c });
     }
     el.append(mag);
   };
   const dropMag = () => {
     mag?.remove();
     mag = null;
+    magItems = [];
+    clearHoles();
   };
+
   /** animasi nilai dengan pegas Motion (bila sudah termuat); false = pakai jalur CSS/WAAPI */
   const tween = (
     from: number,
@@ -178,10 +247,10 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     upd: (v: number) => void,
     done?: () => void,
   ): boolean => {
-    const m = motionNow();
-    if (!m) return false;
+    const mo = motionNow();
+    if (!mo) return false;
     flights.push(
-      m.animate(from, to, {
+      mo.animate(from, to, {
         type: 'spring',
         stiffness: s.stiffness,
         damping: s.damping,
@@ -189,7 +258,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
         velocity,
         onUpdate: (v: number) => {
           upd(v);
-          paint();
+          render();
         },
         onComplete: done,
       }),
@@ -200,6 +269,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     if (!o.drag || still() || el.classList.contains('lg-drag')) return;
     stopFlight();
     anim?.cancel();
+    anim = null;
     buildMag();
     el.classList.add('lg-drag');
     if (motionNow()) {
@@ -207,14 +277,14 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       tween(lift, LIFT, SPRING.lift, 0, (v) => (lift = v));
     } else {
       lift = LIFT;
-      paint();
+      render();
     }
   };
   const rest = () => {
     lift = 1;
     sx = 1;
-    paint();
     dropMag();
+    render();
     el.classList.remove('lg-js');
   };
   /** turun & kembali bulat di tempat (ketukan tanpa seretan, atau seretan dibatalkan) */
@@ -231,30 +301,37 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
 
   const place = (t: LensBox | null, animate: boolean) => {
     if (!t) {
+      // rute tanpa item di bar ini: lensa memudar, tidak menebak posisi
       stopFlight();
+      anim?.cancel();
+      anim = null;
+      if (el.classList.contains('lg-drag')) el.classList.remove('lg-drag', 'lg-js');
+      lift = 1;
+      sx = 1;
+      dropMag();
       el.style.opacity = '0';
       cur = null;
       return;
     }
-    if (flyTo ? same(flyTo, t) : same(cur, t)) return; // sudah di sana / sedang mendarat ke sana
+    if (flyTo ? same(flyTo, t) : same(cur, t) && el.style.opacity === '1') return;
     const from = cur;
     stopFlight();
     anim?.cancel();
+    anim = null;
     cur = t;
-    // pendaratan pegas diputus (mis. rute berganti): kembali bulat, tanpa salinan magnifikasi
+    // pendaratan pegas diputus (mis. rute berganti): kembali bulat, tanpa salinan
     if (!el.classList.contains('lg-drag')) {
       lift = 1;
       sx = 1;
-      el.style.scale = '';
       dropMag();
       el.classList.remove('lg-js');
     }
-    set(t);
+    render();
     el.style.opacity = '1';
-    if (animate && from && !still()) {
-      // memanjang searah gerak di tengah jalan, sedikit memipih di sumbu lain; tetap di
-      // dalam track (lebar tengah dijepit ke lebar isi track)
-      const tr = track();
+    if (animate && from && !still() && !el.classList.contains('lg-drag')) {
+      // memanjang searah gerak di tengah jalan, sedikit memipih di sumbu lain; kotak tengah
+      // juga dijepit di dalam kapsul
+      const m = measure();
       const k = 0.45;
       const fx = from.x + from.w / 2;
       const fy = from.y + from.h / 2;
@@ -267,8 +344,8 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
         lensRect(
           [{ left: fx + dx * k - w / 2, top: fy + dy * k - h / 2, width: w, height: h }],
           0,
-          tr.w,
-          Math.max(tr.px, ins()),
+          m.W,
+          Math.max(m.px, ins()),
         ) ?? t;
       anim = el.animate([frame(from), { ...frame(mid), offset: k }, frame(t)], {
         duration: sp.duration,
@@ -277,29 +354,30 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     }
   };
 
-  /** item yang baru dipilih lewat seretan: abaikan item aktif lama sampai aplikasi menyusul */
-  let pending: { item: HTMLElement; until: number } | null = null;
+  /** item yang baru dipilih lewat seretan: abaikan id aktif lama sampai aplikasi menyusul */
+  let pending: { id: string; until: number } | null = null;
   let dragging = false;
   const sync = (animate = true) => {
     if (dragging) return;
-    const list = visible().map((x) => x.it);
-    const a = o.active(list);
+    const id = o.activeId();
     if (pending) {
-      if (a !== pending.item && performance.now() < pending.until) return;
+      if (id !== pending.id && performance.now() < pending.until) return;
       pending = null;
     }
-    place(a ? rect(a) : null, animate);
+    const m = measure();
+    place(restBox(m, activeRect(m.items, id)), animate);
   };
 
-  /* ---- gestur tekan-tahan-geser (gesture.ts, revisi #4 §3d) ---- */
+  /* ---- gestur tekan-tahan-geser (gesture.ts) ---- */
   let g: Gesture | null = null;
   let gid = -1;
   let gcfg: GestureCfg = {};
   let holdT: ReturnType<typeof setTimeout> | undefined;
   /** titik lensa yang dipegang jari (px dari tepi kiri lensa) */
   let off = 0;
-  /** x lensa yang diminta jari; saat `catching` lensa meluncur menyusul ke bawah jari */
-  let want = 0;
+  /** posisi jari terakhir (relatif track) */
+  let fingerX = 0;
+  /** saat `catching` lensa meluncur menyusul ke bawah jari */
   let catching = false;
   let suppress = false;
   let suppressT: ReturnType<typeof setTimeout> | undefined;
@@ -309,44 +387,45 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   const pointerX = (clientX: number) =>
     relRect(box, { getBoundingClientRect: () => ({ left: clientX, top: 0, width: 0, height: 0 }) }).left;
 
-  /** selama diseret: menyusul jari, regang mengikuti kecepatan, kembali bulat saat jari berhenti */
+  /**
+   * Lensa mengikuti jari (titik yang dipegang tetap di bawah jari). Diukur ulang setiap
+   * panggilan (dan tiap frame dari loop), jadi ikut bila bar sedang melebar/menyusut.
+   */
+  const follow = () => {
+    const m = measure();
+    const best =
+      m.items[
+        nearestIndex(
+          m.items.map((x) => x.rect),
+          fingerX,
+        )
+      ];
+    if (!best || !cur) return;
+    const t = restBox(m, best.rect);
+    if (!t) return;
+    const ex = Math.max(m.px, ins());
+    const want = clampLens(fingerX - Math.min(off, t.w), t.w, scaleX(), ex, m.W - ex, RUBBER);
+    let x = want;
+    if (catching) {
+      x = cur.x + (want - cur.x) * 0.35;
+      if (Math.abs(want - x) < 0.5) catching = false;
+      x = catching ? x : want;
+    }
+    cur = { ...t, x };
+    render();
+    m.items.forEach((v) => v.it.classList.toggle('lg-over', v.it === best.it));
+  };
+
+  /** selama diseret: ikuti jari & ukuran bar, regang mengikuti kecepatan */
   const loop = () => {
     raf = 0;
     if (!dragging) return;
-    if (catching && cur) {
-      cur.x += (want - cur.x) * 0.35;
-      if (Math.abs(want - cur.x) < 0.5) {
-        cur.x = want;
-        catching = false;
-      }
-    }
     const v = performance.now() - lastMove > 60 ? 0 : vt.get();
     sx += ((still() ? 1 : stretch(v).sx) - sx) * 0.3;
     // rim specular condong ke arah gerak
     el.style.setProperty('--lg-rx', `${50 + clamp(v * 30, -30, 30)}%`);
-    paint();
+    follow();
     raf = requestAnimationFrame(loop);
-  };
-
-  /** lensa mengikuti jari 1:1 (titik yang dipegang tetap di bawah jari); lewat ujung ditahan karet */
-  const follow = (px: number) => {
-    const tr = track();
-    const vis = visible();
-    const best =
-      vis[
-        nearestIndex(
-          vis.map((v) => v.r),
-          px,
-        )
-      ];
-    if (!best || !cur) return;
-    const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py, ins());
-    if (!t) return;
-    const ex = Math.max(tr.px, ins());
-    want = clampWithRubberBand(px - Math.min(off, t.w), ex, tr.w - ex - t.w);
-    cur = { ...t, x: catching ? cur.x : want };
-    paint();
-    vis.forEach((v) => v.it.classList.toggle('lg-over', v.it === best.it));
   };
 
   const clearHold = () => {
@@ -354,7 +433,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     holdT = undefined;
   };
   /** gestur aktif: angkat, getar halus (bila lewat tahan), lensa meluncur ke bawah jari */
-  const begin = (held: boolean, px: number) => {
+  const begin = (held: boolean) => {
     clearHold();
     dragging = true;
     try {
@@ -363,13 +442,30 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       /* pointer sudah dilepas */
     }
     anim?.cancel();
+    anim = null;
     if (held) navigator.vibrate?.(8);
-    if (!cur) return;
-    const inside = px >= cur.x && px <= cur.x + cur.w;
-    off = inside ? px - cur.x : cur.w / 2;
+    if (!cur) {
+      // belum ada item aktif (mis. pulau link bagian di puncak halaman): lensa muncul di
+      // bawah jari, bukan menolak seretan
+      const m = measure();
+      const near =
+        m.items[
+          nearestIndex(
+            m.items.map((x) => x.rect),
+            fingerX,
+          )
+        ];
+      const t = near && restBox(m, near.rect);
+      if (!t) return;
+      cur = t;
+      el.style.opacity = '1';
+    }
+    const [vl, vr] = visualBox(cur.x, cur.w, scaleX());
+    const inside = fingerX >= vl && fingerX <= vr;
+    off = inside ? fingerX - cur.x : cur.w / 2;
     catching = !inside && !still();
     liftUp();
-    follow(px);
+    follow();
     if (!raf) raf = requestAnimationFrame(loop);
   };
   /** gestur selesai tanpa seretan (ketuk / batal sebelum aktif / gulir) */
@@ -378,29 +474,29 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     g = null;
     liftDown();
   };
-  const step = (n: Gesture, px: number) => {
+  const step = (n: Gesture) => {
     const was = g?.phase;
     g = n;
-    if (was === 'pressed' && n.phase === 'dragging') begin(n.held, px);
+    if (was === 'pressed' && n.phase === 'dragging') begin(n.held);
     else if (n.phase === 'scrolling' || n.phase === 'cancelled') drop();
   };
 
   box.addEventListener(
     'pointerdown',
     (e) => {
-      if (!o.drag?.() || e.button > 0 || !cur || g) return;
+      if (!o.drag?.() || e.button > 0 || g) return;
       warmMotion();
       gid = e.pointerId;
       gcfg = { mouse: e.pointerType === 'mouse', scrollX: box.scrollWidth > box.clientWidth + 1 };
       g = gStart(e.clientX, e.clientY, performance.now());
-      const px = pointerX(e.clientX);
+      fingerX = pointerX(e.clientX);
       vt.reset();
-      vt.add(px, e.timeStamp);
+      vt.add(fingerX, e.timeStamp);
       // menekan lensa langsung mengangkatnya; di tempat lain lensa terangkat setelah ditahan
-      if (px >= cur.x && px <= cur.x + cur.w) liftUp();
+      if (cur && fingerX >= cur.x && fingerX <= cur.x + cur.w) liftUp();
       if (!gcfg.mouse) {
         holdT = setTimeout(() => {
-          if (g) step(gTick(g, performance.now(), gcfg), px);
+          if (g) step(gTick(g, performance.now(), gcfg));
         }, HOLD);
       }
     },
@@ -410,12 +506,12 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     'pointermove',
     (e) => {
       if (!g || e.pointerId !== gid) return;
-      const px = pointerX(e.clientX);
-      if (g.phase === 'pressed') step(gMove(g, e.clientX, e.clientY, performance.now(), gcfg), px);
+      fingerX = pointerX(e.clientX);
+      if (g.phase === 'pressed') step(gMove(g, e.clientX, e.clientY, performance.now(), gcfg));
       if (g?.phase !== 'dragging') return;
-      vt.add(px, e.timeStamp);
+      vt.add(fingerX, e.timeStamp);
       lastMove = performance.now();
-      follow(px);
+      follow();
     },
     on,
   );
@@ -446,6 +542,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     }
     stopFlight();
     anim?.cancel();
+    anim = null;
     if (motionNow() && !still()) {
       el.classList.add('lg-js');
       const from = { ...cur };
@@ -458,6 +555,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       tween(from.x, t.x, SPRING.lens, v * 1000, (x) => cur && (cur.x = x), settle);
       tween(from.w, t.w, SPRING.lens, 0, (w) => cur && (cur.w = w));
       tween(from.y, t.y, SPRING.lens, 0, (y) => cur && (cur.y = y));
+      tween(from.h, t.h, SPRING.lens, 0, (h) => cur && (cur.h = h));
       tween(lift, 1, SPRING.lift, 0, (l) => (lift = l));
       tween(sx, 1, SPRING.lift, 0, (k) => (sx = k));
       flyTo = t;
@@ -488,25 +586,24 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     suppressT = setTimeout(() => (suppress = false), 500);
     const v = performance.now() - lastMove > 80 ? 0 : vt.get();
     if (!cur) return fly(null, 0);
-    // lemparan: mendarat di item terdekat dari titik proyeksi; dibatalkan → kembali ke item aktif
-    const vis = visible();
-    const tr = track();
-    const land = clamp(project(cur.x + cur.w / 2, v), tr.px, tr.w - tr.px);
+    // lemparan: mendarat di item terdekat dari titik proyeksi; dibatalkan → kembali ke aktif
+    const m = measure();
+    const land = clamp(project(cur.x + cur.w / 2, v), m.px, m.W - m.px);
     const target =
       n.phase === 'drop'
-        ? vis[
+        ? m.items[
             nearestIndex(
-              vis.map((x) => x.r),
+              m.items.map((x) => x.rect),
               land,
             )
-          ]?.it
+          ]
         : undefined;
-    const dest = target ?? o.active(vis.map((x) => x.it));
+    const destRect = target ? target.rect : activeRect(m.items, o.activeId());
     if (target) {
-      pending = { item: target, until: performance.now() + 900 };
-      o.pick?.(target);
+      pending = { id: target.id, until: performance.now() + 900 };
+      o.pick?.(target.it);
     }
-    fly(dest ? rect(dest) : null, n.phase === 'drop' ? v : 0);
+    fly(restBox(m, destRect), n.phase === 'drop' ? v : 0);
   };
   // tautan & gambar punya seret bawaan (drag-and-drop) yang membatalkan pointer
   box.addEventListener(
@@ -537,14 +634,14 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       'pointermove',
       (e) => {
         if (e.pointerType !== 'mouse' || dragging || !cur || !finePointer() || still()) return;
-        const it = (e.target as Element).closest<HTMLElement>(o.items);
-        let off = 0;
+        const it = (e.target as Element).closest<HTMLElement>(ITEM_SEL);
+        let lean = 0;
         if (it && box.contains(it) && !el.contains(it)) {
           const r = relRect(box, it);
           const mid = r.left + r.width / 2;
-          if (mid < cur.x || mid > cur.x + cur.w) off = Math.sign(mid - (cur.x + cur.w / 2)) * 3;
+          if (mid < cur.x || mid > cur.x + cur.w) lean = Math.sign(mid - (cur.x + cur.w / 2)) * 3;
         }
-        el.style.translate = off ? `${off}px 0` : '';
+        el.style.translate = lean ? `${lean}px 0` : '';
       },
       on,
     );
@@ -555,8 +652,10 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   box.addEventListener(
     'focusin',
     (e) => {
-      const it = (e.target as Element).closest<HTMLElement>(o.items);
-      if (it && it.matches(':focus-visible')) place(rect(it), true);
+      const it = (e.target as Element).closest<HTMLElement>(ITEM_SEL);
+      if (!it || !it.matches(':focus-visible')) return;
+      const m = measure();
+      place(restBox(m, activeRect(m.items, it.getAttribute(LENS_ITEM))), true);
     },
     on,
   );
@@ -572,19 +671,22 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     box.addEventListener(
       'keydown',
       (e) => {
-        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (!step) return;
-        const list = visible().map((x) => x.it);
-        const i = list.indexOf((e.target as Element).closest<HTMLElement>(o.items)!);
+        const stepK = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!stepK) return;
+        const list = measure().items.map((x) => x.it);
+        const i = list.indexOf((e.target as Element).closest<HTMLElement>(ITEM_SEL)!);
         if (i < 0) return;
         e.preventDefault();
-        list[(i + step + list.length) % list.length].focus();
+        list[(i + stepK + list.length) % list.length].focus();
       },
       on,
     );
   }
 
   /* ---- ikuti perubahan aktif & ukuran ---- */
+  // bar yang sedang berubah ukuran (diam ↔ interaksi, besar ↔ ringkas): ResizeObserver
+  // terpanggil tiap frame, jadi lensa terikat ke progres animasi yang sama (tidak ada
+  // ukuran tengah transisi yang disimpan)
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sync(false)) : null;
   const observe = () => {
     if (!ro) return;
@@ -597,7 +699,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     if (o.drag) box.querySelectorAll('a, img, svg').forEach((n) => n.setAttribute('draggable', 'false'));
   };
   const mo = new MutationObserver((recs) => {
-    // perubahan di dalam lensa sendiri (salinan magnifikasi) tidak dihitung
+    // perubahan di dalam lensa sendiri (salinan) dan mask lubang tidak dihitung
     const outside = recs.filter((r) => !el.contains(r.target) && r.target !== el);
     if (!outside.length) return;
     if (outside.some((r) => r.type === 'childList')) {
@@ -612,12 +714,12 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     attributes: true,
     attributeFilter: o.attrs ?? ['aria-selected', 'aria-current', 'hidden'],
   });
-  // posisi awal dari pengamatan pertama ResizeObserver (setelah layout frame berikutnya),
-  // bukan getBoundingClientRect sinkron yang memaksa layout saat halaman sedang dibangun
+  // posisi awal dari pengamatan pertama ResizeObserver (setelah layout frame berikutnya)
   observe();
   noNativeDrag();
   if (!ro) sync(false);
   addEventListener('resize', () => sync(false), on);
+  addEventListener('hashchange', () => requestAnimationFrame(() => sync(true)), on);
   document.addEventListener('lg:bar', () => requestAnimationFrame(() => sync(false)), on);
   box.addEventListener(
     'transitionend',
@@ -639,6 +741,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       cancelAnimationFrame(raf);
       clearTimeout(holdT);
       clearTimeout(suppressT);
+      dropMag();
       unrefract();
       el.remove();
       box.classList.remove('has-lens', 'lg-draggable');

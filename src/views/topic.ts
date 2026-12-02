@@ -157,27 +157,26 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
   const tabsSlot = $('#ab-tabs', bar)!;
   const jumpSlot = $('#ab-jump', bar)!;
   tabsSlot.innerHTML = `<div class="tp-tabs" role="tablist" aria-label="Bagian materi">
-      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi" aria-label="Materi">${icon('menu_book')}<span>Materi</span></button>
-      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan" aria-label="Latihan">${icon('edit_note')}<span>Latihan</span></button>
+      <button type="button" role="tab" id="tab-materi" aria-controls="pn-materi" data-tab="materi" data-lens-item="materi" aria-label="Materi">${icon('menu_book')}<span>Materi</span></button>
+      <button type="button" role="tab" id="tab-latihan" aria-controls="pn-latihan" data-tab="latihan" data-lens-item="latihan" aria-label="Latihan">${icon('edit_note')}<span>Latihan</span></button>
     </div>`;
   jumpSlot.innerHTML = `<nav class="jump" aria-label="Lompat ke bagian" data-for="materi">
-      <a href="#tp-peta" data-jump aria-label="Subtopik">${icon('category')}<span class="jl">Subtopik</span></a>
-      <a href="#tp-rumus" data-jump aria-label="Rumus">${icon('function')}<span class="jl">Rumus</span></a>
-      <a href="#tp-lab" data-jump aria-label="Lab">${icon('science')}<span class="jl">Lab</span></a>
+      <a href="#tp-peta" data-jump data-lens-item="tp-peta" aria-label="Subtopik">${icon('category')}<span class="jl">Subtopik</span></a>
+      <a href="#tp-rumus" data-jump data-lens-item="tp-rumus" aria-label="Rumus">${icon('function')}<span class="jl">Rumus</span></a>
+      <a href="#tp-lab" data-jump data-lens-item="tp-lab" aria-label="Lab">${icon('science')}<span class="jl">Lab</span></a>
     </nav>
     <nav class="jump" aria-label="Lompat ke bagian" data-for="latihan" hidden>
-      <a href="#tp-progres" data-jump aria-label="Progres">${icon('monitoring')}<span class="jl">Progres</span></a>
-      <a href="#tp-soal" data-jump aria-label="Bank soal">${icon('list_alt')}<span class="jl">Bank soal</span></a>
-      <a href="#tp-acak" data-jump aria-label="Acak">${icon('shuffle')}<span class="jl">Acak</span></a>
-      <a href="#tp-kuis" data-jump aria-label="Kuis">${icon('quiz')}<span class="jl">Kuis</span></a>
+      <a href="#tp-progres" data-jump data-lens-item="tp-progres" aria-label="Progres">${icon('monitoring')}<span class="jl">Progres</span></a>
+      <a href="#tp-soal" data-jump data-lens-item="tp-soal" aria-label="Bank soal">${icon('list_alt')}<span class="jl">Bank soal</span></a>
+      <a href="#tp-acak" data-jump data-lens-item="tp-acak" aria-label="Acak">${icon('shuffle')}<span class="jl">Acak</span></a>
+      <a href="#tp-kuis" data-jump data-lens-item="tp-kuis" aria-label="Kuis">${icon('quiz')}<span class="jl">Kuis</span></a>
     </nav>`;
   // pulau 1: lensa geser di segmented. Pulau 2 (link bagian, revisi #4 §3b): kaca + lensa
   // yang sama, digerakkan scroll-spy (aria-current); ketuk/seret lensa = lompat ke bagian
   const lenses = [
     ...$$<HTMLElement>('.jump[data-for]', bar).map((nav) =>
       lens(nav, {
-        items: 'a[data-jump]',
-        active: (l) => l.find((a) => a.hasAttribute('aria-current')) ?? null,
+        activeId: () => nav.querySelector('a[aria-current]')?.getAttribute('data-lens-item') ?? null,
         drag: () => true,
         pick: (a) => scrollToSel(a.getAttribute('href')!),
         attrs: ['aria-current', 'hidden'],
@@ -185,8 +184,7 @@ function buildPage(el: HTMLElement, t: TopicMeta, { content: c, labs, gens }: To
       }),
     ),
     lens($('.tp-tabs', bar)!, {
-      items: '[role=tab]',
-      active: (l) => l.find((b) => b.getAttribute('aria-selected') === 'true') ?? null,
+      activeId: () => bar.querySelector<HTMLElement>('.tp-tabs [aria-selected="true"]')?.dataset.tab ?? null,
       drag: () => true,
       pick: (b) => b.click(),
       attrs: ['aria-selected'],

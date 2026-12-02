@@ -46,7 +46,7 @@ function paintThemeMeta(): void {
 export function mountShell(root: HTMLElement): void {
   const items = NAV.map(
     (n) =>
-      `<a class="navbtn ${n.cls}${n.extra ? ' extra' : ''}" href="${href(...n.path)}" data-nav="${n.id}">` +
+      `<a class="navbtn ${n.cls}${n.extra ? ' extra' : ''}" href="${href(...n.path)}" data-nav="${n.id}" data-lens-item="${n.id}">` +
       `<span class="pill">${icon(n.icon)}</span><span>${n.label}</span></a>`,
   );
   // pemisah sebelum menu tambahan (desktop)
@@ -114,8 +114,9 @@ export function mountShell(root: HTMLElement): void {
   // lensa geser di rail (desktop: menutup ikon) / bottom bar HP (menutup ikon + label)
   const mobile = matchMedia(BOTTOM);
   lens(rail, {
-    items: '.navbtn',
-    active: (list) => list.find((b) => b.getAttribute('aria-current') === 'page') ?? null,
+    // id rute aktif; bila itemnya tidak terlihat di bar ini (menu tambahan di HP) lensa
+    // disembunyikan, bukan ditebak (revisi #5 §A2)
+    activeId: () => rail.querySelector<HTMLElement>('.navbtn[aria-current="page"]')?.dataset.nav ?? null,
     part: (b) => (mobile.matches ? b : b.querySelector<HTMLElement>('.pill')!),
     drag: () => mobile.matches,
     pick: (b) => b.click(),

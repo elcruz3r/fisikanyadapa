@@ -30,11 +30,81 @@ export function clamp(x: number, min: number, max: number): number {
  * seperti karet. Dipakai saat lensa diseret melewati ujung; saat dilepas lensa memantul
  * kembali ke dalam batas.
  */
-export function clampWithRubberBand(x: number, min: number, max: number, k = 0.25): number {
+export function clampWithRubberBand(x: number, min: number, max: number, k = 0.25, limit = Infinity): number {
   if (max < min) max = min;
-  if (x < min) return min - (min - x) * k;
-  if (x > max) return max + (x - max) * k;
+  // lewat batas: kemiringan awal k, jenuh di `limit` px (seperti karet iOS)
+  const over = (d: number) => (limit === Infinity ? d * k : limit * (1 - Math.exp((-d * k) / limit)));
+  if (x < min) return min - over(min - x);
+  if (x > max) return max + over(x - max);
   return x;
+}
+
+/* ---- revisi #5 §A2: satu geometri, diukur dari DOM, dicari berdasarkan id ---- */
+
+/** Item yang terukur di track: id dari `data-lens-item`, kotak relatif track. */
+export interface LensItem {
+  id: string;
+  rect: Rect;
+}
+
+/** Kotak item ber-id `id`; null bila item itu tidak ada/tidak terlihat di bar ini. */
+export function activeRect(items: LensItem[], id: string | null | undefined): Rect | null {
+  if (!id) return null;
+  const it = items.find((i) => i.id === id);
+  return it && it.rect.width > 0 && it.rect.height > 0 ? it.rect : null;
+}
+
+/**
+ * Kotak visual sumbu x dari lensa selebar `w` di `x` yang di-scale `s` dengan
+ * transform-origin di tengah (`transform: translate(x) scale(s)`).
+ */
+export function visualBox(x: number, w: number, s: number): [number, number] {
+  return [x + (w * (1 - s)) / 2, x + (w * (1 + s)) / 2];
+}
+
+/**
+ * Jepit x supaya kotak VISUAL (setelah scale s) berada di [lo, hi]. `rubber` > 0: lewat
+ * batas masih bergerak dengan resistansi, maksimal `rubber` px.
+ */
+export function clampLens(x: number, w: number, s: number, lo: number, hi: number, rubber = 0): number {
+  const shift = (w * (1 - s)) / 2; // kiri visual = x + shift
+  const vmin = lo;
+  const vmax = hi - w * s;
+  const v = x + shift;
+  const cv = rubber > 0 ? clampWithRubberBand(v, vmin, vmax, 0.25, rubber) : clamp(v, vmin, vmax);
+  return cv - shift;
+}
+
+/**
+ * Transform salinan baris di dalam lensa (koordinat lokal lensa, transform-origin 0 0).
+ * Lensa = `translate(x, y) scale(sx, sy)` dengan origin di tengahnya; salinan diposisikan
+ * dalam koordinat track. Hasil: titik track p tampil di C + m·(p − C), C = pusat lensa,
+ * yaitu pembesaran m murni di sekitar pusat lensa (regang/angkat lensa dibatalkan).
+ */
+export function cloneTransform(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  sx: number,
+  sy: number,
+  m: number,
+): { tx: number; ty: number; kx: number; ky: number; cx: number; cy: number } {
+  return { tx: w / 2, ty: h / 2, kx: m / sx, ky: m / sy, cx: x + w / 2, cy: y + h / 2 };
+}
+
+/** Titik track p → layar (koordinat track) melalui lensa + salinan; untuk test. */
+export function cloneToTrack(
+  p: { x: number; y: number },
+  lens: { x: number; y: number; w: number; h: number; sx: number; sy: number },
+  m: number,
+): { x: number; y: number } {
+  const c = cloneTransform(lens.x, lens.y, lens.w, lens.h, lens.sx, lens.sy, m);
+  // lokal lensa: q = t + k·(p − c)
+  const qx = c.tx + c.kx * (p.x - c.cx);
+  const qy = c.ty + c.ky * (p.y - c.cy);
+  // lokal lensa → track: x + w/2 + sx·(q − w/2)
+  return { x: lens.x + lens.w / 2 + lens.sx * (qx - lens.w / 2), y: lens.y + lens.h / 2 + lens.sy * (qy - lens.h / 2) };
 }
 
 /**

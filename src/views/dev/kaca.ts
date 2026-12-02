@@ -34,7 +34,7 @@ export function glassSection(): string {
   const item = (ic: Parameters<typeof icon>[0], label: string) =>
     `<button class="lg-item" type="button" aria-label="${label}">${icon(ic)}</button>`;
   const tool = (ic: Parameters<typeof icon>[0], label: string, on = false) =>
-    `<button class="lg-item" type="button" aria-label="${label}" aria-pressed="${on}">${icon(ic)}</button>`;
+    `<button class="lg-item" type="button" data-lens-item="${ic}" aria-label="${label}" aria-pressed="${on}">${icon(ic)}</button>`;
   return `<section class="sec t-ela" id="ks-kaca">
     ${secHead('Liquid Glass', 'Kaca untuk lapisan kontrol', 'Seret latar di bawah kaca (atau fokuskan panggung lalu tekan panah). Tekan tombol kaca: membesar dan menjadi terang, lalu kembali dengan pegas. Tombol ⋯ berubah bentuk menjadi menu; lensa toolbar bisa diseret. Tepi kaca membiaskan latar hanya di Chromium.')}
     <div class="lgd" id="lgd" tabindex="0" role="group" aria-label="Panggung uji kaca. Seret latar atau tekan panah untuk menggesernya.">
@@ -110,8 +110,7 @@ export function bindGlass(host: HTMLElement): void {
     if (b) bar.querySelectorAll('[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   });
   const barLens = lens(bar, {
-    items: '.lg-item',
-    active: (l) => l.find((b) => b.getAttribute('aria-pressed') === 'true') ?? null,
+    activeId: () => bar.querySelector('[aria-pressed="true"]')?.getAttribute('data-lens-item') ?? null,
     drag: () => true,
     pick: (b) => b.click(),
     arrows: true,

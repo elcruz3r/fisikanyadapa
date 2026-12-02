@@ -198,7 +198,7 @@
     background-color 0.25s var(--emph),
     box-shadow 0.25s var(--emph),
     translate 0.35s var(--lg-ease-press),
-    scale var(--lg-d-press) var(--lg-ease-press);
+    scale 0s;
 }
 /* skala digerakkan Motion per frame: tanpa transisi CSS (lens.ts menambah .lg-js) */
 .lg-lens.lg-js {
@@ -257,10 +257,35 @@
 .lg-drag > .lg-mag {
   opacity: 1;
 }
+/* salinan: gaya teks identik dengan asli (tidak ditebalkan: lebar teks harus sama persis,
+   revisi #5 §A3); hanya warna mengikuti nada item itu sendiri (--c per item) */
 .lg-mag > * {
   color: var(--c, var(--home)) !important;
   background: none !important;
-  font-weight: 800;
+  white-space: nowrap;
+}
+/* item asli yang tertutup lensa terangkat: dilubangi mask selebar kotak visual lensa, jadi
+   di dalam lensa hanya salinan, di luar hanya asli (tanpa isi dobel) */
+.has-lens .lg-hole {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 var(--hole-l),
+    transparent var(--hole-l),
+    transparent var(--hole-r),
+    #000 var(--hole-r)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 var(--hole-l),
+    transparent var(--hole-l),
+    transparent var(--hole-r),
+    #000 var(--hole-r)
+  );
+}
+@supports not ((mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000))) {
+  .has-lens .lg-hole {
+    opacity: 0;
+  }
 }
 .lg-mag .pill {
   background: none !important;
@@ -342,9 +367,6 @@
 .lg-still .lg-item.lg-press::before,
 .lg-still .lg-item::before {
   transform: none;
-}
-.lg-still .lg-lens.lg-drag {
-  scale: none;
 }
 /* reduced-transparency: lensa terangkat tanpa kaca, tetapi tetap terbaca "terangkat"
    (revisi #4, gambar 06: tadinya tetap pink aksen saat diseret): permukaan padat terang +
