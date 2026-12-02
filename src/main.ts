@@ -10,17 +10,23 @@ import './styles/math.css';
 
 import { $, runCleanup, toast } from './core/dom';
 import { currentPath } from './router';
-import { resolveRoute } from './views/routes';
+import { resolveRoute, type ViewModule } from './views/routes';
 import { mountShell, setChrome } from './views/shell';
 
 let token = 0;
 let first = true;
+let curMod: ViewModule | null = null;
+let curKey = '';
 
 async function route(): Promise<void> {
   const my = ++token;
-  runCleanup();
   const path = currentPath();
   const v = resolveRoute(path);
+  const key = v.nav + '|' + (path[0] ?? '');
+  // Pindah di dalam halaman yang sama (mis. membuka soal lain di materi yang sama).
+  if (curMod?.update && key === curKey && curMod.update($('#view')!, path)) return;
+  runCleanup();
+  curMod = null;
   setChrome(v);
   const el = $('#view')!;
   let mod;
@@ -36,6 +42,8 @@ async function route(): Promise<void> {
   el.innerHTML = '';
   await mod.render(el, path);
   if (my !== token) return;
+  curMod = mod;
+  curKey = key;
   el.classList.remove('view');
   void el.offsetWidth;
   el.classList.add('view');

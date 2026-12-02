@@ -1280,3 +1280,269 @@ table.tbl.compact {
     break-inside: avoid;
   }
 }
+
+/* ---------- halaman materi ---------- */
+.hero-ic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+}
+.hero-ic .ms {
+  width: 42%;
+  height: 42%;
+  font-size: 0;
+}
+.hero-ic .ms svg {
+  width: 100%;
+  height: 100%;
+}
+.labtabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.labtabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  border: 1.5px solid var(--olv);
+  background: var(--surf);
+  color: var(--onv);
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.3s var(--emph),
+    border-radius 0.4s var(--spring);
+}
+.labtabs button:hover {
+  background: var(--s2);
+}
+.labtabs button[aria-selected='true'] {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--bg);
+  border-radius: 16px;
+}
+.lab-desc {
+  color: var(--onv);
+  margin: 0;
+}
+.subtopic-map .chip {
+  min-height: 48px;
+}
+
+/* ---------- bank soal (tambahan) ---------- */
+.ex-tools .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.bk-prog {
+  display: grid;
+  gap: 6px;
+}
+.bk-prog p {
+  margin: 0;
+  color: var(--onv);
+  font-size: 14px;
+  font-weight: 650;
+}
+.ex-qwrap.fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ex-q[data-lazy] {
+  min-height: 3em;
+}
+.ex-fig {
+  min-width: 0;
+}
+.ex-q ol.opts,
+.ex-q ol.stmts {
+  margin: 10px 0 0;
+  padding-left: 1.6em;
+  display: grid;
+  gap: 4px;
+}
+.ex-q ol.opts {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 4px 18px;
+}
+.ex-q .jd {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px 24px;
+  margin-top: 10px;
+}
+.ex-q .jd ol {
+  margin: 0;
+  padding: 10px 12px 10px 2.2em;
+  border-radius: 16px;
+  background: var(--s1);
+  display: grid;
+  gap: 4px;
+}
+.ex-try {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ex-try[hidden] {
+  display: none;
+}
+.asked {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.bs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px 8px 14px;
+  border-radius: 16px;
+  background: var(--s1);
+}
+.bs-row .seg button[aria-pressed='true'] {
+  background: var(--c);
+  color: var(--bg);
+}
+ol.order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: o;
+}
+ol.order li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 18px;
+  background: var(--s1);
+  border: 1.5px solid var(--olv);
+}
+ol.order li::before {
+  counter-increment: o;
+  content: counter(o);
+  font-weight: 850;
+  color: var(--c);
+  width: 1.4em;
+}
+ol.order li > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+ol.order .ob {
+  display: flex;
+  gap: 2px;
+}
+
+/* ---------- kuis (tambahan) ---------- */
+.qz-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 850;
+}
+.qcard .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.qz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--onv);
+}
+.qz-q {
+  font-size: 18px;
+}
+.qz-score {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.qz-score .big {
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.qz-score h3 {
+  font-size: 24px;
+  font-weight: 850;
+}
+.qz-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 850;
+  margin-bottom: 8px;
+}
+ol.qz-review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ol.qz-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--s1);
+}
+ol.qz-review li.ok > .ms {
+  color: var(--ok);
+}
+ol.qz-review li.no > .ms {
+  color: var(--bad);
+}
+.qz-ra {
+  font-size: 14px;
+  color: var(--onv);
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .ex-qwrap.fig,
+  .fb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex-actions {
+    padding-left: 22px;
+  }
+  .bs-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

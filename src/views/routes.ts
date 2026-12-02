@@ -26,6 +26,8 @@ export const NAV: NavItem[] = [
 
 export interface ViewModule {
   render(el: HTMLElement, path: string[]): void | Promise<void>;
+  /** Navigasi di dalam halaman yang sama; kembalikan true bila sudah ditangani. */
+  update?(el: HTMLElement, path: string[]): boolean;
 }
 
 export interface ViewDef {
@@ -42,7 +44,14 @@ export function resolveRoute(path: string[]): ViewDef {
   const [a, b] = path;
   if (!a) return { nav: 'beranda', title: 'Lab Fisika', icon: 'home', cls: 't-home', load: () => import('./home') };
   const topic = topicById(a);
-  if (topic) return { nav: topic.id, title: topic.name, icon: topic.icon, cls: 't-' + topic.key, load: soon };
+  if (topic)
+    return {
+      nav: topic.id,
+      title: topic.name,
+      icon: topic.icon,
+      cls: 't-' + topic.key,
+      load: topic.ready ? () => import('./topic') : soon,
+    };
   if (a === 'dev' && b === 'kitchen-sink')
     return {
       nav: '',

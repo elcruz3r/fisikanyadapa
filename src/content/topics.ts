@@ -15,6 +15,8 @@ export interface TopicMeta {
   icon: IconName;
   shape: ShapeName;
   desc: string;
+  /** Konten sudah dibangun (sebelum itu tampil halaman "segera hadir"). */
+  ready?: boolean;
 }
 
 export const TOPICS: TopicMeta[] = [
@@ -27,6 +29,7 @@ export const TOPICS: TopicMeta[] = [
     alias: 'Torsi, momen inersia, menggelinding',
     icon: 'autorenew',
     shape: 'gear',
+    ready: true,
     desc: 'Mengapa benda berputar, seberapa sulit diputar, dan bagaimana roda menggelinding. Dari kunci pas sampai penari es.',
   },
   {

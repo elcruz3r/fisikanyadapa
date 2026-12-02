@@ -122,7 +122,7 @@ export function parseNum(input: string): number {
   let t = String(input).trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
   if (!t) return NaN;
   t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => '^' + [...m].map((c) => (c === '⁻' ? '-' : String(SUP.indexOf(c)))).join(''));
-  const sci = t.match(/^(?:(.+?)[x×*·])?10\^?\{?\(?([+-]?\d+)\)?\}?$/i);
+  const sci = t.match(/^(?:(.+?)[x×*·])?10\^\{?\(?([+-]?\d+)\)?\}?$/i);
   if (sci) {
     const mant = sci[1] === undefined ? 1 : sci[1] === '-' ? -1 : plainNum(sci[1]);
     return mant * 10 ** Number(sci[2]);

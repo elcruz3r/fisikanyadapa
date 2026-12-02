@@ -87,6 +87,9 @@ const ICONS = [
   'sports_gymnastics',
   'trending_up',
   'data_table',
+  'settings',
+  'rotate_right',
+  'open_in_new',
 ];
 
 const dir = resolve('node_modules/@material-symbols/svg-400/rounded');

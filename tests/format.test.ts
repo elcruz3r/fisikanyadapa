@@ -81,6 +81,10 @@ describe('parseNum (jawaban siswa)', () => {
     ['1.250,5', 1250.5],
     ['0,125', 0.125],
     ['.5', 0.5],
+    ['100', 100],
+    ['105', 105],
+    ['-10', -10],
+    ['1.23e+3', 1230],
   ])('parseNum(%j) = %s', (s, n) => expect(parseNum(s)).toBeCloseTo(n, 12));
 
   it.each(['', 'abc', '2,5,3', '1/0', '2..5', '5 m'])('tidak valid: %j', (s) => expect(parseNum(s)).toBeNaN());

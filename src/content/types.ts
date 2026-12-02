@@ -60,11 +60,15 @@ export interface Example {
   numeric?: { value: number; unit?: string; tol?: number };
   check?: Check[];
   scene?: SceneSpec;
+  /** Sembunyikan lapisan gaya (FBD) sampai pembahasan dibuka (FBD adalah bagian jawaban). */
+  hideFbd?: boolean;
   plot?: PlotSpec;
   tips?: string;
   mistakes?: string;
   /** Cek cepat (dimensi, kasus batas). */
   quick?: string;
+  /** Gaya sumber soal (outline): SNBT, OSN-K, AKM. Kosong = buku. */
+  src?: 'SNBT' | 'OSN-K' | 'AKM';
   tags?: string[];
 }
 
@@ -85,8 +89,55 @@ export type RumusRow = [string, string, string, string, string];
 
 export interface TopicContent {
   topic: TopicId;
+  /** Ringkasan pendek di hero. */
+  intro: string;
   subs: Subtopic[];
   konsep: Konsep[];
   rumus: RumusRow[];
   examples: Example[];
+}
+
+/* ---------- lab ---------- */
+
+export interface LabModule {
+  /** Pasang lab; kembalikan fungsi pembersih (hentikan simulasi, listener). */
+  mount(host: HTMLElement): (() => void) | void;
+}
+
+export interface LabDef {
+  id: string;
+  title: string;
+  icon: IconName;
+  desc: string;
+  load: () => Promise<LabModule>;
+}
+
+/* ---------- kuis ---------- */
+
+interface QuizBase {
+  /** Soal (HTML dengan `$…$`). */
+  q: string;
+  /** Pembahasan singkat (HTML dengan `$…$`). */
+  explain: string;
+}
+
+export type QuizItem = QuizBase &
+  (
+    | { kind: 'num'; value: number; unit?: string; tol?: number }
+    | { kind: 'mc'; opts: string[]; ans: number; optVals?: number[] }
+    | { kind: 'multi'; opts: string[]; ans: number[] }
+    | { kind: 'bs'; stmts: string[]; ans: boolean[] }
+    | { kind: 'order'; items: string[]; ans: number[] }
+  );
+
+/** Hasil generator: soal + parameter acak untuk diuji ulang dengan rumus independen. */
+export type GenItem = QuizItem & { params: Record<string, number> };
+
+export interface Generator {
+  id: string;
+  /** Materi dan subtopik (untuk rekomendasi). */
+  topic: TopicId;
+  sub: string;
+  name: string;
+  make(r: import('../quiz/rng').Rng): GenItem;
 }

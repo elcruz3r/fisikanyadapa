@@ -157,6 +157,12 @@ import i_trending_up from '@material-symbols/svg-400/rounded/trending_up.svg?raw
 import i_trending_upF from '@material-symbols/svg-400/rounded/trending_up-fill.svg?raw';
 import i_data_table from '@material-symbols/svg-400/rounded/data_table.svg?raw';
 import i_data_tableF from '@material-symbols/svg-400/rounded/data_table-fill.svg?raw';
+import i_settings from '@material-symbols/svg-400/rounded/settings.svg?raw';
+import i_settingsF from '@material-symbols/svg-400/rounded/settings-fill.svg?raw';
+import i_rotate_right from '@material-symbols/svg-400/rounded/rotate_right.svg?raw';
+import i_rotate_rightF from '@material-symbols/svg-400/rounded/rotate_right-fill.svg?raw';
+import i_open_in_new from '@material-symbols/svg-400/rounded/open_in_new.svg?raw';
+import i_open_in_newF from '@material-symbols/svg-400/rounded/open_in_new-fill.svg?raw';
 
 export const ICON_SVG = {
   home: [i_home, i_homeF],
@@ -238,6 +244,9 @@ export const ICON_SVG = {
   sports_gymnastics: [i_sports_gymnastics, i_sports_gymnasticsF],
   trending_up: [i_trending_up, i_trending_upF],
   data_table: [i_data_table, i_data_tableF],
+  settings: [i_settings, i_settingsF],
+  rotate_right: [i_rotate_right, i_rotate_rightF],
+  open_in_new: [i_open_in_new, i_open_in_newF],
 } as const;
 
 export type IconName = keyof typeof ICON_SVG;
