@@ -122,6 +122,7 @@ input[type='range'] {
   line-height: 1;
   flex: none;
   vertical-align: -0.15em;
+  transition: translate 0.2s var(--emph);
 }
 .ms svg {
   width: 100%;
@@ -213,8 +214,12 @@ input[type='range'] {
     width 0.4s var(--spring);
 }
 @media (hover: hover) and (pointer: fine) {
-  .navbtn:hover .pill {
-    background: var(--s3);
+  /* tanpa kotak abu-abu: teks lebih terang, ikon naik 1 px */
+  .navbtn:hover {
+    color: var(--on);
+  }
+  .navbtn:hover .pill .ms {
+    translate: 0 -1px;
   }
 }
 .navbtn[aria-current='page'] {

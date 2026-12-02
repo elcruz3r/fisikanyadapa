@@ -159,9 +159,12 @@
   transform: scale(1.1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .lg-item:hover::before {
-    opacity: 0.55;
-    transform: none;
+  /* hover tanpa sorotan latar: ikon/teks lebih terang dan naik 1 px */
+  .lg-item:hover {
+    color: var(--on);
+  }
+  .lg-item:hover .ms {
+    translate: 0 -1px;
   }
 }
 
@@ -169,6 +172,11 @@
    saat diseret menjadi lensa kaca bening yang lebih besar */
 :where(.has-lens) {
   position: relative;
+}
+/* lensa tidak pernah keluar kapsul: track memotong arah horizontal (vertikal boleh
+   menonjol saat lensa terangkat) */
+.has-lens:not(.jump) {
+  overflow-x: clip;
 }
 :where(.has-lens) > :not(.lg-lens) {
   position: relative;

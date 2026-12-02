@@ -3,8 +3,14 @@
  * nav rail, lompat bagian). Di tengah perjalanan lensa memanjang searah gerak (squash &
  * stretch), lalu mengendap dengan pantulan pegas (SPRINGS.lens). Bisa diseret dengan jari:
  * item di bawah lensa dipilih saat dilepas. Fokus keyboard ikut dipratinjau lensa.
+ *
+ * Geometri (src/core/lensmath.ts): posisi dari kotak item relatif terhadap track, dijepit
+ * di dalam padding track; saat diseret melewati ujung ada resistansi karet. Posisi dihitung
+ * ulang bila track/item berubah ukuran, font selesai dimuat, bar berganti normal ↔ ringkas
+ * (event `lg:bar`), atau transisi CSS di dalam track selesai.
  */
 import { glassState, spring, SPRINGS } from './glass';
+import { clampWithRubberBand, lensRect, nearestIndex, relRect, type LensBox } from './lensmath';
 
 export interface LensOpts {
   /** selektor item di dalam wadah */
@@ -23,19 +29,12 @@ export interface LensOpts {
   attrs?: string[];
 }
 
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export interface Lens {
   sync(anim?: boolean): void;
   destroy(): void;
 }
 
-const same = (a: Box | null, b: Box | null) =>
+const same = (a: LensBox | null, b: LensBox | null) =>
   !!a && !!b && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5;
 
 export function lens(box: HTMLElement, o: LensOpts): Lens {
@@ -49,30 +48,36 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   const ac = new AbortController();
   const on = { signal: ac.signal };
   const sp = spring(...SPRINGS.lens);
-  let cur: Box | null = null;
+  let cur: LensBox | null = null;
   let anim: Animation | null = null;
 
-  const items = () => [...box.querySelectorAll<HTMLElement>(o.items)].filter((i) => i.offsetWidth > 0);
-  const rect = (item: HTMLElement): Box | null => {
-    const p = o.part?.(item) ?? item;
-    const r = p.getBoundingClientRect();
-    if (!r.width) return null;
-    const b = box.getBoundingClientRect();
+  /* ---- geometri: semua relatif terhadap track (box) ---- */
+  const all = () => [...box.querySelectorAll<HTMLElement>(o.items)];
+  const track = () => {
+    const cs = getComputedStyle(box);
     return {
-      x: r.left - b.left - box.clientLeft + box.scrollLeft,
-      y: r.top - b.top - box.clientTop + box.scrollTop,
-      w: r.width,
-      h: r.height,
+      w: box.clientWidth,
+      h: box.clientHeight,
+      px: parseFloat(cs.paddingLeft) || 0,
+      py: parseFloat(cs.paddingTop) || 0,
     };
   };
-  const frame = (t: Box) => ({
+  const visible = () =>
+    all()
+      .map((it) => ({ it, r: relRect(box, o.part?.(it) ?? it) }))
+      .filter((x) => x.r.width > 0);
+  const rect = (item: HTMLElement): LensBox | null => {
+    const t = track();
+    return lensRect([relRect(box, o.part?.(item) ?? item)], 0, t.w, t.px, t.h, t.py);
+  };
+  const frame = (t: LensBox) => ({
     transform: `translate(${t.x}px, ${t.y}px)`,
     width: `${t.w}px`,
     height: `${t.h}px`,
   });
-  const set = (t: Box) => Object.assign(el.style, frame(t));
+  const set = (t: LensBox) => Object.assign(el.style, frame(t));
 
-  const place = (t: Box | null, animate: boolean) => {
+  const place = (t: LensBox | null, animate: boolean) => {
     if (!t) {
       el.style.opacity = '0';
       cur = null;
@@ -84,7 +89,9 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     set(t);
     el.style.opacity = '1';
     if (animate && from && !glassState().still) {
-      // memanjang searah gerak di tengah jalan, sedikit memipih di sumbu lain
+      // memanjang searah gerak di tengah jalan, sedikit memipih di sumbu lain; tetap di
+      // dalam track (lebar tengah dijepit ke lebar isi track)
+      const tr = track();
       const k = 0.45;
       const fx = from.x + from.w / 2;
       const fy = from.y + from.h / 2;
@@ -93,7 +100,8 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       const horiz = Math.abs(dx) >= Math.abs(dy);
       const w = ((from.w + t.w) / 2 + (horiz ? Math.abs(dx) * 0.35 : 0)) * (horiz ? 1 : 0.88);
       const h = ((from.h + t.h) / 2 + (horiz ? 0 : Math.abs(dy) * 0.35)) * (horiz ? 0.86 : 1);
-      const mid: Box = { x: fx + dx * k - w / 2, y: fy + dy * k - h / 2, w, h };
+      const mid =
+        lensRect([{ left: fx + dx * k - w / 2, top: fy + dy * k - h / 2, width: w, height: h }], 0, tr.w, tr.px) ?? t;
       anim = el.animate([frame(from), { ...frame(mid), offset: k }, frame(t)], {
         duration: sp.duration,
         easing: sp.easing,
@@ -104,7 +112,8 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
 
   const sync = (animate = true) => {
     if (dragging) return;
-    const a = o.active(items());
+    const list = visible().map((x) => x.it);
+    const a = o.active(list);
     place(a ? rect(a) : null, animate);
   };
 
@@ -113,19 +122,6 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   let dragging = false;
   let hover: HTMLElement | null = null;
   let suppress = 0;
-  const nearest = (cx: number, cy: number): HTMLElement | null => {
-    let best: HTMLElement | null = null;
-    let bd = Infinity;
-    for (const it of items()) {
-      const r = it.getBoundingClientRect();
-      const d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
-      if (d < bd) {
-        bd = d;
-        best = it;
-      }
-    }
-    return best;
-  };
   box.addEventListener(
     'pointerdown',
     (e) => {
@@ -150,15 +146,24 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
         el.classList.add('lg-drag');
         anim?.cancel();
       }
-      hover = nearest(e.clientX, e.clientY);
-      const t = hover && rect(hover);
+      const tr = track();
+      const px = relRect(box, { getBoundingClientRect: () => ({ left: e.clientX, top: 0, width: 0, height: 0 }) }).left;
+      const vis = visible();
+      const best =
+        vis[
+          nearestIndex(
+            vis.map((v) => v.r),
+            px,
+          )
+        ];
+      if (!best) return;
+      hover = best.it;
+      const t = lensRect([best.r], 0, tr.w, tr.px, tr.h, tr.py);
       if (!t) return;
-      const b = box.getBoundingClientRect();
-      const x = e.clientX - b.left - box.clientLeft + box.scrollLeft - t.w / 2;
-      const max = box.scrollWidth - t.w;
-      cur = { ...t, x: Math.max(0, Math.min(max, x)) };
+      // mengikuti jari; lewat ujung ditahan karet (tetap di dalam kapsul yang di-clip)
+      cur = { ...t, x: clampWithRubberBand(px - t.w / 2, tr.px, tr.w - tr.px - t.w) };
       set(cur);
-      items().forEach((it) => it.classList.toggle('lg-over', it === hover));
+      vis.forEach((v) => v.it.classList.toggle('lg-over', v.it === hover));
     },
     on,
   );
@@ -169,7 +174,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
     if (!was) return;
     dragging = false;
     el.classList.remove('lg-drag');
-    items().forEach((it) => it.classList.remove('lg-over'));
+    all().forEach((it) => it.classList.remove('lg-over'));
     // klik bawaan setelah seretan diabaikan; pilihan lewat pick()
     suppress = performance.now() + 400;
     if (e.type === 'pointerup' && hover) o.pick?.(hover);
@@ -187,6 +192,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   );
   box.addEventListener('pointerup', end, on);
   box.addEventListener('pointercancel', end, on);
+  box.addEventListener('lostpointercapture', end, on);
   box.addEventListener(
     'click',
     (e) => {
@@ -222,7 +228,7 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
       (e) => {
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (!step) return;
-        const list = items();
+        const list = visible().map((x) => x.it);
         const i = list.indexOf((e.target as Element).closest<HTMLElement>(o.items)!);
         if (i < 0) return;
         e.preventDefault();
@@ -233,18 +239,31 @@ export function lens(box: HTMLElement, o: LensOpts): Lens {
   }
 
   /* ---- ikuti perubahan aktif & ukuran ---- */
-  const mo = new MutationObserver(() => sync(true));
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sync(false)) : null;
+  const observe = () => {
+    if (!ro) return;
+    ro.disconnect();
+    ro.observe(box);
+    all().forEach((it) => ro.observe(o.part?.(it) ?? it));
+  };
+  const mo = new MutationObserver((recs) => {
+    if (recs.some((r) => r.type === 'childList')) observe();
+    sync(true);
+  });
   mo.observe(box, {
     subtree: true,
+    childList: true,
     attributes: true,
     attributeFilter: o.attrs ?? ['aria-selected', 'aria-current', 'hidden'],
   });
   // posisi awal dari pengamatan pertama ResizeObserver (setelah layout frame berikutnya),
   // bukan getBoundingClientRect sinkron yang memaksa layout saat halaman sedang dibangun
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sync(false)) : null;
-  ro?.observe(box);
-  addEventListener('resize', () => sync(false), on);
+  observe();
   if (!ro) sync(false);
+  addEventListener('resize', () => sync(false), on);
+  document.addEventListener('lg:bar', () => requestAnimationFrame(() => sync(false)), on);
+  box.addEventListener('transitionend', () => sync(false), on);
+  document.fonts?.ready.then(() => !ac.signal.aborted && sync(false));
 
   return {
     sync,

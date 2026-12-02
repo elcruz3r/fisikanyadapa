@@ -17,13 +17,21 @@ interface Rule {
   selector: string;
   /** prelude semua at-rule yang membungkus aturan ini, dari luar ke dalam */
   at: string[];
+  /** deklarasi langsung di dalam aturan ini, mis. `background: none` */
+  decls: string[];
 }
 
 /** Pengurai kecil: cukup untuk memetakan setiap selektor ke at-rule pembungkusnya. */
 function rules(css: string, file = ''): Rule[] {
   const src = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   const out: Rule[] = [];
-  const stack: { at: boolean; prelude: string }[] = [];
+  const stack: { at: boolean; prelude: string; rule?: Rule }[] = [];
+  const decl = () => {
+    const d = buf.trim().replace(/\s+/g, ' ');
+    const top = stack[stack.length - 1];
+    if (d && top?.rule) top.rule.decls.push(d);
+    buf = '';
+  };
   let buf = '';
   let line = 1;
   let quote = '';
@@ -40,16 +48,18 @@ function rules(css: string, file = ''): Rule[] {
     } else if (ch === '{') {
       const prelude = buf.trim().replace(/\s+/g, ' ');
       const at = prelude.startsWith('@');
+      let rule: Rule | undefined;
       if (!at) {
-        out.push({ file, line, selector: prelude, at: stack.filter((s) => s.at).map((s) => s.prelude) });
+        rule = { file, line, selector: prelude, at: stack.filter((s) => s.at).map((s) => s.prelude), decls: [] };
+        out.push(rule);
       }
-      stack.push({ at, prelude });
+      stack.push({ at, prelude, rule });
       buf = '';
     } else if (ch === '}') {
+      decl();
       stack.pop();
-      buf = '';
     } else if (ch === ';') {
-      buf = '';
+      decl();
     } else buf += ch;
   }
   return out;
@@ -62,8 +72,8 @@ describe('CSS interaksi: tanpa kotak sorotan sentuh', () => {
   it('pengurai menemukan aturan & at-rule pembungkus', () => {
     const r = rules('@media (x) { a:hover, b { c: d } } e { f: g }');
     expect(r).toEqual([
-      { file: '', line: 1, selector: 'a:hover, b', at: ['@media (x)'] },
-      { file: '', line: 1, selector: 'e', at: [] },
+      { file: '', line: 1, selector: 'a:hover, b', at: ['@media (x)'], decls: ['c: d'] },
+      { file: '', line: 1, selector: 'e', at: [], decls: ['f: g'] },
     ]);
     expect(ALL.length).toBeGreaterThan(500);
   });
@@ -78,6 +88,17 @@ describe('CSS interaksi: tanpa kotak sorotan sentuh', () => {
   it('semua :hover di dalam @media (hover: hover) and (pointer: fine)', () => {
     const bad = ALL.filter(
       (r) => r.selector.includes(':hover') && !r.at.some((a) => /@media.*hover:\s*hover.*pointer:\s*fine/.test(a)),
+    );
+    expect(bad.map(where)).toEqual([]);
+  });
+
+  it('elemen kaca: :hover tanpa latar (abu-abu) — cukup warna teks / ikon naik', () => {
+    // revisi UI #3 §5
+    const GLASS = /\.(appbar|rail|navbtn|jump|tp-tabs|lg-|glass|dd-menu|ab-|lgd-)/;
+    const bad = ALL.filter(
+      (r) =>
+        r.selector.split(',').some((s) => s.includes(':hover') && GLASS.test(s)) &&
+        r.decls.some((d) => /^background(-color)?\s*:/.test(d) && !/:\s*(none|transparent)\s*(!important)?$/.test(d)),
     );
     expect(bad.map(where)).toEqual([]);
   });

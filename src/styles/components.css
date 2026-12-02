@@ -355,8 +355,10 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .jump a:hover {
-    background: var(--s4);
     color: var(--on);
+  }
+  .jump a:hover .ms {
+    translate: 0 -1px;
   }
 }
 .jump .ms {
@@ -759,11 +761,8 @@ input.txt:focus-visible {
   color: var(--on);
 }
 @media (hover: hover) and (pointer: fine) {
-  .lg-simbar .iconbtn:hover {
+  .lg-simbar .iconbtn:not([aria-pressed='true']):hover {
     background: none;
-  }
-  .lg-simbar .iconbtn[aria-pressed='true']:hover {
-    background: var(--c);
   }
 }
 /* HP: FAB "Latihan" muncul di bagian lab, kapsul naik di atasnya */
@@ -3357,7 +3356,6 @@ ol.qz-review li.no > .ms {
 }
 @media (hover: hover) and (pointer: fine) {
   .appbar .jump a:hover {
-    background: color-mix(in oklab, var(--on) 7%, transparent);
     color: var(--on);
   }
 }

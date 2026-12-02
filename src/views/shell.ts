@@ -172,6 +172,8 @@ function watchAppbar(bar: HTMLElement, rail: HTMLElement): void {
     mini = on;
     bar.classList.toggle('mini', on);
     rail.classList.toggle('mini', on);
+    // lensa di bar menghitung ulang posisinya (isi bar berubah ukuran)
+    document.dispatchEvent(new Event('lg:bar'));
   };
   // pengamatan pertama ResizeObserver memberi ukuran awal tanpa memaksa layout
   if (typeof ResizeObserver !== 'undefined') {
